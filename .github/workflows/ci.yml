@@ -212,12 +212,16 @@ jobs:
       # night-depth-hardening-Z1 D2: the tamper-sig probe - the CI leg
       # that swaps one byte of the embedded tap object and demands the
       # sig surface refuse it BY NAME (exit 2, the D4 tap-object row
-      # FAIL). The gate ran the build and left the OUT_DIR object; the
-      # debug binary embeds those bytes, and the probe patches a copy
-      # (the original is never modified) to prove the runtime
+      # FAIL). The gate's cargo test runs leave hashed test binaries
+      # under deps/ - not the plain bin path the probe patches - so
+      # the probe builds the debug binary first (night-focus-1: the
+      # CI log caught the missing build the hard way), then patches a
+      # copy (the original is never modified) to prove the runtime
       # mechanism on a real artifact.
       - name: Tamper-sig probe (D2 embedded-object self-check)
-        run: ./scripts/audit/tamper-sig-probe.sh target/debug/zylaxion
+        run: |
+          cargo build --locked
+          ./scripts/audit/tamper-sig-probe.sh target/debug/zylaxion
 
   # night-improve-24: the kernel-side lane. The tap is a detached
   # workspace on its own dated nightly (ebpf/rust-toolchain.toml),
