@@ -38,7 +38,10 @@ jobs:
   update-deps:
     runs-on: ubuntu-24.04
     # night-dragon-lts: bounded patience + the write scope lives HERE,
-    # on the one job that pushes — the top level stays read-only.
+    # on the one job that writes to the mainline — the top level stays
+    # read-only. night-focus-2: that write now goes through a pull
+    # request (the ruleset's pull_request law), not a direct push —
+    # the write scope plus the PR lane's own scope.
     # Sized above the floor to this lane's measured cold record once
     # the Sunday security sweep rides it (the cargo-audit install plus
     # eight advisory invocations on top of the update lane's cold run):
@@ -51,6 +54,7 @@ jobs:
       ZYLAXION_SWEEP_DIR: /tmp/zylaxion-security-sweep
     permissions:
       contents: write
+      pull-requests: write
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7, night-improve-8 SHA pin
@@ -235,8 +239,10 @@ jobs:
       # way (git add -A above picks the repos-for-ci edits up, so the
       # one weekly commit carries deps AND addresses, the owner's
       # single-commit contract).
-      - name: Commit and push
+      - name: Commit and open the update PR
         if: inputs.scan_only != true
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
@@ -252,7 +258,33 @@ jobs:
             message="${message}"$'\n\n'"$(cat "${ZYLAXION_SWEEP_DIR}/axp1-address-note.txt")"
           fi
           git commit -m "${message}"
-          git push
+          # night-focus-2: the branch ruleset's pull_request law. The
+          # lane's old direct `git push` to main died with GH013 the
+          # first scheduled week it carried real drift (the
+          # 2026-11-29 run: "Changes must be made through a pull
+          # request" — the bot is not a bypass actor; only the owner
+          # is). The lane now rides the same gate every human change
+          # rides: branch, PR, the required `build.sh check-all -q`
+          # check on the PR head, then squash auto-merge. If
+          # auto-merge is unavailable the PR waits for the owner —
+          # never a direct push, never a skipped gate.
+          branch="chore/dep-update-${{ github.run_id }}"
+          git checkout -b "${branch}"
+          git push origin "${branch}"
+          gh pr create --base main --head "${branch}" \
+            --title "chore: weekly dependency update" \
+            --body "Automated weekly dependency update (the AXP1-ZnQ supply-chain sentinel). The commit message carries the sweep note verbatim; the required check rides this PR like every human change. Squash auto-merge lands it once green; if auto-merge is unavailable the PR waits for the owner."
+          # The estate keeps allow_auto_merge off (zelynic included, the
+          # reference): the PR waits for the owner's one squash-merge
+          # click — the owner decides what lands on main. The attempt
+          # only fires when the setting is on, so an off setting is a
+          # notice, never a red step.
+          if [ "$(gh api "repos/${GITHUB_REPOSITORY}" --jq '.allow_auto_merge')" = "true" ]; then
+            gh pr merge --auto --squash \
+              || echo "::notice::auto-merge failed - the update PR waits for the owner"
+          else
+            echo "::notice::allow_auto_merge is off - the update PR waits for the owner"
+          fi
 
       # The only exit-1 point of the sweep, `if: always()` so it fires
       # even when clippy or the tests failed above: a missing verdict
