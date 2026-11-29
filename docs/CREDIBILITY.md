@@ -102,6 +102,12 @@ reports its own misses is the one that cannot be trusted.
   main too; it has simply not yet had drift on a scheduled week since
   its ruleset import. The owner has been notified; zylaxion is the
   first of the two to be fixed.
+- **2026-11-29 — the disclaimer gate caught this ledger itself.** The
+  first push of this very file skipped the mandatory bottom block
+  every living .md must carry; the wholesale gate-keepers run went
+  red, the injector placed the block, and the check passed 41/41.
+  The gates apply to the auditor's own output with no exemption —
+  that is exactly what makes them worth trusting.
 
 Everything else the audit swept came back clean: zero
 `TODO`/`FIXME`/`unimplemented` in `src/`, the only `unwrap`/`panic`
@@ -146,3 +152,21 @@ its output — that is a real bug and it will be treated as one. If it
 passes, the row stands. Adding new rows is the maintainer's ritual
 after every audit session: the ledger is append-only in spirit, dated,
 and never allowed to claim an instrument it does not carry.
+
+<!-- ZYLAXION-DISCLAIMER -->
+<!--
+  Documentation Disclaimer — read before relying on any data point.
+
+  This document may contain stale data, hardcoded counts, or outdated
+  file paths and symbol names. Maintainers update source code but may
+  forget to sync every doc — perfect sync across every .md file is a
+  known maintenance burden with diminishing returns.
+
+  Source code (`src/**/*.rs`) is the single source of
+  truth. Always cross-check against the actual source files before
+  relying on any specific number (preset count, rate bound, LOC),
+  file path, function name, or config key.
+
+  If you find a discrepancy, please open a PR — the doc is wrong, not
+  the source.
+-->
