@@ -59,8 +59,9 @@ upstream GitHub release.
 
 ## Local Tooling
 
-- **`scripts/build.sh --check-all`:** Local CI gatekeeper. Runs four
-  checks sequentially, exiting on first failure:
+- **`scripts/build.sh check-all [-q]`:** Local CI gatekeeper (the bare
+  `check-all` spelling rides beside the historical `--check-all`).
+  Runs five checks sequentially, exiting on first failure:
   1. `cargo fmt --check` — formatting must be clean.
   2. `cargo clippy -- -D warnings` — zero warnings allowed.
   3. `cargo test` — all unit + doc tests must pass.
@@ -68,6 +69,16 @@ upstream GitHub release.
      `cargo-audit` is not installed, the script prints a warning and
      continues instead of failing. Install with `cargo install
      cargo-audit` to enable the audit gate.
+  5. `cargo deny` — supply-chain graph gate (crates.io-only sources,
+     yanked entries denied, wildcards refused, `deny.toml`). Optional:
+     if `cargo-deny` is not installed, the script prints a warning and
+     continues. Install with `cargo install cargo-deny` to enable the
+     graph gate. `-q` suppresses the per-step banners; verdict-bearing
+     lines still emit.
+  CI runs this same invocation as the required check on main (the
+  `Dragon Guard - CI` check job is named `build.sh check-all -q`),
+  with both optional tools installed and pinned — the local gate and
+  the CI gate are one contract.
 - **`scripts/dev/version-to.sh vMAJOR.MINOR.PATCH`:** Single-source-of-truth version bumper.
   Patches the root `Cargo.toml` (no sibling manifest carries its own
   version). Zero tolerance for manual version edits.

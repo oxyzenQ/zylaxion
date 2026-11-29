@@ -52,11 +52,20 @@ concurrency:
 
 jobs:
   check:
+    # night-focus-1: the display name says what the job runs — the
+    # whole gate IS `build.sh check-all -q`, so the run list names the
+    # invocation, not a description of it (the zelynic NIGHT-boost-7
+    # shape, owner mandate). The string is exactly the status-check
+    # context the main-quality-oxyzenQ ruleset requires on main; a
+    # reader who wants the same gate locally can copy the name
+    # straight into a terminal and get the identical contract.
+    name: build.sh check-all -q
     runs-on: ubuntu-24.04
     # night-dragon-lts: the compile lanes carry the same bounded-patience
     # law the rest of the estate runs on — a wedged lane dies with a
-    # named timeout: the ten-minute estate cap, not the runner's hour.
-    timeout-minutes: 10
+    # named timeout: the fifteen-minute estate cap, not the runner's
+    # hour (the gate now compiles its own audit and deny tools first).
+    timeout-minutes: 15
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7, night-improve-8 SHA pin
@@ -177,26 +186,38 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-cargo-
 
-      - name: Check formatting
-        run: cargo fmt --all -- --check
+      # night-focus-1: audit and deny ride pinned installs so the
+      # optional [4/5] and [5/5] steps of the gate are LIVE here, not
+      # warning-skipped (the zelynic lineage installs cargo-deny for
+      # the same reason). The pins match audit.yml exactly: one pin,
+      # one place to bump.
+      - name: Install cargo-audit (pinned 0.23.0)
+        run: cargo install cargo-audit --locked --version 0.23.0
 
-      - name: Clippy
-        run: cargo clippy --all-targets --all-features -- -D warnings
+      - name: Install cargo-deny (locked)
+        run: cargo install cargo-deny --locked
 
-      - name: Run tests
-        run: cargo test
+      # night-focus-1 (the zelynic NIGHT-boost-7 dedup, owner mandate):
+      # the three hand-rolled steps this job used to carry (Check
+      # formatting / Clippy / Run tests) were a line-by-line duplicate
+      # of scripts/build.sh check-all — the canonical local gate. One
+      # contract, one place: the job now runs the script itself, so
+      # the gate CI enforces is the same invocation the owner runs
+      # before every commit and the two can never drift apart.
+      # -q is the essentials-only log shape: verdict-bearing lines,
+      # warnings, failures — no banners.
+      - name: Run quality gate (build.sh check-all)
+        run: ./scripts/build.sh check-all -q
 
       # night-depth-hardening-Z1 D2: the tamper-sig probe - the CI leg
       # that swaps one byte of the embedded tap object and demands the
       # sig surface refuse it BY NAME (exit 2, the D4 tap-object row
-      # FAIL). The build.rs staging lane ran during the build and left
-      # the OUT_DIR object; the debug binary embeds those bytes, and
-      # the probe patches a copy (the original is never modified) to
-      # prove the runtime mechanism on a real artifact.
+      # FAIL). The gate ran the build and left the OUT_DIR object; the
+      # debug binary embeds those bytes, and the probe patches a copy
+      # (the original is never modified) to prove the runtime
+      # mechanism on a real artifact.
       - name: Tamper-sig probe (D2 embedded-object self-check)
-        run: |
-          cargo build --locked
-          ./scripts/audit/tamper-sig-probe.sh target/debug/zylaxion
+        run: ./scripts/audit/tamper-sig-probe.sh target/debug/zylaxion
 
   # night-improve-24: the kernel-side lane. The tap is a detached
   # workspace on its own dated nightly (ebpf/rust-toolchain.toml),
