@@ -4,6 +4,22 @@
 -->
 # asset signature checksums
 
+Three-lane evidence checksums for every image under `assets/` and for
+the D5 GPG trust anchors under `assets/gpg/` — the authenticity
+record for LTS usage. BLAKE3 is the fast primary lane, SHA-512 the
+classical independent lane, and SHAKE256 (NIST SHA-3 XOF, fixed
+64-byte output) the algorithm-diversity lane: three hash families,
+one signed set, so no single digest or toolchain revision stands
+between an asset and its proof. A logo that does not reproduce its
+digests here is a fake, a duplicate, or a silent re-encode, and none
+of those ships: the digests are the one command any release, mirror,
+or fork page can run before trusting an image file. A swapped or
+re-keyed `gpg/maintainer-47A50AEF4B65AAC2.asc` fails by name before
+it can vouch for anything. The lane set matches the release
+tarballs' own triple-checksum proof (SHA-512 + BLAKE3 + SHAKE256,
+[VERIFY_RELEASE.md](../docs/VERIFY_RELEASE.md)) — one evidence
+standard across the project.
+
 night-dragon-maintenance-X1 (2026-11-02): every image under `assets/`
 (the original logo plate, the status-verbose capture, and the three
 donation qr codes) carries a recorded BLAKE3 digest, so a future swap,
@@ -27,14 +43,31 @@ The two anchors hash identically to the zelynic estate's signature
 table (the same maintainer key pins both projects), so the two
 ledgers cross-pin each other's trust roots too.
 
-Tool: `cargo install b3sum` (the BLAKE3 team's canonical CLI).
+night-art-master-1 (2026-11-29) completes the triple-hash evidence
+standard: the SHA-512 and SHAKE256 lanes joined the BLAKE3 lane, each
+generated over the identical tracked bytes with the sorted-set rule —
+`sha512sum` for the classical lane, and SHAKE256 squeezed to a fixed
+64-byte output (128 hex chars; the length is explicit, never the
+library default, because output bits are not security bits). The two
+anchors' new-lane digests match the zelynic estate's tables
+byte-for-byte, so the cross-pin between the two ledgers now holds on
+all three lanes, not just BLAKE3. The machine-readable sidecars are
+[signature.b3sum](signature.b3sum),
+[signature.sha512sum](signature.sha512sum), and
+[signature.shake256](signature.shake256), kept in `digest  path`
+format so the checks below are the whole protocol.
 
-Regenerate and compare against the table below — any mismatch means
-the file on disk no longer matches the signed asset:
+Tools: `cargo install b3sum` (the BLAKE3 team's canonical CLI),
+`sha512sum` (coreutils), and any SHA-3 implementation with an
+explicit output length (Python's `hashlib.shake_256` below).
+
+Verify the whole signed set in one run from the repo root — any
+mismatch means the file on disk no longer matches the signed asset:
 
 ```bash
-cd assets
-b3sum $(find . -name '*.png' -o -path './gpg/*' | sort)
+b3sum -c assets/signature.b3sum
+sha512sum -c assets/signature.sha512sum
+python3 -c "import hashlib,sys; bad=[p for l in open('assets/signature.shake256') for d,p in [l.strip().split('  ',1)] if hashlib.shake_256(open(p,'rb').read()).hexdigest(64)!=d]; print(bad or 'SHAKE256: all OK'); sys.exit(bool(bad))"
 ```
 
 | file | bytes | blake3 |
@@ -52,8 +85,9 @@ it is the README's demo face, so a re-encoded or substituted capture
 is detectable against the committed bytes too.
 
 When an asset legitimately changes, refresh the matching row in the
-same commit that replaces the file. The toolkit commands that
-produced these assets live in [tools.md](tools.md).
+same commit that replaces the file, and regenerate all three sidecar
+lanes over the new bytes (the commands above are the whole ritual;
+[tools.md](tools.md) carries the toolkit that produced the assets).
 
 <!-- ZYLAXION-DISCLAIMER -->
 <!--

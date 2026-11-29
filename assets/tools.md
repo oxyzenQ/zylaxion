@@ -25,6 +25,29 @@ magick input.png \( -size 1254x1254 xc:none -fill white -draw 'roundrectangle 0,
 alacritty -o "window.dimensions.columns=120" -o "window.dimensions.lines=40"
 ```
 
+### the digest-refresh ritual (night-art-master-1)
+
+When an asset file changes, regenerate the three evidence sidecars in
+the same commit — one command per lane, run at the repo root:
+
+```sh
+b3sum assets/gpg/* assets/qr/* assets/zylaxion-*.png > assets/signature.b3sum
+sha512sum assets/gpg/* assets/qr/* assets/zylaxion-*.png > assets/signature.sha512sum
+python3 - <<'EOF'
+import hashlib, pathlib
+files = sorted(p for p in pathlib.Path('assets').glob('**/*')
+               if p.is_file() and p.suffix in ('.png', '.asc', '.txt'))
+out = '\n'.join(f'{hashlib.shake_256(p.read_bytes()).hexdigest(64)}  {p}' for p in files)
+pathlib.Path('assets/signature.shake256').write_text(out + '\n')
+EOF
+```
+
+Then verify the three lanes read back clean (`b3sum -c`,
+`sha512sum -c`, and the SHAKE256 check in
+[signature-assets.md](signature-assets.md)) and commit the sidecars
+with the asset. The SHAKE256 output length is always 64 bytes — the
+explicit squeeze is the standard, not the library default.
+
 <!-- ZYLAXION-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
