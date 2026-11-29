@@ -123,7 +123,7 @@ under the same cap.
 [docs/VERIFY_RELEASE.md](docs/VERIFY_RELEASE.md) is the walkthrough:
 sha512, BLAKE3-256, and SHAKE256 checksums first, then the GPG signature when the release
 carries one, then the smoke checks (`zylaxion -V` should print the
-Build facts that match the release page's declared platform label).
+Build facts that match the downloaded tarball's platform label).
 The release lane builds `x86_64` gnu binaries at the x86-64-v3 and v4
 optimization baselines — pick the artifact whose label matches your
 CPU (v3: AVX2-era; v4: AVX-512-era); when in doubt, v3 runs

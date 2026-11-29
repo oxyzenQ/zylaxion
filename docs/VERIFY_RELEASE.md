@@ -79,7 +79,9 @@ rotations; the keyserver always carries the live UID and subkey set —
 trust it over this page after a rotation.
 
 Swap the platform label (`-v4-gnu`) for the artifact you actually
-downloaded — the label set lives in the release page's table.
+downloaded — the release lane builds exactly two shapes,
+`linux-amd64-v3-gnu` and `linux-amd64-v4-gnu`, and the tarball's
+name carries the label.
 
 ## Smoke check after extraction
 

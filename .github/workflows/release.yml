@@ -565,139 +565,24 @@ jobs:
           fi
           echo "dist/ verified: ${TARBALLS} tarballs, ${SIGS} GPG signatures, $(( TARBALLS * 3 )) checksum files"
 
-      # The release body has exactly one implementation in the tree:
-      # scripts/release/generate-release-notes.sh (night-improve-30,
-      # the zelynic cosmostrix release-page shape ported verbatim —
-      # the owner's format-consistency contract). The former inline
-      # renderer died twice for the same root cause: it read the
-      # changelog boundary from the LOCAL clone (a shallow checkout
-      # carries no previous tag, git log answered empty, and the
-      # v80.0.0-beta.1 page shipped with its Changes section empty)
-      # and it invented a bespoke format the reference releases page
-      # never used. This step renders from the compare API JSON — no
-      # local refs, no clone dependency — and the generator's
-      # self-test battery runs first so a drifted classifier fails
-      # the pipeline BEFORE a broken body publishes.
-      - name: Generate release body
-        id: body
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          set -euo pipefail
-          TAG="${{ needs.validate.outputs.tag }}"
-          IS_PRERELEASE="${{ needs.validate.outputs.prerelease }}"
-
-          # Bounded retry for the API reads below (the zelynic
-          # NIGHT-improve-32 shape): a just-pushed tag occasionally
-          # answers its first requests with a transient 5xx — the
-          # same-repository API is eventually consistent on fresh
-          # refs. Three attempts, five seconds apart, then the real
-          # error surfaces unchanged.
-          gh_api() {
-            local attempt out
-            for attempt in 1 2 3; do
-              if out=$(gh api "$@"); then
-                printf '%s\n' "$out"
-                return 0
-              fi
-              echo "gh api attempt ${attempt} failed — retrying in 5s" >&2
-              sleep 5
-            done
-            return 1
-          }
-
-          # All tag names via the API — no clone, no local refs.
-          TAGS=$(gh_api --paginate "repos/${GITHUB_REPOSITORY}/tags" --jq '.[].name')
-
-          # Previous changelog boundary (the hyphen law — the same
-          # rule the validate step holds):
-          # Pre-release: prev = any previous tag by semver (users
-          #   testing pre-release builds want the changes since the
-          #   last build of any kind).
-          # Stable: prev = nearest previous STABLE tag (skip every
-          #   pre-release — the hyphen is the only signal) — the
-          #   stable changelog spans from the last stable release.
-          # awk (never grep) so a zero-match filter is not a failed
-          # pipeline under pipefail — "no previous tag" is a legal
-          # state, not an error.
-          if [ "${IS_PRERELEASE}" = "true" ]; then
-            PREV_TAG=$(printf '%s\n' "${TAGS}" \
-              | awk -v cur="${TAG}" '$0 != cur' \
-              | sort -V | tail -1)
-          else
-            PREV_TAG=$(printf '%s\n' "${TAGS}" \
-              | awk -v cur="${TAG}" \
-                '$0 != cur && $0 !~ /^v[0-9]+\.[0-9]+\.[0-9]+-/' \
-              | sort -V | tail -1)
-          fi
-
-          # The last STABLE tag (the same filter the stable PREV_TAG
-          # branch uses above) — pre-release bodies render the dual
-          # range line with it: "N commits since previous build ·
-          # M commits since last stable".
-          LAST_STABLE=$(printf '%s\n' "${TAGS}" \
-            | awk -v cur="${TAG}" \
-              '$0 != cur && $0 !~ /^v[0-9]+\.[0-9]+\.[0-9]+-/' \
-            | sort -V | tail -1)
-
-          # Commits between the boundary and the tag, straight from
-          # the compare API. Merge commits (more than one parent)
-          # are skipped inside the generator, and the API's
-          # 250-commit listing cap carries an honest truncation note.
-          # Zero previous tags = initial release (the generator
-          # renders the marker itself).
-          COMPARE_JSON=""
-          if [ -n "${PREV_TAG}" ]; then
-            gh_api "repos/${GITHUB_REPOSITORY}/compare/${PREV_TAG}...${TAG}" > compare.json
-            COMPARE_JSON=compare.json
-          fi
-
-          # The distance from the last stable tag (one more
-          # retry-wrapped compare call; total_commits semantics —
-          # merge commits included). Only pre-release bodies need it,
-          # and only when the boundaries actually differ.
-          SINCE_STABLE=""
-          if [ -n "${COMPARE_JSON}" ] && [ -n "${LAST_STABLE}" ] \
-            && [ "${LAST_STABLE}" != "${PREV_TAG}" ]; then
-            SINCE_STABLE=$(gh_api \
-              "repos/${GITHUB_REPOSITORY}/compare/${LAST_STABLE}...${TAG}" \
-              --jq '.total_commits')
-          fi
-
-          scripts/release/generate-release-notes.sh --self-test
-
-          scripts/release/generate-release-notes.sh \
-            --tag "${TAG}" \
-            --prerelease "${IS_PRERELEASE}" \
-            --compare-json "${COMPARE_JSON}" \
-            --prev-tag "${PREV_TAG}" \
-            --last-stable "${LAST_STABLE}" \
-            --since-stable "${SINCE_STABLE}" \
-            > release-body.md
-
-          # Release title: the bare tag name (the cosmostrix
-          # convention) — GitHub's own Pre-release badge marks the
-          # channel in the releases list, and the body's WARNING
-          # callout carries the expectation-setting text.
-          echo "title=${TAG}" >> "$GITHUB_OUTPUT"
-
-          echo "=== Release body ==="
-          cat release-body.md
-
-          # Platform-cap tripwire: GitHub silently truncates a stored
-          # release body over ~125,000 characters. The generator owns
-          # the policy budget (MAX_BODY_CHARS) and refuses over-budget
-          # bodies itself; this is the independent guard on the exact
-          # file the publish step below uploads — drift, a hand edit,
-          # or a future budget bump past the platform cap all die
-          # HERE, red and named, instead of shipping a silently
-          # truncated page.
-          BODY_BYTES=$(wc -c < release-body.md | tr -d ' ')
-          if [ "${BODY_BYTES}" -gt 124000 ]; then
-            echo "::error::Release body is ${BODY_BYTES} bytes — over the 124,000-byte platform cap."
-            echo "Refusing to publish a body GitHub would silently truncate."
-            exit 1
-          fi
+      # night-simple-1: the release page returns to GitHub's own
+      # default. The former 783-line release-body generator
+      # (scripts/release/generate-release-notes.sh, night-improve-30)
+      # plus the 133-line workflow step feeding it — the tag-list and
+      # compare-API reads with their bounded retry, the PREV_TAG /
+      # LAST_STABLE boundary math, and the body-cap tripwire that
+      # belonged to the custom body's budget policy — all retired: the
+      # page outgrew its maintenance budget, and the owner's call is
+      # the platform's own shape (the standard "What's Changed" list
+      # and the Full Changelog compare link, the title defaulting to
+      # the bare tag). The retired generator lives on in git history,
+      # not in this tree. The generator's own lesson stays institutional:
+      # the body renders from the platform, never from a local clone.
+      # When an auto-notes compare base looks wrong on a pre-release,
+      # that is GitHub's documented heuristic (pre-releases are never
+      # base candidates, the exact algorithm is undocumented); the
+      # remedy is one pinned-base PATCH or the Previous-tag dropdown
+      # on the release — seconds, no code.
 
       # The upload list is what dist/ actually holds, not a wish list.
       # The static glob block used to promise dist/*.tar.gz.asc even
@@ -742,11 +627,12 @@ jobs:
         uses: softprops/action-gh-release@8a0cd651e5b2365bd640854a3fa5dfc70e4875f3  # v3, night-improve-8 SHA pin
         with:
           tag_name: ${{ needs.validate.outputs.tag }}
-          # The bare tag name the body step emits (the cosmostrix
-          # convention, night-improve-30) — one source of truth for
-          # the title, the body's callout carries the channel text.
-          name: ${{ steps.body.outputs.title }}
-          body_path: release-body.md
+          # night-simple-1 — the release page is GitHub's own default:
+          # generate_release_notes renders the standard "What's
+          # Changed" list and the Full Changelog compare link, and the
+          # release title defaults to the bare tag. No custom body
+          # machinery is left to maintain.
+          generate_release_notes: true
           prerelease: ${{ needs.validate.outputs.prerelease == 'true' }}
           fail_on_unmatched_files: true
           # The immutable-release half-one: the draft shape survives
