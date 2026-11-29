@@ -594,6 +594,9 @@ privately** — the policy and supported versions live in
 ## Documentation
 
 - [Documentation Map](docs/README.md) — every document in the tree
+- [Credibility Ledger](docs/CREDIBILITY.md) — the claims, the
+  re-runnable instruments that prove them, the dated misses, and the
+  deliberate scope lines
 - [FAQ](docs/FAQ.md) — desktop, server, and ultra-scale usage
 - [Philosophy](docs/PHILOSOPHY.md) — "the boring and stealth"
 - [The eBPF-only bet](docs/EBPF_ONLY_VS_DAEMON.md) — the honest

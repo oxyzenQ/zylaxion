@@ -46,6 +46,15 @@ form.
 scope (including the input-data discipline: no key content persists,
 no network in the audio path), and what is deliberately out of scope.
 
+### ...check whether the claims are real
+
+[CREDIBILITY.md](CREDIBILITY.md) — the credibility ledger, the file a
+skeptic reads first: the verification battery with the exact
+re-runnable command per claim, what the rootless instruments cannot
+prove (and which CI lanes carry it instead), the dated misses the
+internal audit found and fixed, and the deliberate scope lines that
+are decisions, not defects.
+
 ### ...license zylaxion commercially
 
 [COMMERCIAL_LICENSE.md](../COMMERCIAL_LICENSE.md) — the dual-license
