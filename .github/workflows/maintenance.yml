@@ -271,9 +271,14 @@ jobs:
           branch="chore/dep-update-${{ github.run_id }}"
           git checkout -b "${branch}"
           git push origin "${branch}"
+          pr_body="Automated weekly dependency update (the AXP1-ZnQ supply-chain sentinel)."
+          pr_body="${pr_body} The commit message carries the sweep note verbatim;"
+          pr_body="${pr_body} the required check rides this PR like every human change."
+          pr_body="${pr_body} Squash auto-merge lands it once green; if auto-merge is"
+          pr_body="${pr_body} unavailable the PR waits for the owner."
           gh pr create --base main --head "${branch}" \
             --title "chore: weekly dependency update" \
-            --body "Automated weekly dependency update (the AXP1-ZnQ supply-chain sentinel). The commit message carries the sweep note verbatim; the required check rides this PR like every human change. Squash auto-merge lands it once green; if auto-merge is unavailable the PR waits for the owner."
+            --body "${pr_body}"
           # The estate keeps allow_auto_merge off (zelynic included, the
           # reference): the PR waits for the owner's one squash-merge
           # click — the owner decides what lands on main. The attempt
