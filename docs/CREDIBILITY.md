@@ -108,6 +108,14 @@ reports its own misses is the one that cannot be trusted.
   red, the injector placed the block, and the check passed 41/41.
   The gates apply to the auditor's own output with no exemption —
   that is exactly what makes them worth trusting.
+- **2026-11-29 — one E2E infra flake, named and rerun clean.** The
+  low-specs 5.15 VM leg failed once on the night-art-master-1 push
+  (an init `prog-run` probe, on a commit whose diff is asset
+  digests and docs — nothing that touches the kernel path). The
+  failed-job rerun on the identical bytes passed 7/7, which is the
+  flake definition: environment, not code. The lane's own verdict
+  discipline did its job — a disagreeing `MASS-VERDICT` line fails
+  the lane closed instead of averaging into green.
 
 Everything else the audit swept came back clean: zero
 `TODO`/`FIXME`/`unimplemented` in `src/`, the only `unwrap`/`panic`
