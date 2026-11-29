@@ -101,7 +101,14 @@ evidence shelf: the headless before/after render audit, the
 six-proof stability and resource oven record, and the hardening pass
 that closed every named residual.
 [BRANDING.md](BRANDING.md) — the palette contract (brand purple
-`#A855F7`, the CLI color tiers). [QA.md](../QA.md) — verified answers,
+`#A855F7`, the CLI color tiers) and the immutable-master LTS
+governance. The asset proofs live beside the artwork:
+[`assets/signature-assets.md`](../assets/signature-assets.md) — the
+three-lane (BLAKE3 / SHA-512 / SHAKE256) checksum record for every
+image and trust anchor, with the re-runnable verification protocol —
+and [`assets/tools.md`](../assets/tools.md) — the toolkit and the
+digest-refresh ritual that reproduce the asset shapes and sidecars.
+[QA.md](../QA.md) — verified answers,
 one question one honest answer. [GLOSSARY.md](GLOSSARY.md) — the
 vocabulary. The historical audit evidence (`audit-v6.0.0*.md`,
 `audit-night-*.md`, `release-readiness-v6.0.0.md`, `archive/`)

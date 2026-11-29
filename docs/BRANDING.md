@@ -48,7 +48,49 @@ The brand conveys precision, acoustics, craftsmanship, and zero-leakage privacy.
 
 ## Logo
 
-The zylaxion logo lives in `assets/`. Width: **260px**.
+[`assets/zylaxion-original-logo-2026.png`](../assets/zylaxion-original-logo-2026.png)
+is the master: 1254x1254 with a 68px corner radius (the recipe in
+[`assets/tools.md`](../assets/tools.md)). The README renders it at
+width 260px. Its bytes — and every other image and trust anchor in
+`assets/` — are pinned by the three-lane evidence sidecars in
+[`assets/signature-assets.md`](../assets/signature-assets.md).
+
+## Immutable Master (LTS Governance)
+
+The master above is the one and only approved master identity,
+permanently frozen for the project's lifetime:
+
+- **No redesign** — no regeneration, replacement, or reinterpretation;
+  geometry, proportions, emblem, colors, and visual character do not
+  move. LTS means no future redesign.
+- **Technical conversions only** — format and size changes that
+  preserve the original visual identity are permitted; every export
+  must reproduce the master, never reinterpret it.
+- **The archive is git history** — superseded artwork is a commit,
+  not a file. The master landed whole at `15e86a0` (the v80.5.9
+  release) and nothing has superseded it since; if a future pass
+  ever retires an asset, the commit chain keeps every earlier
+  iteration retrievable forever, and the active `assets/` set carries
+  only the master.
+- **Provenance is time plus bytes** — the commit chain dates every
+  change, and the three evidence sidecars
+  (`assets/signature.b3sum`, `signature.sha512sum`,
+  `signature.shake256`) pin all seven tracked asset bytes including
+  the D5 GPG trust anchors; one `b3sum -c assets/signature.b3sum`
+  run at the repo root names a swapped or re-encoded logo. The
+  owner's private evidence vault holds the creative trail (design
+  iterations, prompts, human contributions); this repository holds
+  the master and the proofs.
+- **Scope law** — branding lives in `assets/` and documentation only:
+  no image dependencies, no embedded artwork in the kernel, eBPF, or
+  runtime components. The binary's identity is the `sig` provenance
+  depth system (the `-V` identity matrix), not a picture.
+- **The fork boundary rides the same proofs** — a derivative work
+  must adopt distinct branding (see Derivative Works below and
+  [TRADEMARK.md](TRADEMARK.md)), and a contribution fork must keep
+  the asset bytes digest-identical or name the change in a signed
+  commit; see the
+  [signature-assets](../assets/signature-assets.md) protocol.
 
 ## Color Palette
 
