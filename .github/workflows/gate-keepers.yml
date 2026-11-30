@@ -7,15 +7,16 @@
 # night-badas-5 (the zelynic gate-keepers.yml lineage, NIGHT-improve-13
 # doctrine): the non-code gates — permissions, SPDX headers, the LOC
 # caps, language discipline, the emoji sweep, the actions pins health,
-# release parity, the name-case rule, plus the workflow lint quad —
+# release parity, the name-case rule, the evidence hash lanes, plus
+# the workflow lint quad —
 # run on EVERY push and pull request, UNFILTERED. Since
 # night-dragon-maintenance-2 the whole estate carries that posture
 # (the owner's unfiltered-CI simplification retired the build lanes'
 # path filters together with this file's branch scoping — a push to
 # any ref burns every gate); a docs-only or workflow-only change never
 # skips the gates that police it. Zero build minutes (no Rust
-# toolchain, no compile): bash, git, python3 and four pinned lint
-# tools are the whole budget.
+# toolchain, no compile): bash, git, python3, the pinned b3sum, and
+# four pinned lint tools are the whole budget.
 #
 # The workflow lint quad (actionlint, yamllint, codespell) moved here
 # from ci.yml's "Workflow lint + codespell" job (night-badas-6): under
@@ -25,7 +26,8 @@
 #
 # Tool pins make findings meaningful: a red run means the tree drifted,
 # never that a linter released overnight. actionlint is pinned to
-# 1.7.7 — the exact binary this repo's workflows were validated with.
+# 1.7.7 and b3sum to 1.8.7 — the exact binaries this repo's gates
+# were validated with.
 # =============================================================================
 ---
 name: Dragon Guard - Gate-keepers
@@ -74,6 +76,20 @@ jobs:
           codespell --version
           actionlint --version
 
+      # The evidence hash lane (night-art-master-1, gate section 15)
+      # needs the canonical BLAKE3 CLI; pinned and sha256-pinned like
+      # every other tool here, so the lane never sleeps on a push.
+      - name: Install b3sum (pinned 1.8.7)
+        run: |
+          B3SUM_VERSION="1.8.7"
+          curl -fsSL --retry 6 --retry-all-errors --retry-delay 10 --retry-max-time 300 --connect-timeout 15 \
+            -o /tmp/b3sum \
+            "https://github.com/BLAKE3-team/BLAKE3/releases/download/${B3SUM_VERSION}/b3sum_linux_x64_bin"
+          B3SUM_SHA="5519d827b4ac438e2492e0b99e19484fa5191d34fc20b0174ebe41d3dbf9eca1"
+          echo "${B3SUM_SHA}  /tmp/b3sum" | sha256sum -c -
+          sudo install -m755 /tmp/b3sum /usr/local/bin/b3sum
+          b3sum --version
+
       - name: The lint quad (workflow lint + codespell)
         run: |
           actionlint .github/workflows/*.yml
@@ -84,9 +100,9 @@ jobs:
             codespell --skip './.git,./target,./assets,./dist,./node_modules' .
           fi
 
-      # The wholesale run: all thirteen sections in one shot — exit code 0
-      # or the push is blocked. bash + git + python3 only; every gate
-      # script it drives lives under scripts/gates/.
+      # The wholesale run: all fifteen sections in one shot — exit code 0
+      # or the push is blocked. bash + git + python3 + the pinned b3sum
+      # only; every gate script it drives lives under scripts/gates/.
       #
       # night-dragon-maintenance-X1: the step exports the run's
       # ephemeral GH_TOKEN so the actions-pins resolve (gate section 7,

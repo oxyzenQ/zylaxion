@@ -93,6 +93,13 @@
 #       measure under the crates.io 10485760-byte upload cap, the
 #       detector the 413 incident lacked; the crates-io publish
 #       workflow's pre-upload step runs the same gate)
+#   15. Evidence hashes (night-art-master-1 —
+#       scripts/gates/check-evidence-hashes.sh: the asset-governance
+#       standard's enforcement seat - the IP-EVIDENCE provenance
+#       record verifies under its three hash lanes (BLAKE3, SHA-512,
+#       SHAKE256 at a 64-byte output) and the frozen master stays
+#       byte-identical to the active asset; honest-skips without
+#       b3sum locally, the CI seat installs the pinned tool)
 #
 # Usage:
 #   bash scripts/gate-keepers.sh             # full gate run
@@ -296,6 +303,24 @@ run_section 13 "Version-to sibling-scan battery" \
 #        on the real cargo package output, before any lane uploads it)
 run_section 14 "Package size cap" \
         bash scripts/gates/check-package-size.sh
+
+# ── 15. Evidence hashes (night-art-master-1: the governance freeze, ────────
+#        enforced - three independent hash lanes over the IP-EVIDENCE
+#        provenance record plus the master's byte identity with its
+#        active copy; one recipe writes the manifests, so a hand-edited
+#        manifest or an edited master byte fails here before it can
+#        reach main. The skip contract matches the wholesale rule:
+#        b3sum or python3 absent locally warns and skips, the CI seat
+#        installs the pinned tool so the lane never sleeps on a push)
+if command -v b3sum >/dev/null 2>&1 && command -v python3 >/dev/null 2>&1; then
+        run_section 15 "Evidence hashes (IP-EVIDENCE)" \
+                bash scripts/gates/check-evidence-hashes.sh
+else
+        echo ""
+        echo "── [15] Evidence hashes (IP-EVIDENCE) ──────────────────"
+        echo "SKIP: b3sum or python3 not installed - the CI seat installs"
+        echo "the pinned tool so this lane never sleeps on a push."
+fi
 
 # ── Verdict ─────────────────────────────────────────────────────────────
 echo ""
