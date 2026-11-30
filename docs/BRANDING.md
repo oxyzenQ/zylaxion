@@ -53,7 +53,11 @@ is the master: 1254x1254 with a 68px corner radius (the recipe in
 [`assets/tools.md`](../assets/tools.md)). The README renders it at
 width 260px. Its bytes — and every other image and trust anchor in
 `assets/` — are pinned by the three-lane evidence sidecars in
-[`assets/signature-assets.md`](../assets/signature-assets.md).
+[`assets/signature-assets.md`](../assets/signature-assets.md). The
+identity's provenance record — the raw pick, the archived iterations,
+the byte-identical master twin, and the commit-pinned timeline —
+lives under [`IP-EVIDENCE/`](../IP-EVIDENCE/README.md) and is frozen
+by [`MASTER-ASSET-GOVERNANCE.md`](MASTER-ASSET-GOVERNANCE.md).
 
 ## Immutable Master (LTS Governance)
 
@@ -66,8 +70,12 @@ permanently frozen for the project's lifetime:
 - **Technical conversions only** — format and size changes that
   preserve the original visual identity are permitted; every export
   must reproduce the master, never reinterpret it.
-- **The archive is git history** — superseded artwork is a commit,
-  not a file. The master landed whole at `15e86a0` (the v80.5.9
+- **The archive is git history, mirrored in-repo** — superseded
+  artwork is a commit, and since night-art-master-1 the raw pick and
+  the two superseded master states are also archived as files under
+  [`IP-EVIDENCE/00-original-master/`](../IP-EVIDENCE/README.md) and
+  [`IP-EVIDENCE/01-design-iterations/`](../IP-EVIDENCE/README.md).
+  The master landed whole at `15e86a0` (the v80.5.9
   release) and nothing has superseded it since; if a future pass
   ever retires an asset, the commit chain keeps every earlier
   iteration retrievable forever, and the active `assets/` set carries
@@ -78,9 +86,18 @@ permanently frozen for the project's lifetime:
   `signature.shake256`) pin all seven tracked asset bytes including
   the D5 GPG trust anchors; one `b3sum -c assets/signature.b3sum`
   run at the repo root names a swapped or re-encoded logo. The
-  owner's private evidence vault holds the creative trail (design
-  iterations, prompts, human contributions); this repository holds
-  the master and the proofs.
+  repository also carries the provenance record itself
+  (`IP-EVIDENCE/`: the human record, the decision log, the conversion
+  recipe, the timeline); the owner's private records hold the prompts
+  and conversations behind those decisions.
+- **The freeze is enforced** — the governance standard
+  ([`MASTER-ASSET-GOVERNANCE.md`](MASTER-ASSET-GOVERNANCE.md)) makes
+  the freeze a rule the build enforces:
+  `scripts/gates/check-evidence-hashes.sh` (gate-keepers section 15)
+  verifies the provenance record's three hash lanes and the master's
+  byte-identity with its active copy on every run; any edit to a
+  master or evidence byte turns the build red before it can reach
+  `main`.
 - **Scope law** — branding lives in `assets/` and documentation only:
   no image dependencies, no embedded artwork in the kernel, eBPF, or
   runtime components. The binary's identity is the `sig` provenance

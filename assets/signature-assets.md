@@ -57,6 +57,16 @@ all three lanes, not just BLAKE3. The machine-readable sidecars are
 [signature.shake256](signature.shake256), kept in `digest  path`
 format so the checks below are the whole protocol.
 
+night-art-master-1 (2026-11-30) completes the provenance layer
+around this registry: the identity's raw pick, its two superseded
+states, and a byte-identical master twin now live under
+[IP-EVIDENCE/](../IP-EVIDENCE/README.md) with their own triple-hash
+manifests, and gate-keepers section 15
+(`scripts/gates/check-evidence-hashes.sh`) fails the build when
+either registry drifts. The two registries pin different bytes by
+design: these sidecars pin the live `assets/` estate, the evidence
+manifests pin the provenance record.
+
 Tools: `cargo install b3sum` (the BLAKE3 team's canonical CLI),
 `sha512sum` (coreutils), and any SHA-3 implementation with an
 explicit output length (Python's `hashlib.shake_256` below).

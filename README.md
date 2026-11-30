@@ -685,7 +685,10 @@ Support is optional. The project remains open-source.
 - Source code: licensed under **AGPL-3.0-only** (see [LICENSE](LICENSE)).
 - Name, logo, and branding ("the Marks"): governed by
   [TRADEMARK.md](TRADEMARK.md). The Marks are NOT covered by the AGPL and
-  are reserved by the owner.
+  are reserved by the owner. The master identity's provenance record and
+  its enforced freeze live in
+  [IP-EVIDENCE/](IP-EVIDENCE/README.md) under
+  [docs/MASTER-ASSET-GOVERNANCE.md](docs/MASTER-ASSET-GOVERNANCE.md).
 - This project is **NOT for sale**. Unauthorized rebranding, relicensing,
   or source-code theft is strictly prohibited.
 
