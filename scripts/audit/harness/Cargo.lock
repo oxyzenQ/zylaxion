@@ -916,7 +916,7 @@ dependencies = [
 
 [[package]]
 name = "zactrix-audit"
-version = "80.5.10-rc.1"
+version = "80.5.10"
 dependencies = [
  "arc-swap",
  "aya-obj",
