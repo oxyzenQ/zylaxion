@@ -137,6 +137,22 @@ own), and the bpffs hand-over mechanics — the pin directory owned by
 the invoking user under the root-owned sticky mount, exactly the
 world the unprivileged detach refusal describes.
 
+The perch rebuild flew the whole battery again the same hour: the
+owner installed v80.5.9-simple.1 from commit `92a8a46` through the
+estate's own installer (the x86-64-v3 shape, the boot oneshot and
+the login hand-over units enabled) and every probe passed. The two
+perch fixes render live: the reference opens with
+`zylaxion [OPTIONS] [COMMAND]`, every clap error footer carries the
+same grammar, and the overview and the status share the one
+not-attached tip. Two cross-host facts worth the record: the D4
+tap-object hash and the Cargo.lock hash match the sandbox build byte
+for byte — the pinned toolchain makes the eBPF object and the
+dependency graph deterministic across machines. The one honest
+yellow: `sig` returns UNSIGNED (5/6, exit 1) on this build because
+the research commit carries no GPG signature — the depth matrix
+telling the truth on an unsigned build, exactly as its note says;
+the next signed release commit binds the tree.
+
 ## The manual battery (copy-paste, one line per probe)
 
 Run from any directory on a Linux machine with the binary on PATH
