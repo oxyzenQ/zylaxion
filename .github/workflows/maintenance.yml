@@ -82,18 +82,22 @@ jobs:
           MAINTENANCE_PAT: ${{ secrets.MAINTENANCE_PAT }}
         run: |
           if [ -z "$MAINTENANCE_PAT" ]; then
-            echo "::error::the MAINTENANCE_PAT secret is not set — add the repo-scoped PAT (Contents + Workflows write) under Settings > Secrets and variables > Actions; until it lands the Sunday lane ships nothing"
+            echo "::error::the MAINTENANCE_PAT secret is not set - add the repo-scoped PAT under"
+            echo "::error::Settings > Secrets and variables > Actions; until it lands,"
+            echo "::error::the Sunday lane ships nothing"
             exit 1
           fi
           code="$(curl -s -o /dev/null -w '%{http_code}' \
             -H "Authorization: Bearer $MAINTENANCE_PAT" \
             "https://api.github.com/repos/${GITHUB_REPOSITORY}")"
           if [ "$code" = "401" ]; then
-            echo "::error::the MAINTENANCE_PAT token is expired or revoked — regenerate it and update the MAINTENANCE_PAT secret"
+            echo "::error::the MAINTENANCE_PAT token is expired or revoked - regenerate it"
+            echo "::error::and update the MAINTENANCE_PAT secret"
             exit 1
           fi
           if [ "$code" != "200" ]; then
-            echo "::error::the MAINTENANCE_PAT token answered ${code} on the repository endpoint — check its scope and expiry"
+            echo "::error::the MAINTENANCE_PAT token answered ${code} on the repository"
+            echo "::error::endpoint - check its scope and expiry"
             exit 1
           fi
           echo "preflight: the ship credential answers (HTTP ${code})"
