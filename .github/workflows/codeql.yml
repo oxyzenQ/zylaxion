@@ -68,7 +68,17 @@ jobs:
     # ubuntu-latest): OS upgrades here stay deliberate, matrix-tested
     # changes, the same law the rest of the estate carries.
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    # night-ci-cap-1: a fail-fast cap, not a speed claim — sized to the
+    # measured p99, not the quiet-day median. The ten-minute cap killed
+    # two jobs at the line today (#127 and #130, cancelled at 10m11s and
+    # 10m15s of job time) while the same release SHA passed at 9m19s one
+    # run earlier: the release-day double-push lands Cargo.lock changes
+    # minutes before the release commit, the cargo cache misses, and the
+    # whole twelve-workflow fleet contends for the runners — exactly
+    # when the scan matters most, the old cap sat at the knife edge.
+    # 15 matches the estate's heavy-lane budgets (ci, kani, proofs,
+    # maintenance) and still fails fast on a wedged job.
+    timeout-minutes: 15
 
     steps:
       - name: Checkout

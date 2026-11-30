@@ -80,10 +80,15 @@ jobs:
   miri:
     name: Miri UB verification (the audited pure families)
     runs-on: ubuntu-24.04
-    # night-dinner-6: a fail-fast cap, not a speed claim — the scoped
-    # suite lands in ~4 minutes on the measured record; 20 gives 5x
-    # headroom before a runaway interpreted run burns the runner.
-    timeout-minutes: 10
+    # night-ci-cap-1: a fail-fast cap, not a speed claim — sized to the
+    # measured p99, not the ~4 minute median. The ten-minute cap killed
+    # run #591 at the line today (10m18s of job time) while the same
+    # release SHA passed at 6m18s in the run started eight seconds
+    # later: the interpreted suite doubles under fleet contention
+    # exactly when it matters. 15 matches the estate's heavy-lane
+    # budgets (ci, kani, proofs, maintenance) and still fails fast on a
+    # runaway interpreted run.
+    timeout-minutes: 15
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7, the zelynic estate SHA pin
