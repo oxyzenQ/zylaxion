@@ -35,6 +35,8 @@ name: Dragon Guard - CI
 "on":
   push:
   pull_request:
+  # Manual trigger from the Actions tab.
+  workflow_dispatch:
 
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: "true"
