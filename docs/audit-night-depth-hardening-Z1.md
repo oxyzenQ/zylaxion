@@ -103,9 +103,14 @@ init witnesses the exact kernel family per leg.
    piece that mints event nodes. Fixed: evdev staged and loaded; the
    probe then read its lawful PASS (`1 event devices, all denied`).
 4. The floor seat's PROOF 7 tripped its relative autorepeat gate by a
-   hair on one run (`412` vs `382`) and passed the rerun — a
-   measurement-noise flake on a busy host, recorded not hidden; the
-   battery itself passed 112 probes that run.
+   hair on one run (`412` vs `382`) and passed the rerun — recorded
+   then as a busy-host noise flake, and root-caused later (the
+   v80.5.10 runs): the lane's floor measurand carries a
+   class-systematic artifact no rerun clears — the events ring
+   saturates mid-window and the 3% band gated it. The fix drains the
+   ring between the windows and rides a 10% band (the credibility
+   ledger carries the numbers); the battery itself passed 112 probes
+   that run.
 
 **The verdicts (run `3186208`, all six seats):**
 

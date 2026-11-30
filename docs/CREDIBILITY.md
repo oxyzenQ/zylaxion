@@ -116,6 +116,23 @@ reports its own misses is the one that cannot be trusted.
   flake definition: environment, not code. The lane's own verdict
   discipline did its job — a disagreeing `MASS-VERDICT` line fails
   the lane closed instead of averaging into green.
+- **2026-11-30 — the E2E flake was the lane's own measurand, not the
+  environment; root-caused and fixed.** The v80.5.10 release push
+  failed the low-specs 5.15 leg twice on the same commit (runs
+  `46392602660`, `46395225361`), one day after this ledger called
+  the earlier trip "environment, not code" — two more failures on
+  identical bytes falsify that verdict. The job logs carried the
+  mechanism: the class floors reproduce within 1% ACROSS runs yet
+  order themselves source-impossibly WITHIN one (release — strictly
+  less kernel work than press — measured up to 6.3% ABOVE it,
+  unmapped up to 4.4%), and the events ring saturates inside the
+  first press window (2047 records against 20000 runs), so the drop
+  path was measured in place of the render path. The 3% band gated
+  that artifact: run #340 passed by 0.3 points, #341/#342 failed by
+  0.8/7.2. The fix rides the lane itself: the ring drains between
+  the timed windows (the production posture) and the band is 10% —
+  the measured artifact bound. The earlier `412` vs `382` autorepeat
+  trip was the same artifact biting the other class.
 - **2026-11-30 — the same-day PR fix for the dep-update lane was dead
   on arrival.** Run `46364076567` failed at `gh pr create`: the
   GITHUB_TOKEN cannot create pull requests ("GitHub Actions is not

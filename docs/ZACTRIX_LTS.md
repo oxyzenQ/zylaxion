@@ -50,7 +50,12 @@ the mode loads the same bytes as BPF_PROG_TYPE_SYSCALL, the one type
 whose test-run the kernel supports since the documented 5.15 floor.
 Nothing is skipped; the absolute ns/call numbers are measurements
 with the repeat count in the row, and the gate is the relative law
-(gate-off, unmapped, autorepeat all below the full press path).
+(gate-off, unmapped, autorepeat all below the full press path). The
+events ring drains between the timed windows — the production
+posture, since the player consumes the ring continuously, so the
+measured press path is the committed-record path and never the
+saturated drop path the v80.5.10 floor runs exposed — and the floor
+band is 10%: the measured artifact bound those runs printed.
 
 Hardware for every run below: an Intel(R) Xeon(R) virtual sandbox, 2
 vCPUs, no audio device, no eBPF attachment — the proofs are headless

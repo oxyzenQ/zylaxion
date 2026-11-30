@@ -202,10 +202,14 @@ kernel was caught and refused by its own family witness (the
 instrument working as designed), and the 6.1 seat's false SKIP was
 traced to bookworm shipping `evdev` as a module while the whole
 serio chain rides builtin — the split modules are staged and loaded
-now, and the probe reads its lawful PASS. The floor seat's one
-PROOF 7 relative-gate trip (`412` vs `382`, cleared by the rerun) is
-recorded as a measurement-noise flake, not a kernel fact; the full
-chain sits in `docs/audit-night-depth-hardening-Z1.md`.
+now, and the probe reads its lawful PASS. The floor seat's PROOF 7
+relative-gate trips (`412` vs `382` on one early run; the unmapped
+trip twice on the v80.5.10 release push) are recorded as the lane's
+own measurement artifact, not a kernel fact — the 5.15 kernel
+answers the lane's load and test run every time, and PROOF 9 rides
+the same machinery on the same seat and passes; the root cause and
+the fix sit in `docs/audit-night-depth-hardening-Z1.md` and the
+credibility ledger.
 
 Pin provenance note (night-depth-cleanup-1A, 2026-11-22): the 6.6
 seat's artifact was re-pinned off the Arch `6.6.72-1-lts` package
