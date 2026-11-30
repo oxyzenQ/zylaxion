@@ -159,6 +159,21 @@ pub(crate) fn drain_ring_records(
     Ok(records)
 }
 
+/// Drain the ring dry as the consumer and return nothing — the timed
+/// measurement lanes call this between the windows so the measured
+/// producer path is the committed-record path, never the saturated
+/// drop path (the v80.5.10 floor runs named the confound: a
+/// 20000-run window out-fills the ring, and every reserve after the
+/// fill rides the drop path while the early-exit classes ride their
+/// true paths). The returned records are discarded — the caller
+/// wants only the advanced consumer position; the size query and the
+/// mmap law ride the same implementations the reading lanes use.
+pub(crate) fn drain_ring_dry(map_fd: i32) -> io::Result<()> {
+    let data_size = ringbuf_data_size(map_fd)?;
+    drain_ring_records(map_fd, data_size, 0)?;
+    Ok(())
+}
+
 /// The ring's data size from the kernel (BPF_OBJ_GET_INFO_BY_FD —
 /// bpf_map_info.max_entries at offset 16).
 pub(crate) fn ringbuf_data_size(map_fd: i32) -> io::Result<usize> {
