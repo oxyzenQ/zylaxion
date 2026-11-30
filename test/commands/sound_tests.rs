@@ -239,3 +239,30 @@ fn stored_volume_law_honors_the_mute() {
     assert_eq!(stored_volume_or_fallback(None, 100), 100);
     assert_eq!(stored_volume_or_fallback(None, 55), 55);
 }
+
+/// The one-tip law across the two posture reports (night-dragon-perch-1):
+/// the overview and the status line named the same rescue with two
+/// phrasings; both now ride the single-sourced `NOT_ATTACHED_TIP`
+/// const. The drift pin reads both files so no hand-edited second
+/// copy can come back, and the bytes themselves are pinned so a
+/// rewording is a deliberate, test-visible act.
+#[test]
+fn the_not_attached_tip_is_single_sourced_across_status_surfaces() {
+    assert_eq!(
+        crate::commands::sound::NOT_ATTACHED_TIP,
+        "not attached (sudo zylaxion attach to plant it)",
+        "the tip's bytes are pinned: a rewording updates both surfaces and this pin"
+    );
+    let status_src = include_str!("../../src/commands/sound/status.rs");
+    let overview_src = include_str!("../../src/commands/info/overview.rs");
+    for (name, src) in [("status.rs", status_src), ("overview.rs", overview_src)] {
+        assert!(
+            src.contains("NOT_ATTACHED_TIP"),
+            "{name} must ride the shared const, not its own copy"
+        );
+        assert!(
+            !src.contains("\"not attached (sudo zylaxion attach"),
+            "{name} must not hardcode the tip bytes"
+        );
+    }
+}

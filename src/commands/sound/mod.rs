@@ -81,6 +81,13 @@ const PLAYER_SETTLE_BUDGET: Duration = Duration::from_secs(2);
 /// The per-poll step while waiting on the player.
 const SETTLE_STEP: Duration = Duration::from_millis(20);
 
+/// The one not-attached prescription both posture reports share
+/// (night-dragon-perch-1): the overview and the status line named
+/// the same rescue with two phrasings — one verdict, one spelling,
+/// single-sourced here so no second copy can drift (the drift pin
+/// in the test tree reads both files and pins the bytes).
+pub(crate) const NOT_ATTACHED_TIP: &str = "not attached (sudo zylaxion attach to plant it)";
+
 /// The stat-side fact under every "not attached" shape
 /// (night-dinner-3): `Path::exists` folds EACCES into `false`, so a
 /// mode-0700 bpffs mount (the Debian 13 default) makes an ATTACHED

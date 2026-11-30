@@ -7,7 +7,7 @@
 use crate::ebpf::pin;
 use crate::session::orphan::pid_alive;
 
-use super::{ControlPinStat, control_pin_stat, open_control};
+use super::{ControlPinStat, NOT_ATTACHED_TIP, control_pin_stat, open_control};
 use super::{
     ENABLED_SLOT, PLAYER_PID_SLOT, PRESET_ID_SLOT, STATE_FAILED, STATE_IDLE, STATE_RUNNING,
     STATE_SLOT, STATE_STARTING, TAP_KIND_SLOT, VOLUME_PCT_SLOT,
@@ -99,7 +99,7 @@ pub fn cmd_status(verbose: bool) {
         }
         crate::output::print_stdout_line(&crate::output::kv(
             "tap:",
-            &crate::output::tip_line("not attached (sudo zylaxion attach to plant it)"),
+            &crate::output::tip_line(NOT_ATTACHED_TIP),
         ));
         // night-dragon-maintenance-X1: the verbose flag must never
         // silently no-op. Without the tap the telemetry map does not

@@ -50,6 +50,23 @@ fn reference_carries_every_subcommand_and_group() {
     }
 }
 
+/// The one-grammar law (night-dragon-perch-1): the reference's usage
+/// line mirrors clap's own error footer byte for byte — the same
+/// `[OPTIONS] [COMMAND]` macros everywhere, and the curated lowercase
+/// second spelling appears on no surface.
+#[test]
+fn usage_line_mirrors_claps_error_footer() {
+    let text = render_reference(false);
+    assert!(
+        text.contains("zylaxion [OPTIONS] [COMMAND]"),
+        "the usage line must carry clap's exact grammar"
+    );
+    assert!(
+        !text.contains("[command] [options]"),
+        "the lowercase second spelling must not ride the reference"
+    );
+}
+
 /// The tier law under color: headings purple, grammar grey,
 /// examples green; under no color: zero escape bytes anywhere
 /// (the pipe/`NO_COLOR` plain contract).

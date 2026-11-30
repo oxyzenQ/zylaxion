@@ -92,9 +92,12 @@ pub(crate) fn render_reference(color: bool) -> String {
     // The masterclass usage block (the zelynic help lineage): every
     // reference opens with the one usage line and three runnable
     // examples, so the quick-start lives above the full command tour.
+    // The grammar mirrors clap's own error footer byte for byte
+    // (night-dragon-perch-1): one usage grammar on every surface,
+    // never a curated second spelling.
     push(brand("Usage:"));
     push(String::new());
-    push(grey("  zylaxion [command] [options]"));
+    push(grey("  zylaxion [OPTIONS] [COMMAND]"));
     push(String::new());
     push(brand("Examples:"));
     push(String::new());

@@ -54,23 +54,25 @@ source documents.
 
 ## Findings (honest, non-blocking observations)
 
-- **Usage-line grammar asymmetry**: the curated help prints
-  `zylaxion [command] [options]` while clap's error usage prints
-  `Usage: zylaxion [OPTIONS] [COMMAND]`. Two grammars for one
-  contract; the curated surface is the documented one, so this is
-  cosmetic — listed so a future pass can align the clap-side shape.
-- **Tap tip phrasing**: the overview says `(sudo zylaxion attach)`
-  while status says `(sudo zylaxion attach to plant it)`. Same fact,
-  two phrasings; both point at the same one command. Cosmetic.
+- **Usage-line grammar asymmetry** — RESOLVED (night-dragon-perch-1,
+  the owner approved the pass): the curated surface adopted clap's
+  grammar, not the reverse — the machine-rendered form is what every
+  error footer already prints, so the reference now opens with
+  `zylaxion [OPTIONS] [COMMAND]`, pinned by a help test.
+- **Tap tip phrasing** — RESOLVED (night-dragon-perch-1): the
+  overview and the status line ride the single-sourced
+  `NOT_ATTACHED_TIP` const — `not attached (sudo zylaxion attach to
+  plant it)` on both surfaces, held by a drift pin that reads both
+  files and pins the bytes.
 - **Authority-tip template**: the top-level redirects render as
   `tip: a similar argument exists: 'zylaxion -V'` — clap's template
   carrying a whole-invocation authority string. The intent lands
   unambiguously; noted for the record, no change proposed.
-- **Environment preset validation ordering**: on a kernel the gate
-  refuses, `ZYLAXION_PRESET=bogus zylaxion on` dies at the kernel
-  verdict before the preset resolver runs — so the env lane's
-  validation order is not observable on a sub-5.15 host. The owner's
-  machine will exercise it; the battery includes the probe.
+- **Environment preset validation ordering** — CLOSED (owner
+  machine): with the tap attached, the same probe refused with
+  "Preset 'bogus' not found (from the ZYLAXION_PRESET environment
+  variable)", named the full 24-preset registry, and exited 1 — the
+  env lane's validation order is a real-machine matrix row.
 
 No product bug was found. Nothing was changed in the runtime; this
 commit carries the audit and the battery only.
@@ -123,14 +125,17 @@ not reach:
   refuses to invent a rescue when nothing is genuinely similar
   (documented in `cli/ux.rs`).
 
-Residual probe: the battery's F-section env lanes ran after E's
-`sudo detach`, so on real hardware they stop at the not-attached
-gate — the env-preset resolution past the control gate rides the
-unit tests and next-boot use. One command closes the gap while the
-tap is attached: `ZYLAXION_PRESET=bogus zylaxion on; echo exit=$?`
-(expect a preset-resolution refusal, exit 1). The two cosmetic
-wording observations under Findings remain the only notes; both are
-visible in the owner's dump and await the owner's call.
+Residual probe CLOSED (owner machine, same day): with the tap
+attached, `ZYLAXION_PRESET=bogus zylaxion on` refused with "Preset
+'bogus' not found (from the ZYLAXION_PRESET environment variable)"
+and named the full 24-preset registry — exit 1, the rescue ladder
+reaching even the env lane. The battery is exhausted: every matrix
+row now carries a real-machine observation. The same session
+re-proved the orphan self-heal on a second stale player, the
+`attach -v` tip pointing at `-V` (attach owns no options of its
+own), and the bpffs hand-over mechanics — the pin directory owned by
+the invoking user under the root-owned sticky mount, exactly the
+world the unprivileged detach refusal describes.
 
 ## The manual battery (copy-paste, one line per probe)
 

@@ -43,7 +43,7 @@ pub fn cmd_overview() {
         crate::output::print_stdout_line(
             &crate::output::kv(
                 "tap:",
-                &crate::output::tip_line("not attached (sudo zylaxion attach)"),
+                &crate::output::tip_line(crate::commands::sound::NOT_ATTACHED_TIP),
             )
             .to_string(),
         );
