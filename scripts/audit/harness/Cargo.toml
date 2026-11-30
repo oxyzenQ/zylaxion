@@ -3,7 +3,7 @@
 
 [package]
 name = "zactrix-audit"
-version = "80.5.9-simple.1"
+version = "80.5.10-rc.1"
 edition = "2024"
 publish = false
 
