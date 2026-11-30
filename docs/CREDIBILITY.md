@@ -116,6 +116,24 @@ reports its own misses is the one that cannot be trusted.
   flake definition: environment, not code. The lane's own verdict
   discipline did its job — a disagreeing `MASS-VERDICT` line fails
   the lane closed instead of averaging into green.
+- **2026-11-30 — the same-day PR fix for the dep-update lane was dead
+  on arrival.** Run `46364076567` failed at `gh pr create`: the
+  GITHUB_TOKEN cannot create pull requests ("GitHub Actions is not
+  permitted to create or approve pull requests", GraphQL
+  `createPullRequest`) — a repo setting no ruleset can grant, and
+  `allow_auto_merge` is off besides. The lane is rewired to the
+  owner's simple contract: one commit, one direct push to main, the
+  job-scoped `contents: write` token and nothing else
+  (`pull-requests: write` dropped). For the push to land, the
+  quality ruleset must name the GitHub Actions integration as an
+  always bypass actor — one owner-side step; until it lands the
+  Sunday run fails red at the push, by design (never silently
+  skipped). The safety ruleset (`deletion`, `non_fast_forward`)
+  still binds every actor with no bypass, and the lane's own gates
+  (fmt, clippy, tests, the AXP1-ZnQ verdict) run on the exact tree
+  before the push. Lesson recorded: a gate moved onto a path the
+  actor cannot legally walk is not a fix — the whole path must be
+  exercised in CI, not just the code around it.
 
 Everything else the audit swept came back clean: zero
 `TODO`/`FIXME`/`unimplemented` in `src/`, the only `unwrap`/`panic`
