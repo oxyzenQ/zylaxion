@@ -134,6 +134,28 @@ reports its own misses is the one that cannot be trusted.
   before the push. Lesson recorded: a gate moved onto a path the
   actor cannot legally walk is not a fix — the whole path must be
   exercised in CI, not just the code around it.
+- **2026-11-30 — the same-day GITHUB_TOKEN rewiring died too, and the
+  empirical test settled the attribution question.** Run
+  `46376783688` was dispatched by hand (`workflow_dispatch`, actor
+  `oxyzenQ` — the quality ruleset's always-bypass user) and still
+  failed at the push: `remote rejected (push declined due to
+  repository rule violations)`. The ruleset evaluates the push's
+  identity, not the dispatch actor — a `GITHUB_TOKEN` push is always
+  `github-actions[bot]`, that identity cannot be added to a bypass
+  list at all (the UI's Integration search returns no suggestions),
+  and neither docs page documents the semantics. Fourteen steps of
+  update, fmt, clippy and tests proved green on the exact drifted
+  tree before the wall; only the ship step is red, so the lane's
+  internals are sound and the credential was the sole defect.
+  Same-day fix: the checkout and push now ride the owner's own
+  repo-scoped PAT (the `MAINTENANCE_PAT` secret — the bypass-named
+  user's credential), with a `|| github.token` fallback so the
+  scan-only dispatch stays green before the secret lands, and a
+  fail-fast preflight that names the exact fix when the secret is
+  missing or the token expired. Lesson recorded twice over: the
+  bypass-named user is a property of the credential, not of the
+  human — and an undocumented platform behavior is a hypothesis
+  until a real run votes.
 
 Everything else the audit swept came back clean: zero
 `TODO`/`FIXME`/`unimplemented` in `src/`, the only `unwrap`/`panic`
