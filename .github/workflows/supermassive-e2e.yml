@@ -417,8 +417,27 @@ jobs:
           # fresh every run — that is the dynamic doctrine — and keys
           # its cache on the resolved version.
           if [ "${{ matrix.leg.pocket }}" = "latest" ]; then
-            sudo timeout 240 apt-get -o Acquire::Retries=5 \
-              -o Acquire::http::Timeout=45 update -qq
+            # night-floor-artifact-1: the same three-attempt law the
+            # staging step rides — the resolve update is the first apt
+            # transaction on a sick mirror day, and run #343's floor
+            # leg named the class live (one stalled InRelease fetch,
+            # the 240 s budget expired, no second session, job red).
+            landed=""
+            for attempt in 1 2 3; do
+              echo "pocket update attempt $attempt (the latest resolve)"
+              if sudo timeout 240 apt-get -o Acquire::Retries=5 \
+                  -o Acquire::http::Timeout=45 update -qq; then
+                landed="attempt $attempt"
+                break
+              fi
+              echo "pocket update attempt $attempt died inside its budget"
+              if [ "$attempt" = 3 ]; then
+                echo "::error::the latest-pocket update stalled on all three named attempts"
+                exit 1
+              fi
+              sleep 20
+            done
+            echo "pocket update landed on $landed"
             PATTERN='linux-image-unsigned-[0-9]+\.[0-9]+\.0-[0-9]+-generic'
             IMG=$(apt-cache search --names-only "$PATTERN" 2>/dev/null \
               | grep -oE 'linux-image-unsigned-[0-9.]+-[0-9]+-generic' \
@@ -460,6 +479,31 @@ jobs:
           set -euo pipefail
           mkdir -p /tmp/kfloor/stage/mods
           cd /tmp/kfloor
+          # night-floor-artifact-1: the pocket update rides the same
+          # three-attempt law the deb download below already rides.
+          # Run #343's floor leg named the gap live: ONE stalled jammy
+          # InRelease fetch expired the 240 s budget with no second
+          # session, and the job went red on a transaction the download
+          # path already guards. A fresh TCP session usually
+          # re-negotiates a healthy path; each death named, the budget
+          # never skipped.
+          pocket_update() {
+            local list="$1" attempt
+            for attempt in 1 2 3; do
+              echo "pocket update attempt $attempt: $list"
+              if sudo timeout 240 apt-get -o Acquire::Retries=5 \
+                  -o Acquire::http::Timeout=45 update \
+                  -o Dir::Etc::sourcelist="$list" \
+                  -o Dir::Etc::sourceparts=/dev/null \
+                  -o APT::Get::List-Cleanup=0; then
+                return 0
+              fi
+              echo "pocket update attempt $attempt for $list died inside its budget"
+              sleep 20
+            done
+            echo "FAIL: the pocket update never landed in three attempts"
+            return 1
+          }
           # The archive-mirror stall class, retired (the zelynic curl
           # lesson, the apt edition): EVERY apt transaction below
           # rides an outer kill timer via coreutils timeout - a
@@ -546,11 +590,7 @@ jobs:
             # leg onto the newest 5.15, and the floor is the MINIMUM.
             echo "deb http://archive.ubuntu.com/ubuntu/ jammy main" \
               | sudo tee /etc/apt/sources.list.d/jammy-floor.list >/dev/null
-            sudo timeout 240 apt-get -o Acquire::Retries=5 \
-              -o Acquire::http::Timeout=45 update \
-              -o Dir::Etc::sourcelist=/etc/apt/sources.list.d/jammy-floor.list \
-              -o Dir::Etc::sourceparts=/dev/null \
-              -o APT::Get::List-Cleanup=0
+            pocket_update /etc/apt/sources.list.d/jammy-floor.list
             PATTERN='linux-image-unsigned-5\.15\.0-[0-9]+-generic'
           elif [ "${{ matrix.leg.pocket }}" = "lts-6.8" ]; then
             # noble main ONLY — the GA suite frozen by archive policy
@@ -564,11 +604,7 @@ jobs:
             # designed.
             echo "deb http://archive.ubuntu.com/ubuntu/ noble main" \
               | sudo tee /etc/apt/sources.list.d/noble-6.8.list >/dev/null
-            sudo timeout 240 apt-get -o Acquire::Retries=5 \
-              -o Acquire::http::Timeout=45 update \
-              -o Dir::Etc::sourcelist=/etc/apt/sources.list.d/noble-6.8.list \
-              -o Dir::Etc::sourceparts=/dev/null \
-              -o APT::Get::List-Cleanup=0
+            pocket_update /etc/apt/sources.list.d/noble-6.8.list
             PATTERN='linux-image-unsigned-6\.8\.0-[0-9]+-generic'
           elif [ "${{ matrix.leg.pocket }}" = "below-floor" ]; then
             # focal main ONLY — the GA suite, the same frozen-pocket
@@ -577,11 +613,7 @@ jobs:
             # here, with the discovery evidence below).
             echo "deb http://archive.ubuntu.com/ubuntu/ focal main" \
               | sudo tee /etc/apt/sources.list.d/focal-below-floor.list >/dev/null
-            sudo timeout 240 apt-get -o Acquire::Retries=5 \
-              -o Acquire::http::Timeout=45 update \
-              -o Dir::Etc::sourcelist=/etc/apt/sources.list.d/focal-below-floor.list \
-              -o Dir::Etc::sourceparts=/dev/null \
-              -o APT::Get::List-Cleanup=0
+            pocket_update /etc/apt/sources.list.d/focal-below-floor.list
             PATTERN='linux-image-unsigned-5\.4\.0-[0-9]+-generic'
           else
             # The latest pocket's apt update already ran in the
