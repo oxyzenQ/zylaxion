@@ -132,7 +132,17 @@ reports its own misses is the one that cannot be trusted.
   0.8/7.2. The fix rides the lane itself: the ring drains between
   the timed windows (the production posture) and the band is 10% —
   the measured artifact bound. The earlier `412` vs `382` autorepeat
-  trip was the same artifact biting the other class.
+  trip was the same artifact biting the other class. The fix
+  verified live the same day: run `46431142447` went green on all
+  seven seats, the floor leg's floors ordering source-consistent for
+  the first time in the lane's recorded history (release 463.0 ns
+  beside press 465.0 ns, unmapped 85% of press, autorepeat beside
+  gate-off), 132 probes, zero skips, zero init failures. The middle
+  run `46427476191` named the second failure class the lane carries:
+  the jammy pocket `apt-get update` stalled once inside its 240 s
+  budget with no retry and red the job before the guest ever booted
+  — the pocket updates now ride the same three-attempt law the deb
+  download beside them already rode.
 - **2026-11-30 — the same-day PR fix for the dep-update lane was dead
   on arrival.** Run `46364076567` failed at `gh pr create`: the
   GITHUB_TOKEN cannot create pull requests ("GitHub Actions is not
