@@ -87,6 +87,51 @@ estate's own pinned toolchain flow (1.98.1 stable + the dated eBPF
 nightly + bpf-linker 0.11.1, checksum-pinned) — the same lanes CI's
 build matrix uses.
 
+## The real-machine flight (owner hardware, 2026-11-30)
+
+The battery flew again on the owner's machine — CachyOS LTS, kernel
+6.18.65-1-cachyos-lts, the fentry tap attached (8 pins), audio
+openable (48000 Hz, 2ch, F32), binary v80.5.9 built from GPG-signed
+commit `15e86a0` (a docs-only delta behind this tree's head, so the
+behavior under test is identical). Every probe matched the verified
+matrix; no product defect surfaced. The highlights the sandbox could
+not reach:
+
+- **`sig` AUTHENTIC 6/6, exit 0** — D5 verifies against the pinned
+  maintainer key `47A50AEF4B65AAC2`, the attest-log carries 11
+  records with an intact chain. The sandbox's UNSIGNED row was the
+  environment, exactly as the source contract says.
+- **`doctor` exit 0** — "All checks passed — zylaxion is ready to
+  run." (healthy-host branch; the sandbox held the exit-1 branch).
+- **The full sound-control loop on real audio**: `on` (stored-slot
+  preset resolution), `on --preset` while already on (player kept,
+  preset swapped live — no restart), both `--switch` spellings, both
+  `--percent` spellings, `201` refused exit 2 with the
+  speaker-safety wording and the `--force-this` pointer, `250
+  --force-this` accepted with the carried-past-the-cap note, `10001`
+  refused exit 2, `off` leaving the tap attached, `sudo detach`
+  removing all 8 pins.
+- **Unplanned probes the owner ran beyond the battery** — all
+  landed: unprivileged `zylaxion detach` refused with the honest
+  rmdir-permission explainer plus the "nothing was touched" no-op
+  guarantee and the sudo tip; `attach`'s orphan scan SIGTERM'd a
+  stale player through the RUST_LOG=info lane; `status --verbose`'s
+  telemetry empty state ("no presses recorded yet — type
+  something!").
+- **The designed no-tip cases confirmed**: `preset --preset`,
+  `bogusverb`, `--json` render no suggestion — the one-tip law
+  refuses to invent a rescue when nothing is genuinely similar
+  (documented in `cli/ux.rs`).
+
+Residual probe: the battery's F-section env lanes ran after E's
+`sudo detach`, so on real hardware they stop at the not-attached
+gate — the env-preset resolution past the control gate rides the
+unit tests and next-boot use. One command closes the gap while the
+tap is attached: `ZYLAXION_PRESET=bogus zylaxion on; echo exit=$?`
+(expect a preset-resolution refusal, exit 1). The two cosmetic
+wording observations under Findings remain the only notes; both are
+visible in the owner's dump and await the owner's call.
+
 ## The manual battery (copy-paste, one line per probe)
 
 Run from any directory on a Linux machine with the binary on PATH
