@@ -39,9 +39,10 @@ jobs:
     runs-on: ubuntu-24.04
     # night-dragon-lts: bounded patience + the write scope lives HERE,
     # on the one job that writes to the mainline — the top level stays
-    # read-only. night-focus-3: the write is a direct push to main
-    # again under the quality ruleset's GitHub Actions bypass actor,
-    # so the scope is exactly the one permission the push needs.
+    # read-only. night-simple-2: the write itself is a direct push to
+    # main carrying the owner's own fine-grained PAT (the quality
+    # ruleset's always-bypass user), so the job token's contents:write
+    # below stays scoped to the cache and the checkout fallback.
     # Sized above the floor to this lane's measured cold record once
     # the Sunday security sweep rides it (the cargo-audit install plus
     # eight advisory invocations on top of the update lane's cold run):
@@ -57,6 +58,45 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7, night-improve-8 SHA pin
+        # night-simple-2: the ship lane pushes with the owner's own
+        # repo-scoped PAT, not the GITHUB_TOKEN — the ruleset evaluates
+        # the push's identity, and the built-in github-actions[bot]
+        # cannot enter a ruleset bypass list at all (run 46376783688:
+        # remote rejected under a workflow_dispatch by the very user
+        # the bypass names). The || fallback keeps the scan-only
+        # dispatch green before the owner lands the secret; the
+        # preflight below makes a ship lane without it fail fast and
+        # loud instead of red after fifteen minutes.
+        with:
+          token: ${{ secrets.MAINTENANCE_PAT || github.token }}
+
+      # night-simple-2: fail fast and loud when the ship credential is
+      # missing or dead — a Sunday morning must never burn the whole
+      # update + clippy + tests lane to then die on an empty secret or
+      # an expired token with a cryptic 403. The scan-only dispatch
+      # ships nothing and skips this. 200 = the PAT answers; 401 =
+      # expired or revoked — regenerate and re-land the secret.
+      - name: Preflight the ship credential (MAINTENANCE_PAT)
+        if: inputs.scan_only != true
+        env:
+          MAINTENANCE_PAT: ${{ secrets.MAINTENANCE_PAT }}
+        run: |
+          if [ -z "$MAINTENANCE_PAT" ]; then
+            echo "::error::the MAINTENANCE_PAT secret is not set — add the repo-scoped PAT (Contents + Workflows write) under Settings > Secrets and variables > Actions; until it lands the Sunday lane ships nothing"
+            exit 1
+          fi
+          code="$(curl -s -o /dev/null -w '%{http_code}' \
+            -H "Authorization: Bearer $MAINTENANCE_PAT" \
+            "https://api.github.com/repos/${GITHUB_REPOSITORY}")"
+          if [ "$code" = "401" ]; then
+            echo "::error::the MAINTENANCE_PAT token is expired or revoked — regenerate it and update the MAINTENANCE_PAT secret"
+            exit 1
+          fi
+          if [ "$code" != "200" ]; then
+            echo "::error::the MAINTENANCE_PAT token answered ${code} on the repository endpoint — check its scope and expiry"
+            exit 1
+          fi
+          echo "preflight: the ship credential answers (HTTP ${code})"
 
       - name: Install system dependencies
         if: inputs.scan_only != true
@@ -255,21 +295,21 @@ jobs:
             message="${message}"$'\n\n'"$(cat "${ZYLAXION_SWEEP_DIR}/axp1-address-note.txt")"
           fi
           git commit -m "${message}"
-          # night-focus-3: back to the single-commit direct lane. The
-          # quality ruleset names the GitHub Actions integration as an
-          # always bypass actor, so the bot's push to main skips the
-          # pull_request rule while every other rule still binds: the
-          # safety ruleset (deletion, non_fast_forward) applies to
-          # every actor with no bypass, and the token is the
-          # job-scoped contents:write GITHUB_TOKEN and nothing else.
+          # night-simple-2: the push rides the owner's own repo-scoped
+          # PAT (the MAINTENANCE_PAT secret, checked out above), so the
+          # push is evaluated as the quality ruleset's always-bypass
+          # user — direct to main, no PR, while every rule still binds
+          # every other actor. Two lanes died proving why the
+          # GITHUB_TOKEN cannot carry this step: it cannot create pull
+          # requests (run 46364076567, GraphQL createPullRequest), and
+          # it is rejected as github-actions[bot] even on a dispatch by
+          # its own triggering actor (run 46376783688, remote rejected
+          # — the ruleset evaluates the push identity, not the dispatch
+          # actor, and the built-in bot cannot enter a bypass list).
           # The lane's own gates (fmt, clippy, tests, the AXP1-ZnQ
           # verdict) run above on the exact tree being pushed, so the
           # quality bar the ruleset enforces on humans is enforced on
-          # the bot inside the lane itself. The night-focus-2 PR
-          # detour died on a repo setting no ruleset can grant: the
-          # GITHUB_TOKEN cannot create pull requests (run 46364076567,
-          # GraphQL createPullRequest), and the owner wants the simple
-          # lane back.
+          # this lane before it moves.
           git push origin HEAD:main
 
       # The only exit-1 point of the sweep, `if: always()` so it fires
