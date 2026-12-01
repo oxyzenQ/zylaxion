@@ -363,6 +363,7 @@ removal commit's existence and message. The verdict "clean" means:
 nothing found in the audited scope; it is not a certificate against
 future commits — the battery above re-runs per head.
 
+<!-- ZYLAXION-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
 
