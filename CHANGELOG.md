@@ -63,6 +63,18 @@ v80.0.0-alpha.1
 
 ### Added
 
+- night-zen-lts-Z-3: gate-keepers section 16 —
+  `scripts/gates/check-prebuilt-parity.sh` wired as the freshness
+  contract's push-time arm (the arm its own header claimed but no
+  lane owned; same honest-skip contract as section 15, fail-closed
+  when the pinned b3sum is present), the `tests/build_modules.rs`
+  integration target that wakes the dormant `#[cfg(test)]` trees
+  under `build/` (21 tests that cargo never ran for a build script,
+  now in every `cargo test`), the manifest schema law in
+  `build/prebuilt.rs` (`manifest_schema` reads `schema = 2` back and
+  the registry lane refuses any other value by name), and
+  `docs/audit-night-zen-lts-Z-3.md`.
+
 - night-depth-hardening-gems-1: the per-signal identity
   re-verification in the orphan reaper (`ReapOutcome::Refused` — the
   player identity is re-proved from the live `/proc` surface before
@@ -79,6 +91,13 @@ v80.0.0-alpha.1
   `docs/audit-night-depth-hardening-gems-1.md`.
 
 ### Changed
+
+- night-zen-lts-Z-3: honesty drift fixed across the infra estate —
+  `deny.toml`'s stale step count, `crates-io.yml`'s false "no
+  prebuilt-parity gate" claim, the pre-commit hook's shell-quad
+  wording, the MAINTENANCE gate table carrying rows 15-16 at last,
+  and the four unsafe blocks in stamp.rs's test tree carrying their
+  own SAFETY arguments again.
 
 - night-depth-hardening-gems-1: the orphan module doc now states the
   matcher's real contract (two NON-EMPTY tokens, the empty-token skip

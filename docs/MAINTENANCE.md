@@ -128,6 +128,8 @@ sections. The sections and their home gates:
 | 12 | Version-to changelog battery | `scripts/dev/test-version-to-changelog.sh` |
 | 13 | Version-to sibling-scan battery | `scripts/dev/test-version-to-sibling-scan.sh` |
 | 14 | Package size cap (the crates.io 413 law) | `scripts/gates/check-package-size.sh` |
+| 15 | Evidence hashes (IP-EVIDENCE, three hash lanes) | `scripts/gates/check-evidence-hashes.sh` |
+| 16 | Prebuilt eBPF parity (the freshness contract's push-time arm) | `scripts/gates/check-prebuilt-parity.sh` |
 
 A new gate joins this table and the orchestrator in the same commit —
 a gate that is not wired is a wish, not a gate.

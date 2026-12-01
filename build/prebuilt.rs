@@ -41,6 +41,20 @@ pub(super) struct PrebuiltPin {
 /// Stage the prebuilt object for the loader's embedding. Panics with
 /// the named drift on any inconsistency - a registry install must
 /// never half-work or silently embed unverified bytes.
+/// The schema law (night-zen-lts-Z-3): the generator writes
+/// `schema = 2`, and this reader asserts it before trusting the rest
+/// of the parse. Before this check the key was written but never
+/// read back — a future generator bumping the manifest layout would
+/// have been silently parsed by the old reader, the exact
+/// version-skew shape the lane's other pins (tree hash, toolchain,
+/// version mirror) exist to kill. Line-anchored the same way the
+/// object row is: a comment or a different key cannot satisfy it.
+pub(super) fn manifest_schema(text: &str) -> Option<u64> {
+    text.lines()
+        .map(str::trim_start)
+        .find_map(|line| line.strip_prefix("schema = ")?.trim().parse::<u64>().ok())
+}
+
 pub(super) fn stage_prebuilt_object(manifest_dir: &Path, out_dir: &Path) {
     let prebuilt_dir = manifest_dir.join("ebpf-prebuilt");
     // Watched only on the lane that consumes it: a git checkout builds
@@ -59,6 +73,21 @@ pub(super) fn stage_prebuilt_object(manifest_dir: &Path, out_dir: &Path) {
             manifest_path.display()
         )
     });
+    // The schema law before any other trust decision
+    // (night-zen-lts-Z-3): a manifest the reader cannot version is a
+    // manifest it cannot honestly parse.
+    match manifest_schema(&pin_text) {
+        Some(2) => {}
+        other => panic!(
+            "{} carries schema {:?}, and this reader speaks only schema 2 - the \
+             manifest layout moved past the reader. Rebuild with the matching \
+             crate version, or regenerate the lane with \
+             ./scripts/dev/regenerate-ebpf-prebuilt.sh; guessing at an unknown \
+             schema is never an option",
+            manifest_path.display(),
+            other
+        ),
+    }
     let pin = parse_prebuilt_manifest(&pin_text).unwrap_or_else(|| {
         panic!(
             "{} does not carry a parsable [[object]] row (name/blake3/size) - the \
@@ -214,6 +243,20 @@ version = "80.0.0"
             "1b714569f96e8f2cb01f14df7a2351231cd3269a84b8893c5cac22f957d302ed"
         );
         assert_eq!(pin.size, 2936);
+    }
+
+    /// night-zen-lts-Z-3: the schema law's read side. The canonical
+    /// generator shape carries schema = 2; a bumped schema and a
+    /// schema-less manifest both read as NOT-2, the two shapes the
+    /// staging arm refuses before parsing the rest.
+    #[test]
+    fn the_manifest_schema_reads_exactly_two_or_not_at_all() {
+        assert_eq!(manifest_schema(CANONICAL), Some(2));
+        let bumped = CANONICAL.replace("schema = 2", "schema = 3");
+        assert_eq!(manifest_schema(&bumped), Some(3));
+        assert_eq!(manifest_schema("no schema key here\n"), None);
+        // A comment cannot satisfy the anchor: line-start-exact.
+        assert_eq!(manifest_schema("# schema = 2\n"), None);
     }
 
     #[test]

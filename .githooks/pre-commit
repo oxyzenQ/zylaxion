@@ -7,11 +7,12 @@
 # NIGHT-dinner-1 shape).
 #
 # Deliberately a shim: the enforcement logic lives in
-# scripts/gates/check-commit-gate.sh so the shell quad (bash -n +
-# shellcheck + shfmt + source resolution) lints it like every other
-# gate script — git requires this file at .githooks/pre-commit with
-# no extension, below the quad's *.sh radar, so it stays trivial on
-# purpose. gate-keepers.sh self-installs the wiring
+# scripts/gates/check-commit-gate.sh, which stays shaped for the
+# shell hygiene quad (bash -n + shellcheck + shfmt + source
+# resolution — the shellcheck directives in the tree's scripts are
+# written for it) — git requires this file at .githooks/pre-commit
+# with no extension, below a *.sh-globbing runner's radar, so it
+# stays trivial on purpose. gate-keepers.sh self-installs the wiring
 # (core.hooksPath=.githooks) on its first wholesale run, after which
 # every commit on the clone executes the commit gate even when the
 # wholesale gates themselves are forgotten.

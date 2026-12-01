@@ -139,6 +139,20 @@ include = [
     "docs/*.md",
 ]
 
+# night-zen-lts-Z-3: the one declared integration target, the
+# build-script modules' dormant-test fix. build.rs pulls build/*.rs in
+# through #[path] modules, and cargo never runs test targets for a
+# build script - their #[cfg(test)] trees were dead weight. This
+# target (the explicit declaration IS the vetted shape autotests=false
+# demands) compiles the same files as one closed crate root so
+# `cargo test` executes them on every push. The tests/ directory
+# carries this one vetted file; the runtime test tree stays Pattern C.
+# Declared here, after the package include list, so the table keys
+# cannot swallow the package keys below this point.
+[[test]]
+name = "build_modules"
+path = "tests/build_modules.rs"
+
 # night-depth-hardening-2: `cfg(kani)` names the verifier lane
 # (.github/workflows/kani.yml) — declared here so the rustcfg check
 # stays silent and the gate law holds.

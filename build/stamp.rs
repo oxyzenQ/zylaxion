@@ -174,18 +174,27 @@ mod tests {
         // variable in this process.
         unsafe { std::env::set_var("SOURCE_DATE_EPOCH", "1_785_857_400") };
         assert_eq!(source_date_epoch(), None);
+        // SAFETY: single-threaded test binary, no other reader of the
+        // variable in this process (the valid-vector leg).
         unsafe { std::env::set_var("SOURCE_DATE_EPOCH", "1785857400") };
         assert_eq!(source_date_epoch(), Some(1_785_857_400));
         // The strict reading: a sign, a space, an empty value — the
         // standard's malformed-input law is "ignore, never shift the
         // date".
         for hostile in ["-1", " 1785857400", "1785857400 ", "", "+5"] {
+            // SAFETY: single-threaded test binary, no other reader of
+            // the variable in this process (the hostile-vector leg).
             unsafe { std::env::set_var("SOURCE_DATE_EPOCH", hostile) };
             assert_eq!(source_date_epoch(), None, "hostile value: {hostile}");
         }
         // A value past i64 is malformed by the same law.
+        // SAFETY: single-threaded test binary, no other reader of the
+        // variable in this process (the overflow-vector leg).
         unsafe { std::env::set_var("SOURCE_DATE_EPOCH", "9".repeat(30)) };
         assert_eq!(source_date_epoch(), None);
+        // SAFETY: single-threaded test binary, no other reader of the
+        // variable in this process (the teardown restores the neutral
+        // environment the suite started in).
         unsafe { std::env::remove_var("SOURCE_DATE_EPOCH") };
         assert_eq!(source_date_epoch(), None);
     }

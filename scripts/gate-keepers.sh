@@ -100,6 +100,13 @@
 #       SHAKE256 at a 64-byte output) and the frozen master stays
 #       byte-identical to the active asset; honest-skips without
 #       b3sum locally, the CI seat installs the pinned tool)
+#   16. Prebuilt eBPF parity (night-zen-lts-Z-3 —
+#       scripts/gates/check-prebuilt-parity.sh: the freshness
+#       contract's push-time arm, the one its own header claimed but
+#       no lane owned — the tree-hash pin, the staged-object bytes,
+#       the toolchain pin, the version mirror, the phantom-pin sweep,
+#       and the CO-RE posture row, fail-closed; honest-skips without
+#       b3sum locally, the CI seat installs the pinned tool)
 #
 # Usage:
 #   bash scripts/gate-keepers.sh             # full gate run
@@ -320,6 +327,29 @@ else
         echo "── [15] Evidence hashes (IP-EVIDENCE) ──────────────────"
         echo "SKIP: b3sum or python3 not installed - the CI seat installs"
         echo "the pinned tool so this lane never sleeps on a push."
+fi
+
+# ── 16. Prebuilt eBPF parity (night-zen-lts-Z-3: the push-time arm ─────────
+#        the freshness contract claimed but never owned). The contract's
+#        own header names three arms - commit time (the pre-commit hook),
+#        push time (this wholesale gate), ship time (build/prebuilt.rs's
+#        in-process verifier) - but no lane ever ran the parity check at
+#        push time, and build/ebpf.rs auto-heals a stale lane on CI's
+#        disposable checkout, so a hook-bypassing commit shipped a stale
+#        lane green. This section is the missing arm: same skip contract
+#        as section 15 (b3sum absent locally warns and skips, the CI seat
+#        installs the pinned 1.8.7 tool), fail-closed when the tool is
+#        present - a stale verdict here is exactly the ship-time panic
+#        caught one stage earlier.
+if command -v b3sum >/dev/null 2>&1; then
+        run_section 16 "Prebuilt eBPF parity" \
+                bash scripts/gates/check-prebuilt-parity.sh
+else
+        echo ""
+        echo "── [16] Prebuilt eBPF parity ───────────────────────────"
+        echo "SKIP: b3sum not installed - the CI seat installs the pinned"
+        echo "tool so this lane never sleeps on a push (or run:"
+        echo "./scripts/dev/bootstrap-ebpf.sh)."
 fi
 
 # ── Verdict ─────────────────────────────────────────────────────────────

@@ -79,8 +79,9 @@ jobs:
           actionlint --version
 
       # The evidence hash lane (night-art-master-1, gate section 15)
-      # needs the canonical BLAKE3 CLI; pinned and sha256-pinned like
-      # every other tool here, so the lane never sleeps on a push.
+      # and the prebuilt parity lane (night-zen-lts-Z-3, gate section
+      # 16) need the canonical BLAKE3 CLI; pinned and sha256-pinned
+      # like every other tool here, so the lanes never sleep on a push.
       - name: Install b3sum (pinned 1.8.7)
         run: |
           B3SUM_VERSION="1.8.7"
@@ -102,7 +103,7 @@ jobs:
             codespell --skip './.git,./target,./assets,./dist,./node_modules' .
           fi
 
-      # The wholesale run: all fifteen sections in one shot — exit code 0
+      # The wholesale run: all sixteen sections in one shot — exit code 0
       # or the push is blocked. bash + git + python3 + the pinned b3sum
       # only; every gate script it drives lives under scripts/gates/.
       #

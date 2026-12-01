@@ -4,7 +4,7 @@
 # zylaxion supply-chain policy — the cargo-deny graph gate (the deny
 # law). The lesson this file encodes is the poisoned-patch class: a
 # compromised publisher ships a hostile release, and no advisory
-# database has an entry on day zero. cargo-audit (the [4/4] gate and
+# database has an entry on day zero. cargo-audit (the [4/5] gate and
 # the Security Audit workflow) owns the advisory axis; this gate owns
 # the GRAPH SHAPE axis, so an injection lane fails the build loudly
 # instead of waiting for a CVE:

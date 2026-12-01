@@ -23,10 +23,12 @@
 # verification build exercises exactly that registry lane: build.rs
 # stages the prebuilt objects from ebpf-prebuilt/ (the packaged tree
 # carries no ebpf/ workspace) and the tarball compiles before any
-# upload. No separate prebuilt-parity gate exists in this estate (the
-# zelynic wholesale-gate second wait and its parity check have no
-# zylaxion counterpart — ci.yml runs unfiltered on every push and is
-# the only run to wait for).
+# upload. No separate CI workflow lane for prebuilt parity exists in
+# this estate (the freshness contract's other arms own it — the
+# commit-time gate and the wholesale gate-keepers section run
+# scripts/gates/check-prebuilt-parity.sh, and build.rs re-verifies
+# the manifest pin in-process at ship time — while ci.yml runs
+# unfiltered on every push and is the only run to wait for).
 #
 # One-time setup (owner): create a crates.io API token
 # (crates.io -> Account Settings -> API Tokens, "publish-new" scope is
