@@ -86,6 +86,18 @@ v80.0.0-alpha.1
 
 ### Added
 
+- night-business-1 verification: the removal committed earlier this
+  day (`e82228a3`) re-proven from the root by the internal-audit
+  lane, recorded in
+  `docs/audit-night-internal-audit-1.md` (the financial-address
+  hygiene section) — a full-tree sweep over every address family
+  (bech32, EVM, BTC base58, Monero, Tron, Doge, coin-context words)
+  returns zero address-shaped strings, the `qr/` assets are absent,
+  the three signature manifests carry no stale rows and verify
+  read-back on all three digest lanes, `.github/FUNDING.yml` names
+  `ko_fi: rezky` alone, the live Ko-fi page (ko-fi.com/rezky) shows
+  no crypto surface, and the git history is intentionally preserved
+  as the honest record of the retirement.
 - night-internal-audit-1: the end-to-end internal security
   classification of the whole tree, published as
   `docs/audit-night-internal-audit-1.md` for long-term trust — the
