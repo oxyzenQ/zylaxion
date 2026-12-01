@@ -672,11 +672,28 @@ you can support future maintenance here:
 
 [![Support me on Ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/rezky)
 
-### Crypto donations
+### The support policy (final)
 
-- **Solana** — `SOL` / `USDT` (SPL): `88umzS7abaToaGQVgTVXt5SnuvcjTw2jPSM6Ha2JYmXM`
-- **Ethereum** — `ETH` / `USDT` / `USDC` (ERC-20): `0x1bCbA21c07B5636a942De27AA7Ee8283cEDb4C3D`
-- **Bitcoin** — `BTC` (Taproot, P2TR, `bc1p`-prefixed): `bc1p88nqysn4p8u9zxwz2pyxs5pl77wllcrk6ca2r2l3ryr3863hxkys5vdkze`
+- **Ko-fi** — [ko-fi.com/rezky](https://ko-fi.com/rezky) — the one
+  public support lane.
+- **Business & Project Contact** —
+  [oxyzenQ@proton.me](mailto:oxyzenQ@proton.me) — purchase, licensing,
+  collaboration, and inquiries.
+- **No public cryptocurrency donation address.** There is none in this
+  repository, and none will ever be published again. Personal wallets
+  stay separate from project infrastructure.
+
+**Warning to everyone who saw this project before
+(night-business-1, 2026-12-01):** any cryptocurrency address this
+project once displayed — Solana, Ethereum, or Bitcoin, as text or as a
+QR image — is RETIRED. The wallets behind them were deleted; the
+addresses have no owner anymore. Never send money of any amount to an
+address you saw in an earlier version of this README, of
+[COMMERCIAL_LICENSE.md](COMMERCIAL_LICENSE.md), or of the old QR
+images — funds sent there are unrecoverable. If you specifically want
+to donate in cryptocurrency or buy a license, contact
+[oxyzenQ@proton.me](mailto:oxyzenQ@proton.me) and receive the private,
+owner-verified arrangement directly.
 
 Support is optional. The project remains open-source.
 
@@ -769,9 +786,13 @@ call: the pricing display table also lives here):
 | Enterprise Internal  | $19,999/year                                                    | Enterprise >$10M/year, internal use only, NO redistribution              |
 | OEM / Redistribution | $79,999/year OR $129,999 one-time + $25,999.80/year maintenance | Embedding or reselling in a shipped product; redistribution rights       |
 
-Payment is USD-pegged crypto (Solana / Ethereum / Bitcoin). A price
-move refreshes this table and its canonical twin in the same commit —
-the sync rule that keeps the mirror honest. Licensing contact:
+Payment is arranged directly with the owner — write to
+[oxyzenQ@proton.me](mailto:oxyzenQ@proton.me) and receive the private,
+owner-verified arrangement; no public payment addresses exist in this
+repository (see [COMMERCIAL_LICENSE.md](COMMERCIAL_LICENSE.md) section
+7 and the support policy above). A price move refreshes this table and
+its canonical twin in the same commit — the sync rule that keeps the
+mirror honest. Licensing contact:
 [oxyzenQ@proton.me](mailto:oxyzenQ@proton.me).
 
 **Why $1,899, not $99.** zylaxion's entry paid tier starts at $1,899

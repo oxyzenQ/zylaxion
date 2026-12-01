@@ -86,6 +86,23 @@ v80.0.0-alpha.1
 
 ### Added
 
+- night-business-1 (owner call): every public cryptocurrency payment
+  address left the project to its root — the README crypto-donations
+  section, the COMMERCIAL_LICENSE.md payment apparatus (section 7
+  rewritten to the owner-arranged private lane, section 8's
+  verification steps reworded, the zelynic crypto-section pointer
+  dropped), the three QR images and their rows in the
+  asset-signature registry, and the recipes that hashed them; the
+  three evidence sidecars were regenerated with the pinned b3sum 1.8.7
+  and verify read-back on all three lanes. The public policy is
+  final: Ko-fi (ko-fi.com/rezky) is the one public support lane,
+  oxyzenQ@proton.me is the business contact, no public crypto
+  donation address ever again, personal wallets stay separate from
+  project infrastructure. The retired-address warning is published in
+  the README and the license document: the old wallets are deleted,
+  zero owner — never send funds to any address seen in an earlier
+  version of the project. RULES.md and docs/BRANDING.md carry the new
+  no-public-address law.
 - night-depth-cleanup-Z-1: the end-to-end master depth cleaning of
   the living docs and the commented code (archive excluded,
   source = truth, every claim verified against its code before any

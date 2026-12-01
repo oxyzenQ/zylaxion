@@ -31,8 +31,8 @@ When an asset file changes, regenerate the three evidence sidecars in
 the same commit — one command per lane, run at the repo root:
 
 ```sh
-b3sum assets/gpg/* assets/qr/* assets/zylaxion-*.png > assets/signature.b3sum
-sha512sum assets/gpg/* assets/qr/* assets/zylaxion-*.png > assets/signature.sha512sum
+b3sum assets/gpg/* assets/zylaxion-*.png > assets/signature.b3sum
+sha512sum assets/gpg/* assets/zylaxion-*.png > assets/signature.sha512sum
 python3 - <<'EOF'
 import hashlib, pathlib
 files = sorted(p for p in pathlib.Path('assets').glob('**/*')

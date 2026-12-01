@@ -136,7 +136,10 @@ Only the Ko-fi badge is permitted on the README:
 [![Ko-fi](https://img.shields.io/badge/Ko--fi-support-7C3AED?style=flat-square&logo=kofi&logoColor=white&labelColor=111827)](https://ko-fi.com/rezky)
 ```
 
-No other shields, stats, or tracking badges.
+No other shields, stats, or tracking badges. No payment addresses of
+any kind appear anywhere in the README — the support lane is Ko-fi
+only, and business goes through Proton Mail (night-business-1: the
+retired crypto wallets make any old address dangerous).
 
 ## Copyright Notice
 

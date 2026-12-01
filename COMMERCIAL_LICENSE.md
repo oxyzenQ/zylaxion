@@ -59,8 +59,8 @@ The following uses are fully covered by AGPL-3.0-only and cost nothing:
 
 ## 3. Pricing
 
-Prices are pegged to USD, payable in cryptocurrency (see
-[Payment](#7-payment) below). Tiers are self-declared by the buyer in
+Prices are pegged to USD, payable through the owner-arranged payment
+lane (see [Payment](#7-payment) below). Tiers are self-declared by the buyer in
 good faith — pick the tier that honestly matches your situation; nobody
 audits you, but misrepresenting revenue to underpay is a breach of the
 license terms.
@@ -267,57 +267,43 @@ The **OEM / Redistribution** tier additionally grants:
 
 ## 7. Payment
 
-Payment is **USD-pegged, paid in crypto**: send the cryptocurrency
-equivalent of the USD price at purchase time. The exchange rate is
-taken from CoinGecko or CoinMarketCap at the moment of the transaction
-agreement. These are owner-verified receive addresses — the same
-addresses that passed offline cryptographic verification described in
-the [zelynic README](https://github.com/oxyzenQ/zelynic#crypto-donations)
-(EIP-55 mixed-case checksum for Ethereum, bech32m witness-v1 for
-Taproot, base58-to-32-byte ed25519 key for Solana).
+Payment is **USD-pegged and arranged directly with the owner**: send a
+licensing inquiry first (section 8 below), and the owner replies with
+the payment arrangement for the chosen tier and term — a private,
+one-time path verified by both sides before any money moves. When the
+arrangement is a cryptocurrency transfer, the exchange rate is taken
+from CoinGecko or CoinMarketCap at the moment of the transaction
+agreement, same as before.
 
-**Always double-check the address on screen before sending.** Network
-mismatches — for example, sending USDT-ERC20 to a Solana address, or
-BTC to a non-Taproot address — permanently lose funds.
+**This repository publishes no payment addresses, and it never will
+again.** Public addresses are a phishing and impersonation hazard: a
+scammer only needs to paste a look-alike address, and a retired
+address can never be reclaimed.
 
-### Solana (SOL / USDT-SPL)
+**Warning to anyone who saw earlier versions of this document
+(night-business-1, 2026-12-01):** the cryptocurrency addresses and the
+QR images this document once published (Solana, Ethereum, Bitcoin) are
+RETIRED. The wallets behind them were deleted; those addresses have no
+owner anymore. Never send money of any amount to any address you saw
+in an earlier README, license document, or QR code — funds sent there
+are unrecoverable. Every legitimate payment lane starts at
+[oxyzenQ@proton.me](mailto:oxyzenQ@proton.me).
 
-```text
-88umzS7abaToaGQVgTVXt5SnuvcjTw2jPSM6Ha2JYmXM
-```
-
-![Solana payment address QR code](assets/qr/solana.png)
-
-### Ethereum (ETH / USDT-ERC20 / USDC-ERC20)
-
-```text
-0x1bCbA21c07B5636a942De27AA7Ee8283cEDb4C3D
-```
-
-![Ethereum payment address QR code](assets/qr/ethereum.png)
-
-### Bitcoin (BTC, Taproot P2TR)
-
-```text
-bc1p88nqysn4p8u9zxwz2pyxs5pl77wllcrk6ca2r2l3ryr3863hxkys5vdkze
-```
-
-![Bitcoin payment address QR code](assets/qr/bitcoin.png)
-
-These addresses double as the project's voluntary donation addresses;
-commercial payments are distinguished by the licensing inquiry that
-accompanies them, not by a different address.
+Donation policy: [Ko-fi](https://ko-fi.com/rezky) is the one public
+support lane; cryptocurrency donations ride the same private contact
+arrangement as commercial payments.
 
 ## 8. Verification Process
 
 1. **Send a licensing inquiry** to [oxyzenQ@proton.me](mailto:oxyzenQ@proton.me)
    (or open a GitHub issue at [@oxyzenQ](https://github.com/oxyzenQ))
    naming your chosen tier and term.
-2. **Pay** the USD-pegged amount in crypto to the address above for
-   your chosen network.
-3. **Submit the transaction hash** by replying to the inquiry thread.
-4. **Owner verifies the transaction on-chain** — amount, address, and
-   confirmations.
+2. **Agree the payment arrangement** with the owner inside the inquiry
+   thread — the private, one-time path for your tier (section 7).
+3. **Pay through the agreed arrangement** and submit the proof
+   (transaction hash or receipt) by replying to the inquiry thread.
+4. **The owner verifies the payment** — amount, recipient, and
+   settlement.
 5. **License PDF issued within 48 hours** of verification, sent to
    your inquiry email.
 
