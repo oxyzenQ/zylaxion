@@ -4,4 +4,7 @@ quiet-level = 3
 # fpr: the OpenPGP fingerprint abbreviation the commit-signature
 # lane's stamp grammar rides (verified:<fpr>, the zelynic estate's
 # codespell config ignores the same token).
-ignore-words-list = rezky,nightky,oxyzenq,zylaxion,zactrix,procfs,symlink,symlinks,rustfmt,clippy,uptodate,nd,retuned,fpr
+# covert: the precise security-audit term for hidden behavior
+# (night-internal-audit-1's threat classes) — a real English word the
+# dictionary mistakes for convert/cover/covet.
+ignore-words-list = rezky,nightky,oxyzenq,zylaxion,zactrix,procfs,symlink,symlinks,rustfmt,clippy,uptodate,nd,retuned,fpr,covert
