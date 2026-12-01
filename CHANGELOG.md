@@ -63,6 +63,16 @@ v80.0.0-alpha.1
 
 ### Added
 
+- night-zen-lts-Z-4: the sharpest-skill audit
+  (`docs/audit-night-zen-lts-Z-4.md`) — the claims battery run live
+  on a fresh release build (golden corpus 144/144 byte-identical
+  including the PROOF 2 voice-lifetime law, tamper-sig probe 2/2
+  arms on the shipped binary shape, the per-preset verifier rows
+  matching docs/ZACTRIX_AUDIT.md to the digit), the detmath hot path
+  audited for gains and judged peak (the frozen-coefficient lane
+  already removes the prewarp from the per-sample loop; the honest
+  skip is documented with its why), and the carried residuals
+  re-listed with their lanes.
 - night-zen-lts-Z-3: gate-keepers section 16 —
   `scripts/gates/check-prebuilt-parity.sh` wired as the freshness
   contract's push-time arm (the arm its own header claimed but no
