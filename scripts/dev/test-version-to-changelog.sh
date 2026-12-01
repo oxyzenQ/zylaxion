@@ -35,8 +35,12 @@ SCRIPT="${SCRIPT_DIR}/scripts/dev/version-to.sh"
 WORK="$(mktemp -d)"
 trap 'rm -rf "${WORK}"' EXIT
 
-# Extract the two functions verbatim from the shipped script.
-sed -n '/^changelog_release() {/,/^}/p;/^changelog_carry_detail() {/,/^}/p' \
+# Extract the three functions verbatim from the shipped script —
+# including heal_bare_ledger_anchors (night-release-2): the carry calls
+# it first, and an extraction without it made every fixture run carry a
+# command-not-found and skip the heal law the battery is supposed to
+# exercise (the Z-3 follow-up: the missing arm inside the battery).
+sed -n '/^changelog_release() {/,/^}/p;/^changelog_carry_detail() {/,/^}/p;/^heal_bare_ledger_anchors() {/,/^}/p' \
     "${SCRIPT}" > "${WORK}/funcs.sh"
 if [ ! -s "${WORK}/funcs.sh" ]; then
     echo "FATAL: the function extraction from ${SCRIPT} produced nothing" >&2

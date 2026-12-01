@@ -59,6 +59,29 @@ v80.0.0-beta.2
 v80.0.0-beta.1
 v80.0.0-alpha.1
 
+## [v80.5.9] — 2026-11-28
+
+### Added
+
+- night-cafe-mclaren-5: `scripts/gates/check-package-size.sh`, the
+  package-size gate (gate-keepers section 14 and a pre-upload step in
+  the crates-io publish workflow): the publish tarball must measure
+  under the crates.io 10485760-byte upload cap on the real
+  `cargo package --locked --no-verify` output, with the ten largest
+  members named in the failure log. The detector axis the crates.io
+  413 Payload Too Large incident exposed as missing: the cap is the
+  server's own number, and strictly-smaller-than is the law (a
+  tarball at exactly the cap fails the gate).
+- night-cafe-mclaren-5: `docs/audit-night-cafe-mclaren-5.md`, the
+  incident audit: the measured registry baseline (every published
+  version rides ~700-718 KB against the cap, dragon.1 and dragon.2
+  both live at 701869 and 702388 bytes), the tarball composition
+  today (173 members, zero webp/png/gif members, the README and the
+  CHANGELOG aboard), and the live-registry proof that crates.io
+  rewrites the README's relative asset references against the
+  repository, so the registry page renders without any README
+  rewrite.
+
 ## [Unreleased]
 
 ### Added
@@ -100,6 +123,16 @@ v80.0.0-alpha.1
   fade-out drain rate floor, and
   `docs/audit-night-depth-hardening-gems-1.md`.
 
+- night-zen-lts-Z-3 (follow-up): the changelog ledger healed to its
+  one-anchor law — the audit entries moved under the single
+  content-bearing `## [Unreleased]` at its designed spot (directly
+  after the newest version section) and the bare stray heading that
+  rode mid-file since v80.5.2-night.1 retired (the exact litter the
+  night-release-2 heal retires at bump time) — and the version-to
+  battery's fixture extraction now includes `heal_bare_ledger_anchors`,
+  which the carry calls first (the extraction without it made every
+  fixture run skip the heal law behind a command-not-found).
+
 ### Changed
 
 - night-zen-lts-Z-3: honesty drift fixed across the infra estate —
@@ -112,29 +145,6 @@ v80.0.0-alpha.1
 - night-depth-hardening-gems-1: the orphan module doc now states the
   matcher's real contract (two NON-EMPTY tokens, the empty-token skip
   is the tested behavior) instead of the drift the audit corrected.
-
-## [v80.5.9] — 2026-11-28
-
-### Added
-
-- night-cafe-mclaren-5: `scripts/gates/check-package-size.sh`, the
-  package-size gate (gate-keepers section 14 and a pre-upload step in
-  the crates-io publish workflow): the publish tarball must measure
-  under the crates.io 10485760-byte upload cap on the real
-  `cargo package --locked --no-verify` output, with the ten largest
-  members named in the failure log. The detector axis the crates.io
-  413 Payload Too Large incident exposed as missing: the cap is the
-  server's own number, and strictly-smaller-than is the law (a
-  tarball at exactly the cap fails the gate).
-- night-cafe-mclaren-5: `docs/audit-night-cafe-mclaren-5.md`, the
-  incident audit: the measured registry baseline (every published
-  version rides ~700-718 KB against the cap, dragon.1 and dragon.2
-  both live at 701869 and 702388 bytes), the tarball composition
-  today (173 members, zero webp/png/gif members, the README and the
-  CHANGELOG aboard), and the live-registry proof that crates.io
-  rewrites the README's relative asset references against the
-  repository, so the registry page renders without any README
-  rewrite.
 
 ## [v80.5.8] — 2026-11-27
 
@@ -434,8 +444,6 @@ v80.0.0-alpha.1
   metadata lands on the NEXT version bump — the already-published
   80.5.6-arc.1 is immutable on crates.io, versions are never
   rewritten.
-
-## [Unreleased]
 
 ## [v80.5.2-night.1] — focus and be honest — 2026-11-21
 
