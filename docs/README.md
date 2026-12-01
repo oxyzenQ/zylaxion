@@ -45,6 +45,12 @@ form.
 [SECURITY.md](../SECURITY.md) — the private reporting route, the
 scope (including the input-data discipline: no key content persists,
 no network in the audio path), and what is deliberately out of scope.
+[audit-night-internal-audit-1.md](audit-night-internal-audit-1.md) —
+the standing end-to-end security classification (2026-12-01): the
+malware/spyware/ransomware/backdoor threat classes walked with
+evidence, the complete write/network/spawn/persistence inventories,
+the accepted-posture findings ledger, and the re-runnable
+verification battery a skeptic can execute per head commit.
 
 ### ...check whether the claims are real
 

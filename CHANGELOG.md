@@ -86,6 +86,26 @@ v80.0.0-alpha.1
 
 ### Added
 
+- night-internal-audit-1: the end-to-end internal security
+  classification of the whole tree, published as
+  `docs/audit-night-internal-audit-1.md` for long-term trust — the
+  malware/spyware/ransomware/backdoor/covert-collection threat
+  classes walked with file-and-line evidence against head `34f5e19`,
+  the complete filesystem-write, network, process-spawn, and
+  persistence inventories, the ring-0 helper-surface proof (no
+  probe_read, no printk, no identity helpers, no network helpers;
+  the notice relay is TEST_RUN-driven and never attached to a
+  socket), the live re-verification of the prebuilt object blake3,
+  the pinned GPG fingerprint (independent RFC 4880 parse), and the
+  root-level night-business-1 crypto-address re-sweep (zero
+  address-shaped strings, no QR assets, manifests verify read-back).
+  Verdict: clean in scope. The findings ledger records four accepted
+  postures (keystroke-metadata nature, the codeql tag pin under the
+  freshness gate, the system-curl TLS inheritance on the opt-in
+  update check, the bounded notices-ring sanity gate) and one
+  comment-only staleness (the tap header's "16-byte" line rides the
+  next ebpf-touching commit). docs/README.md, SECURITY.md, and
+  CREDIBILITY.md now point at the classification.
 - night-business-1 (owner call): every public cryptocurrency payment
   address left the project to its root — the README crypto-donations
   section, the COMMERCIAL_LICENSE.md payment apparatus (section 7

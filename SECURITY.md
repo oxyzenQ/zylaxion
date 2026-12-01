@@ -78,6 +78,14 @@ In scope:
 - The security-relevant UX contract: the input group membership
   guard, the `XDG_RUNTIME_DIR` checks, and the doctor's verdicts.
 
+The standing end-to-end security classification of this scope — the
+malware/spyware/ransomware/backdoor threat classes, the complete
+write/network/spawn/persistence inventories, and the re-runnable
+verification battery — is
+[docs/audit-night-internal-audit-1.md](docs/audit-night-internal-audit-1.md)
+(2026-12-01): verdict clean in scope, with the accepted postures on
+record in its findings ledger.
+
 Out of scope (by design, not neglect):
 
 - **Anything requiring the attacker to already control your user
