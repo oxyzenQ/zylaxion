@@ -14,7 +14,8 @@
 //! - [`reap_player`] — the escalation driver: poll the pid through the
 //!   0 → SIGTERM → SIGKILL ladder until it is gone. The detach side
 //!   clears the enabled gate in the map the player watches FIRST (the
-//!   player's own watcher exits within 100 ms); the signals are the
+//!   player's own evented watcher exits as soon as its poll wakes on
+//!   the cleared gate); the signals are the
 //!   belt under the suspenders, and the map pid rides the
 //!   [`pid_is_our_player`] identity gate before any signal flies
 //!   (night-total-lts-1 — the map is untrusted input to a privileged
@@ -45,11 +46,13 @@ use nix::sys::signal::{Signal, kill};
 /// aliases this constant, so the wire and the sweep cannot drift.
 pub const PLAYER_ARG: &str = "_play";
 
-/// One liveness-probe step: 100 ms, the player watcher's own cadence.
+/// One liveness-probe step: 100 ms — the escalation's own pacing, a
+/// bounded budget that lets the cleared gate's evented wake land (the
+/// watcher exits on its poll, near-instant) before any signal flies.
 pub const SETTLE_STEP: Duration = Duration::from_millis(100);
 
-/// Polls per escalation stage: 5 × 100 ms = 500 ms per stage, five
-/// watcher cycles for the gate to take effect before a signal flies.
+/// Polls per escalation stage: 5 × 100 ms = 500 ms per stage, a
+/// bounded window for the gate's effect before a signal flies.
 pub const SETTLE_BUDGET_STEPS: u32 = 5;
 
 /// The pure cmdline matcher: the raw `/proc/<pid>/cmdline` bytes

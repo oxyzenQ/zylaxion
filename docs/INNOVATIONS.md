@@ -58,7 +58,8 @@ model's presets carrying 99+ percent of onset energy in the first
 5 ms. The fix bakes physics-shaped cutoff and resonance *curves* into
 each voice at trigger time, then recomputes the filter coefficients
 every sample while a curve is still moving: stage A (click) starts
-broadband (2.5x the click band, clamped below 0.45 Nyquist) and
+broadband (2.5x the click band, clamped below 0.44 of the sample
+rate — the `FC_CERTIFIED_FRAC` certified ceiling) and
 collapses into the click band with a 1 ms time constant; stage B
 (spring) travels from the click band to the spring band over roughly
 5 ms while resonance wakes; stage C (housing) holds constants.
@@ -70,7 +71,7 @@ identical to the unfrozen render (the rates audit proves it) and
 free of libm variance across distros and glibc versions. Files of
 truth: `src/profiles/mechanical/init.rs` (the shape constants, e.g.
 `TAU_CLICK_S = 0.001`) and `src/profiles/mechanical/render.rs`
-(the per-sample coefficient path, cutoff clamped to `[20, 0.45*sr]`
+(the per-sample coefficient path, cutoff clamped to `[20, 0.44*sr]`
 Hz and Q to `[0.1, 30.0]`). night-depth-mariana-1 completes the
 byte-identity thread with the denormal policy law: `VoicePool`
 construction pins the render lane's floating-point control word —
@@ -347,8 +348,9 @@ truth: `src/ebpf/embedded.rs`; pinned by `test/ebpf/embedded_tests.rs`.
 
 **20. The attach failure taxonomy with an on-kernel failure marker.**
 The silent-failure hole: an attach that fails after the process exits
-leaves nothing to read. `AttachError` is a closed nine-variant
-taxonomy where each variant renders a complete sentence and carries a
+leaves nothing to read. `AttachError` is a closed eleven-variant
+taxonomy (wire codes 1..=10, code 9 shared by the Unknown pair)
+where each variant renders a complete sentence and carries a
 stable numeric code; a failed attach plants a one-entry pinned array
 map under `/sys/fs/bpf/zylaxion/attach_error` that the doctor reads
 back after the process is gone. Privilege failures (EPERM, EACCES)
@@ -700,8 +702,12 @@ summary rows, one corpus, no duplicate baseline) is re-rendered
 through the REAL VoicePool path and compared row by row, keyed on
 (preset, rate), with a machine-readable verdict naming every delta
 (`GOLDEN VERDICT: baseline=144 live=144 unchanged=144 changed=0`,
-every CHANGED/MISSING/ADDED cell named with its was/now pair). The
-gate's honesty is two-tier, because the measured boundary is real:
+every CHANGED/MISSING/ADDED cell named with its was/now pair). A
+currency note, night-depth-cleanup-Z-1: the two-tier honesty below
+is the pre-night-frontier-Z5 mechanism — the paragraph's own tail and
+entry 47 carry the supersession (ONE corpus since Z5, and the byte
+gate is strict on every lane since the machine-independent bytes).
+The gate's honesty is two-tier, because the measured boundary is real:
 the hash rows are machine fingerprints (the init-time transcendental
 math — per-target libm and CPU dispatch — the same boundary the
 rates-parity lane documents), so byte identity is gated STRICTLY only
@@ -1276,7 +1282,7 @@ recorded precedent.
 
 ## The test tree that pins the ledger
 
-The ledger is not honored by prose alone: 41 test files carrying 327
+The ledger is not honored by prose alone: 41 test files carrying 335
 test functions pin the entries above, wired into the crate through
 `#[path]` modules (the sampled tier rides its own detached package
 beside this tree, per entry 56). The family map, so an auditor can

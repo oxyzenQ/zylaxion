@@ -198,11 +198,15 @@ pub fn cmd_play() {
     //    SIGUSR1 handler go live BEFORE the pid registration, so a
     //    verb racing this startup window hits the handler, never
     //    SIGUSR1's default terminate. Best-effort: a failure degrades
-    //    to the heartbeat alone, which is fully correct on its own.
+    //    to the notice ring's evented wake, which is fully correct on
+    //    its own.
     let control_wake = match crate::session::wake::install() {
         Ok(w) => Some(w),
         Err(e) => {
-            log::warn!("control wakeup lane unavailable ({e}) — the 100 ms heartbeat remains");
+            log::warn!(
+                "control wakeup lane unavailable ({e}) — the evented notice ring and \
+                 the 60 s backstop remain"
+            );
             None
         }
     };
@@ -372,8 +376,9 @@ pub fn cmd_play() {
 
     // ── The control-plane watcher (night-frontier-Z2 B1): the evented
     //    wake — one poll over [the notice ring, the wake pipe], the
-    //    10 s heartbeat underneath, a control-map re-read (the ONLY
-    //    authority) on every wake. The body lives in control_watch.rs;
+    //    60 s empty-set backstop underneath, a control-map re-read
+    //    (the ONLY authority) on every wake. The body lives in
+    //    control_watch.rs;
     //    the handle is detached by contract (the thread's lifetime is
     //    the process's). A `None` here is the old error path: the
     //    pinned control map refused to open, so the player stops.

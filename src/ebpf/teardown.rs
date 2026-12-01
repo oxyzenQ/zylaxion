@@ -2,7 +2,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only OR Commercial
 
 //! The loader's teardown side (night-improve-26): unpinning everything
-//! and reading the failure evidence back. Split from loader.rs by the
+//! and reading the failure evidence back. Split from the loader module
+//! (today's `loader/` directory) by the
 //! 600-LOC no-mercy cap — one theme per file, the zelynic discipline.
 //!
 //! Two surfaces:

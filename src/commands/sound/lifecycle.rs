@@ -353,10 +353,10 @@ pub fn cmd_on(cli_preset: Option<String>) {
     );
 }
 
-/// Handle `zylaxion off` — silence. The player self-exits within its
-/// 100 ms watcher cadence; the tap and the pins STAY attached (the next
-/// `on` is instant and needs no sudo). `zylaxion detach` removes the
-/// kernel side entirely.
+/// Handle `zylaxion off` — silence. The player self-exits as soon as
+/// its evented watcher wakes on the cleared gate; the tap and the pins
+/// STAY attached (the next `on` is instant and needs no sudo).
+/// `zylaxion detach` removes the kernel side entirely.
 pub fn cmd_off() {
     init_logger();
 
@@ -476,8 +476,8 @@ pub fn cmd_off() {
         return;
     }
 
-    // The stop protocol: clear the gate, the player's watcher sees it
-    // within 100 ms, fades out, and unregisters itself.
+    // The stop protocol: clear the gate, the player's evented watcher
+    // sees it as its poll wakes, fades out, and unregisters itself.
     if let Err(e) = control.set(ENABLED_SLOT, &0, 0) {
         crate::output::error(format!("cannot clear the enabled flag: {e}"));
         process::exit(1);
@@ -485,8 +485,8 @@ pub fn cmd_off() {
     // night-hardening-2 → night-frontier-Z2 B1: wake the player's
     // watcher so the stop lands now — the notice rides the pinned
     // ring (the helper's RUNNING gate rides on top of the identity
-    // gate above; a skipped wake costs nothing — the 10 s heartbeat
-    // still stops the player).
+    // gate above; a skipped wake costs nothing — the watcher's parked
+    // poll and the 60 s backstop still stop the player).
     super::notify_player(&mut control, crate::ebpf::notice::KIND_ENABLED, 0);
     // The identity check is re-read every poll step: if the player dies
     // mid-wait and the kernel recycles the pid, the loop must follow the

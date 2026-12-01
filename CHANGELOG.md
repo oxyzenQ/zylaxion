@@ -86,6 +86,26 @@ v80.0.0-alpha.1
 
 ### Added
 
+- night-depth-cleanup-Z-1: the end-to-end master depth cleaning of
+  the living docs and the commented code (archive excluded,
+  source = truth, every claim verified against its code before any
+  edit): the pin estate told once via `ALL_PINS` (README diagram +
+  ZACTRIX_SECURITY's attack-surface summary, TCB row, and a currency
+  note on the dated 6-pin measurement), the eleven-variant
+  `AttachError` count, the 0.44 certified ceiling in entry 1, the
+  release lane's hyphen law in README, the five-lock list, the
+  Dragon Guard family list (+codeql, +proofs), the `-V` exact-format
+  blocks carrying the runtime-depths suffix the source prints, the
+  ZACTRIX_LTS certification records annotated with their Z4/Z5
+  supersessions, the retired-heartbeat comment cluster rewritten to
+  the evented wake + 60 s backstop across nine files (one
+  user-visible log string included, verified unpinned first), the
+  16/24-byte and 16/17-byte numeric slips, the `name@0` SAFETY fix,
+  the layout map's orchestrate.rs pointer, the verifiable
+  split-record notes, the xenric-1 note told once with pointers —
+  and two sweep findings REFUSED where the code or a live run said
+  otherwise (entry 56's 11-test count proven live; the "six proofs"
+  phrasing accepted). `docs/audit-night-depth-cleanup-Z-1.md`.
 - night-zen-lts-Z-4: the sharpest-skill audit
   (`docs/audit-night-zen-lts-Z-4.md`) — the claims battery run live
   on a fresh release build (golden corpus 144/144 byte-identical

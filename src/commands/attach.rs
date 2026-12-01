@@ -122,9 +122,10 @@ pub fn cmd_detach() {
 /// hand-rolled UTC stamp, no time crate. The loader logs the attach
 /// chain's per-step verdicts at info (the fentry refusal, the kprobe
 /// fallbacks); the summary is the user-facing half of the same story.
-/// night-dragon-maintenance-xenric-1: the builder itself moved to
+/// night-dragon-maintenance-xenric-1: the builder moved to
 /// `crate::output::journal` — the one door for every verb's journal
-/// wiring; this surface keeps only its loudness decision.
+/// wiring (the full note lives on `commands::player::init_logger`);
+/// this surface keeps only its loudness decision.
 fn init_logger() {
     crate::output::journal::init("info");
 }

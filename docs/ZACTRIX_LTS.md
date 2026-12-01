@@ -187,7 +187,11 @@ passes: natural (5 keystrokes/s, 300 ms holds) and saturated
   pre-allocated `[[f32; 2]; 64]` (allocated once before the loop);
   output goes back through `try_push` (lock-free). The idle
   heartbeat's `Instant::elapsed` reads the vDSO clock — producer
-  side, never in the callback.
+  side, never in the callback. (Currency note,
+  night-depth-cleanup-Z-1: the idle heartbeat retired in
+  night-frontier-Z4 — the watcher is a forever poll over the notice
+  ring and the wake pipe with a 60 s empty-set backstop; the sentence
+  stands as the mechanism at certification time.)
 - The per-sample path (`src/engine/pool/mod.rs`,
   `process_sample`): iterates the fixed `[Voice; MAX_POLYPHONY]`
   array (16 slots, pre-allocated, never reallocated), loads the
@@ -196,6 +200,10 @@ passes: natural (5 keystrokes/s, 300 ms holds) and saturated
   (`src/profiles/mechanical/render.rs`): pure arithmetic — two
   `tan()` evaluations per sample (libm, no syscall), xorshift32 PRNG
   steps, every variable living in the voice's fixed `SynthState`.
+  (Currency note, night-depth-cleanup-Z-1: since night-frontier-Z5
+  the transcendentals ride the certified detmath lane —
+  `detmath::det_tan`, libm-free and bit-identical on every target;
+  "libm" in this sentence is the pre-Z5 wording.)
   Zero allocation on the path. All randomness (`init_state`) resolves
   at trigger time, on the producer side, never per sample.
 
@@ -274,8 +282,9 @@ seed; the wrapper compares the two runs' final-1000-sample hashes.
 
 **Schedule compression, named.** The sandbox renders ~0.85M saturated
 pool samples per second (the per-sample cost is the engine's own: two
-`tan()` evaluations per active voice per sample, the artifact being
-certified, not optimized). Natural pacing of a million keystrokes
+`det_tan` evaluations per active voice per sample — the certified
+detmath lane since night-frontier-Z5 — the artifact being certified,
+not optimized). Natural pacing of a million keystrokes
 would be a multi-hour render, so the soak runs the pool at maximum
 pressure: one keystroke every 48 samples (1000 keystrokes/s — beyond
 any human hand, a legal stress schedule), no release events, the pool

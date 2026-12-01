@@ -163,21 +163,22 @@ pub(crate) fn stored_volume_or_fallback(read: Option<u32>, fallback: u32) -> u32
 }
 
 /// The zero-payload control wakeup (night-hardening-2): after a verb
-/// writes the control map, wake the player's watcher immediately
-/// instead of waiting out the 100 ms heartbeat. The signal carries NO
+/// writes the control map, wake the player's watcher immediately —
+/// the evented wake lands in microseconds, and the only timer
+/// fallback is the watcher's 60 s empty-set backstop. The signal carries NO
 /// data — the pinned map remains the only authority, re-read the
 /// instant the watcher wakes — so there is no protocol to parse,
 /// version, or defend; the signal is a wake hint, the same role the
 /// events ring buffer's epoll wake plays for keystrokes.
 ///
 /// The gates before the kill, in order:
-/// - a zero or unreadable registration sends nothing (the heartbeat
-///   covers every leg this skips);
+/// - a zero or unreadable registration sends nothing (the evented
+///   re-reads cover every leg this skips);
 /// - a registration above the pid range sends nothing
 ///   (night-depth-hardening-gems-1): the slot is u32, the signal
 ///   layer is i32, and a value that wraps into the negative range
 ///   makes `kill` read its argument as a PROCESS GROUP target —
-///   the heartbeat covers every leg this skips;
+///   the evented re-reads cover every leg this skips;
 /// - the RUNNING state gate is load-bearing: the player installs its
 ///   SIGUSR1 handler before registering its pid, and the signal's
 ///   default action is terminate — signaling a STARTING player could
@@ -187,7 +188,8 @@ pub(crate) fn stored_volume_or_fallback(read: Option<u32>, fallback: u32) -> u32
 ///   is untrusted input to a kill).
 ///
 /// Errors are ignored on purpose: a lost wake degrades to the
-/// heartbeat, never to a failed verb.
+/// watcher's parked poll and its 60 s backstop, never to a failed
+/// verb.
 pub(crate) fn wake_player(control: &Array<MapData, u32>) {
     let Ok(pid) = control.get(&PLAYER_PID_SLOT, 0) else {
         return;
@@ -225,9 +227,10 @@ const REQUEST_VALUE_SLOT: u32 = 7;
 ///
 /// Degradation, in order: a failed publish logs a warning and falls
 /// to [`wake_player`] (the signal wire — instant when the writer and
-/// the player share the identity boundary), and the 10 s heartbeat
-/// remains the floor either way. A lost notice degrades the latency,
-/// never the correctness: the control map is the only authority.
+/// the player share the identity boundary), and the watcher's 60 s
+/// empty-set backstop remains the floor either way. A lost notice
+/// degrades the latency, never the correctness: the control map is
+/// the only authority.
 pub(crate) fn notify_player(control: &mut Array<MapData, u32>, kind: u32, value: u32) {
     let _seq = NOTICE_SEQ.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
     let wrote = control
@@ -353,9 +356,10 @@ pub(crate) fn on_root_refusal(euid_is_root: bool) -> Option<&'static str> {
 /// stderr dies at spawn, so the info transitions are noise without a
 /// reader; `RUST_LOG=info` restores the full story on a foreground
 /// `zylaxion _play` run).
-/// night-dragon-maintenance-xenric-1: the builder itself moved to
+/// night-dragon-maintenance-xenric-1: the builder moved to
 /// `crate::output::journal` — the one door for every verb's journal
-/// wiring; this surface keeps only its loudness decision.
+/// wiring (the full note lives on `commands::player::init_logger`);
+/// this surface keeps only its loudness decision.
 fn init_logger() {
     crate::output::journal::init("warn");
 }

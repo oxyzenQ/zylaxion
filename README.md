@@ -495,6 +495,7 @@ passive, the player is disposable:
  │    control (enabled, preset, volume, player pid)           │
  │    keymap  (keycode -> sound class)                        │
  │    events  (ring buffer)      stats (per-key counters)     │
+ │    notices (the control wake ring)                         │
  └────────────────────────────┬───────────────────────────────┘
                               │ poll(2) forever-block + parked channel wait (0.0% idle CPU, zero timer wakeups)
                               ▼
@@ -566,9 +567,11 @@ and internal performance.
 
 ### Release channels
 
-Stable releases are tagged `vX.Y.Z`. Pre-release builds are restricted
-to five channels — `dev`, `nightly`, `alpha`, `beta`, `rc`. CI rejects
-any other suffix and never marks a pre-release as "latest".
+Stable releases are tagged `vX.Y.Z`. Any `vX.Y.Z-<suffix>` tag is a
+pre-release — the hyphen after the patch segment is the only signal
+(the release lane's hyphen law, night-dragon-maintenance-3: no channel
+list exists to maintain), and CI never marks a pre-release as
+"latest".
 
 ### Branches
 

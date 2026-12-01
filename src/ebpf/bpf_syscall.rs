@@ -238,7 +238,7 @@ pub fn create_and_pin_fentry_link(prog_fd: RawFd, pin_path: &str) -> Result<(), 
         _pad: 0,
     };
     // SAFETY: the attr is a repr(C) RawTracepointOpenAttr whose layout
-    // is the uapi attr head (pathname@0, prog_fd@8 — verified against
+    // is the uapi attr head (name@0, prog_fd@8 — verified against
     // the installed headers), the size passed is the struct's own size,
     // and nothing the kernel keeps points into this stack frame.
     let link_fd = unsafe {
@@ -518,7 +518,8 @@ fn pin_failure(pin_path: &str, e: &io::Error) -> AttachError {
 /// hand-over chowns the pins), NOT a capability gate: an
 /// unprivileged verb re-opens the relay pin exactly like it opens
 /// the control map. On failure the errno is surfaced raw — the
-/// caller's degradation law (signal wire, then heartbeat) owns it.
+/// caller's degradation law (signal wire, then the watcher's parked
+/// poll and its 60 s backstop) owns it.
 pub fn open_pinned_object(path: &str) -> Result<RawFd, io::Error> {
     let c_path = std::ffi::CString::new(path)
         .map_err(|e| io::Error::other(format!("pin path {path:?} is not a C string: {e}")))?;

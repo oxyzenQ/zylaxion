@@ -50,7 +50,7 @@
 //!
 //! Layout (the LOC law's dir/mod.rs shape, night-hunter-5): the wire
 //! vocabulary (TapKind, the control slots, the ring record) here, the
-//! attach orchestration in attach.rs, the chain steps and the map
+//! attach orchestration in orchestrate.rs, the chain steps and the map
 //! planting in chain.rs.
 
 use super::embedded;

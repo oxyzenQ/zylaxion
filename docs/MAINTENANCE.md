@@ -162,7 +162,7 @@ precedent).
 
 The weekly lane (`Dragon Guard - Dependency Maintenance`) refreshes
 EVERY tracked lock, not just the root one (night-zen-1): the repo
-carries four lock surfaces (root, fuzz/, ebpf/,
+carries five lock surfaces (root, fuzz/, ebpf/, proofs/,
 scripts/audit/harness/), and a bare `cargo update` at the root left
 the sibling locks drifting. The lane runs
 `scripts/dev/update-deps.sh`, which auto-detects each tracked

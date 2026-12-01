@@ -2,14 +2,14 @@
 // SPDX-License-Identifier: AGPL-3.0-only OR Commercial
 
 //! The control-plane wakeup (night-hardening-2, the last polling
-//! hole).
+//! hole; night-frontier-Z4 made the watcher evented — the mechanism
+//! this module's history built).
 //!
-//! The player's control watcher re-reads the pinned control map every
-//! 100 ms — so the worst-case latency of an `off`, a preset switch,
-//! or a volume change was one full watcher cadence, and the
-//! heartbeat woke the thread ten times a second even when nothing
-//! changed. This module adds the zero-payload fast path on top of the
-//! same heartbeat:
+//! History, then today. Pre-Z4 the player's control watcher re-read
+//! the pinned control map every 100 ms — the worst-case latency of an
+//! `off`, a preset switch, or a volume change was one full watcher
+//! cadence, and the heartbeat woke the thread ten times a second even
+//! when nothing changed. This module added the zero-payload fast path:
 //!
 //! - A pipe whose write end is owned by the process-lifetime SIGUSR1
 //!   handler. The handler does exactly one async-signal-safe thing:
@@ -17,15 +17,18 @@
 //!   the same discipline `signal-hook`'s flag handlers follow, minus
 //!   the atomic store (a flag cannot interrupt the watcher's sleep;
 //!   a pipe byte can, through `poll(2)`).
-//! - The watcher waits in `poll(2)` on the pipe's read end with the
-//!   same 100 ms timeout — the heartbeat, unchanged: the
-//!   read-failure budget of night-dragon-lts still counts 10 s of
-//!   consecutive failures, and the cadence law is untouched. A wake
-//!   byte or an interrupted poll returns immediately; the watcher
-//!   then re-reads the control map, which remains the ONLY authority.
-//!   The signal carries no data, so there is no protocol to parse,
-//!   version, or defend — it is a wake hint, the same role the
-//!   events ring buffer's epoll wake plays for keystrokes.
+//!
+//! Today (night-frontier-Z4, `commands::control_watch`): the watcher
+//! parks in ONE `poll(2)` set over [the notice ring, this pipe] with
+//! NO timeout — zero timer wakeups while both lanes live, a wake byte
+//! or a notice record returns immediately, and the watcher then
+//! re-reads the control map, which remains the ONLY authority. The
+//! signal and every wake byte carry no data, so there is no protocol
+//! to parse, version, or defend — they are wake hints, the same role
+//! the events ring buffer's epoll wake plays for keystrokes. The only
+//! timer left is the LAST-RESORT backstop (`CONTROL_BACKSTOP_MS`, 60
+//! s) that arms only when the poll set is empty — both evented lanes
+//! dead in an exotic sandbox.
 //!
 //! The CLI side (`commands::sound::wake_player`) raises the signal
 //! only after the map write landed, only for a pid whose handlers are
@@ -37,9 +40,10 @@
 //!
 //! Degradation posture: if the pipe or the sigaction registration
 //! fails (an exotic sandbox, an fd-exhausted host), the player logs a
-//! warning and continues on the heartbeat alone — the 100 ms cadence
-//! remains fully correct on its own. The fast path is an optimization
-//! over a correct poller, never a correctness dependency.
+//! warning and continues on the notice ring alone — the evented wake
+//! remains fully correct on its own, and the 60 s backstop covers
+//! even a dead ring. The fast path is an optimization over a correct
+//! poller, never a correctness dependency.
 
 use std::os::fd::{AsFd, AsRawFd};
 use std::sync::OnceLock;
@@ -72,8 +76,9 @@ struct OwnedFdHolder(std::os::fd::OwnedFd);
 /// The handler: one byte, one syscall, nothing else. Every operation
 /// is async-signal-safe (an atomic load and `write(2)`); a failed
 /// write (EAGAIN on an implausibly full 64 KiB pipe) is dropped on
-/// purpose — the heartbeat re-reads the map anyway, so a lost wake
-/// byte costs latency, never correctness.
+/// purpose — a pending byte already arms the watcher's poll, and the
+/// evented re-reads plus the backstop re-read the map anyway, so a
+/// lost wake byte costs latency, never correctness.
 extern "C" fn control_wake_handler(_sig: libc::c_int) {
     let fd = WAKE_WRITE_FD_RAW.load(Ordering::Relaxed);
     if fd >= 0 {
@@ -129,8 +134,8 @@ pub fn install() -> Result<ControlWake, String> {
 impl ControlWake {
     /// The read end's raw fd (night-frontier-Z2 B1): the watcher
     /// polls the notice ring and this pipe in ONE poll(2) set, so the
-    /// session fast path and the evented control wake share a wait
-    /// and a heartbeat instead of owning separate sleeps.
+    /// session fast path and the evented control wake share a wait —
+    /// zero timer wakeups while the lanes live (night-frontier-Z4).
     pub fn read_fd(&self) -> std::os::fd::RawFd {
         self.read_end.as_raw_fd()
     }

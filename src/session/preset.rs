@@ -28,9 +28,10 @@
 //! which layers it between the resolver's verdict and the default.
 //! While the player runs, the runtime
 //! `zylaxion preset --switch <name>` command applies changes live — it writes
-//! the preset slot of the pinned control map and the player's watcher
-//! thread swaps the model through the ArcSwap within 100 ms, no
-//! restart involved.
+//! the preset slot of the pinned control map and the player's evented
+//! watcher swaps the model through the ArcSwap as soon as its poll
+//! wakes (the notice ring or the wake pipe; the 60 s backstop only in
+//! a dead-lane sandbox), no restart involved.
 //!
 //! The master output volume follows the same law: `ZYLAXION_VOLUME`
 //! in the environment, the compiled laptop-speaker default (5.5)

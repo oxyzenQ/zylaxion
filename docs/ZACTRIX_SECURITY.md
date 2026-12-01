@@ -333,9 +333,9 @@ socketpair/socket/connect/bind/listen, reqwest/ureq/hyper/http):
 zero socket call sites in `src/`. The only phrase-level hits are doc
 comments and the channel `Disconnected` variants — no syscall.
 `Command::new` appears exactly twice, same as 3.6: the player spawn
-(`src/commands/sound/lifecycle.rs:230`, self-exec, no network) and
+(`src/commands/sound/lifecycle.rs`, self-exec, no network) and
 the curl invocation in `--check-update`
-(`src/commands/update.rs:96`).
+(`src/commands/update.rs`).
 
 **`--check-update` unchanged:** constant compile-time URL
 (`https://api.github.com/repos/oxyzenQ/zylaxion/releases/latest`),
@@ -478,9 +478,12 @@ None in this dimension.
 ## Attack-surface summary (delta from 3.6)
 
 - **Kernel (after `sudo zylaxion attach`)**: one passive fentry or
-  kprobe program on `input_event()`, four pinned maps plus a failure
-  marker under `/sys/fs/bpf/zylaxion/`. Reachable by the pin-owning
-  user, root, and the kernel itself. Nothing listens. Unchanged.
+  kprobe program on `input_event()` plus the pinned unattached notice
+  relay, five pinned maps plus a failure marker under
+  `/sys/fs/bpf/zylaxion/` — the told-once inventory is
+  `src/ebpf/pin.rs`'s `ALL_PINS` (the notice ring and the relay
+  joined at night-frontier-Z2 B1). Reachable by the pin-owning
+  user, root, and the kernel itself. Nothing listens.
 - **Player (`zylaxion _play`, unprivileged)**: unchanged in shape —
   ring buffer in, audio out, control-map writes, no socket, no file
   writes — with one new property: **`RLIMIT_CORE` is pinned to 0/0
@@ -501,7 +504,7 @@ None in this dimension.
 | Component | Trust role | What it can see | What defeats it |
 |-----------|-----------|-----------------|-----------------|
 | The Linux kernel (5.15+) | Runs the tap, owns the maps, enforces bpffs perms and signal boundaries | Every keystroke crossing `input_event()` | A kernel compromise — outside the model |
-| The pinned objects on bpffs | The entire state store | Aggregate counters, control slots, the live event stream | Whatever uid owns the pins (the Dimension 3 measurement on a real host), or root |
+| The pinned objects on bpffs | The entire state store | Aggregate counters, control slots, the live event stream, the notice ring | Whatever uid owns the pins (the Dimension 3 measurement on a real host), or root |
 | The player process | Turns events into sound; runs with RLIMIT_CORE 0/0 | Recent scancodes in memory (ring, channel, active voices), the previous trigger timestamp | A same-uid memory reader; an operator-piped core dump (the distro's policy, not the player's) |
 | The CLI binary | Control plane + the one network call | Whatever its invoking user can open | Replacing the binary (then it is not zylaxion) |
 | build.rs + the toolchain | Produces the binary and embeds the tap object | The source tree, the git stamp | A compromised build host; the bpf-linker artifact is checksum-pinned (Dimension 5) — a tampered pin or a measurement-time compromise is outside the model |
@@ -614,7 +617,10 @@ paste IS the named measurement, verbatim from the live bpffs host:
   (control, events, keymap, stats, tap, tap_link), every one mode 0600,
   owned by uid 1000 — the documented session hand-off posture (attach
   chowned them to the invoking sudo user). The directory itself is
-  root-owned 0755.
+  root-owned 0755. (Currency note, night-depth-cleanup-Z-1: since
+  night-frontier-Z2 B1 the estate is 8 pins — `notices` and `relay`
+  joined; `src/ebpf/pin.rs`'s `ALL_PINS` is the told-once inventory
+  this dated paste predates.)
 - The unprivileged lanes hold on the real host: the plain user lists
   the pin directory, stats the control pin, and `bpftool map dump
   pinned /sys/fs/bpf/zylaxion/control` works without privileges —

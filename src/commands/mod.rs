@@ -15,7 +15,8 @@
 //! - `info`    — `doctor`, `list-presets`, `list-backends` (diagnostics)
 //! - `stats`   — the typing-telemetry render behind `status
 //!   --verbose` (night-improve-24: no longer a verb; the module stays
-//!   split out of sound.rs per the 600-LOC no-mercy cap)
+//!   split out of the sound module, today's `commands/sound/`, per
+//!   the 600-LOC no-mercy cap)
 //! - `update`  — `--check-update` (GitHub release check, v10.2.0+ — I9)
 //! - `sig`     — `sig` (night-signature-advanced-1: the six-depth
 //!   provenance report over the masked signature layers, the D4

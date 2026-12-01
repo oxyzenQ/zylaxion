@@ -54,10 +54,10 @@ const CONTROL_BACKSTOP_MS: u16 = 60_000;
 /// — 10 s of consecutive failures mean the pinned map is genuinely
 /// gone and the watcher self-terminates — but the accounting moves
 /// from a read count to a clock: the old 100-read count was a proxy
-/// for 10 s at the 100 ms cadence, and that cadence is gone. At the
-/// 10 s heartbeat (and the wake-driven re-reads in between), the
-/// window is measured, not counted — the same patience, honestly
-/// derived (entry 24's law survives; the proxy retires).
+/// for 10 s at the retired 100 ms cadence. The window is measured,
+/// not counted, over the evented wake-driven re-reads — the same
+/// patience, honestly derived (entry 24's law survives; the proxy
+/// retires).
 const WATCHER_READ_FAILURE_GRACE: Duration = Duration::from_secs(10);
 
 /// CLOCK_MONOTONIC nanoseconds — the same epoch `bpf_ktime_get_ns`

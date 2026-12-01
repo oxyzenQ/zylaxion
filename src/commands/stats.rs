@@ -4,7 +4,8 @@
 //! The typing-telemetry render (night-improve-23 birthed it as the
 //! standalone `stats` verb; night-improve-24 merged that verb into
 //! `status --verbose` — one master status report, the deep read a
-//! flag away). Split out of sound.rs per the 600-LOC no-mercy cap —
+//! flag away). Split out of the sound module (today's
+//! `commands/sound/`) per the 600-LOC no-mercy cap —
 //! the telemetry render is its own concern (a read-only stats-map
 //! dump with a human render), not a control-plane write.
 

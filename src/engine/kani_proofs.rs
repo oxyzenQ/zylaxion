@@ -169,7 +169,7 @@ mod proofs {
     /// machinery over wide symbolic bytes is SAT poison (the solver
     /// burns minutes the lane's cap does not have — measured, not
     /// guessed), so the harness carries the law in ONE matcher call
-    /// over the REAL production bytes: this binary's 16-byte path,
+    /// over the REAL production bytes: this binary's 17-byte path,
     /// the separating NUL, the five-byte verb, the terminator — and
     /// the slot itself is symbolic, which puts every one of the
     /// cmdline's byte positions — not the five semantic roles the
@@ -354,8 +354,9 @@ mod proofs {
     /// The NaN-silence net, end to end over the REAL pool code (entry
     /// 21's law, now proved): two live voices render stereo pairs from
     /// the render-reachable band into a gain from the volume cell's
-    /// PROVEN band (the volume harness bounds it at ±550: 100 percent
-    /// of the 5.5x default), and the sample the user hears is ALWAYS
+    /// PROVEN band (the volume harness bounds it at ±550: 10000
+    /// percent — the `--force-this` ceiling — of the 5.5x default),
+    /// and the sample the user hears is ALWAYS
     /// finite and ALWAYS inside [-1, 1]. The reachable space is the
     /// honest SMT domain here — the verifier's own arithmetic checks
     /// refuse to reason THROUGH a NaN intermediate, and the net's
