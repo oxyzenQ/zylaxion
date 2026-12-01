@@ -249,6 +249,61 @@ fn the_sweep_finds_and_terminates_a_stubbed_player() {
     let _ = stub.wait(); // the SIGTERMed grep's exit code is its own business
 }
 
+/// night-depth-hardening-gems-1: the per-signal identity
+/// re-verification. A live pid whose cmdline is NOT the player shape
+/// (a plain `sleep`, the shape a recycled pid number would carry)
+/// reaches the SendTerm deadline — and the gate must REFUSE the
+/// signal: the escalation ends with [`ReapOutcome::Refused`], the
+/// process is still alive (nothing was aimed at it), and the caller's
+/// only honest move is the withheld-signal note. This is the
+/// pid-recycle leg of the root-mediated-kill threat: the original
+/// night-total-lts-1 gate proves identity once, the re-verification
+/// proves it again at the instant each signal would fly.
+#[cfg(not(miri))]
+#[test]
+fn a_foreign_pid_reaches_the_ladder_and_is_refused_not_signaled() {
+    use std::process::{Command, Stdio};
+
+    let _guard = LIVE_PROCESS_LOCK.lock().expect("live-process lock");
+    let mut foreign = Command::new("sleep")
+        .arg("30")
+        .stdin(Stdio::null())
+        .stdout(Stdio::null())
+        .stderr(Stdio::null())
+        .spawn()
+        .expect("foreign stub spawn");
+    let foreign_pid = foreign.id() as i32;
+
+    let (outcome, steps) = reap_player(foreign_pid);
+    for step in &steps {
+        println!("{step}");
+    }
+    assert_eq!(outcome, ReapOutcome::Refused);
+    // The signal was withheld: the foreign process is still alive to
+    // prove it (then reaped by us — the test cleans up its own stub).
+    assert!(
+        foreign.try_wait().expect("try_wait").is_none(),
+        "a refused pid must survive the refused escalation"
+    );
+    let _ = foreign.kill();
+    let _ = foreign.wait();
+}
+
+/// night-depth-hardening-gems-1: the non-positive guard on the
+/// liveness probe. The pid reaching the probe is map data in the
+/// detach and wake paths (writable by the pin-owning user), and
+/// `kill` reads a negative argument as a PROCESS GROUP target — so a
+/// planted u32 wrapping through i32 would turn the probe into a
+/// group probe. Zero and every negative value are dead by definition,
+/// before any syscall.
+#[test]
+fn a_non_positive_pid_is_never_alive() {
+    assert!(!pid_alive(0));
+    assert!(!pid_alive(-1));
+    assert!(!pid_alive(-42));
+    assert!(!pid_alive(i32::MIN));
+}
+
 /// A scan against an empty match set is an Ok — the idempotent shape
 /// the attach/`on` surfaces rely on from any state.
 #[cfg(not(miri))]

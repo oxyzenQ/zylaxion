@@ -314,39 +314,116 @@ fn pin_kprobe_program(bpf: &mut Ebpf) -> Result<(), AttachError> {
 /// path may walk it; nobody gains listing, and the pins themselves
 /// stay 0600).
 ///
-/// The recipient resolves in two lanes (night-dinner-19): the invoking
-/// sudo user (`$SUDO_USER` — the interactive `sudo zylaxion attach`
-/// lane) first, then the first desktop runtime directory
-/// (`/run/user/<uid>`, uid >= 1000, the lowest wins) — the boot lane,
+/// The recipient resolves through [`desktop_recipient`] (the two-lane
+/// night-dinner-19 contract, now shared with the failure lane
+/// [`hand_error_marker_to_desktop_user`]): the notes and logs name the
+/// recipient by role, never by cleartext name (the cleartext-logging
+/// law). With no recipient at all the pins stay root-owned and nothing
+/// is relaxed — honest about that in the summary.
+pub(super) fn hand_pins_to_desktop_user() -> String {
+    match desktop_recipient() {
+        Ok((entry, lane)) => hand_pins_to(&entry, lane),
+        Err(note) => format!(" ({note})"),
+    }
+}
+
+/// The resolved hand-over recipient, shared by the success lane
+/// ([`hand_pins_to_desktop_user`]) and the failure lane
+/// ([`hand_error_marker_to_desktop_user`]): the invoking sudo user
+/// first (the attach ran under `sudo` — the human who asked for the
+/// tap), then the first desktop runtime directory under
+/// `/run/user/<uid>`, uid >= 1000, the lowest wins — the boot lane,
 /// where the systemd oneshot ran before anyone logged in and the
 /// hand-over units fire at the first login. A `$SUDO_USER` that is
 /// set but unresolvable does NOT fall through: the invoking identity
 /// was named and lost, and hiding that behind a scan would be a lie.
-/// The notes and logs name the recipient by role, never by cleartext
-/// name: the invoking identity comes from the environment, and an
-/// env-sourced value does not ride the summary or the log lanes (the
-/// cleartext-logging law).
-/// With no recipient at all the pins stay root-owned and nothing is
-/// relaxed — honest about that in the summary.
-pub(super) fn hand_pins_to_desktop_user() -> String {
+/// `Err` carries the honest no-recipient note verbatim (the caller
+/// wraps it in the parenthesized summary shape).
+fn desktop_recipient() -> Result<(nix::unistd::User, &'static str), String> {
     if let Ok(user) = std::env::var("SUDO_USER")
         && !user.is_empty()
         && user != "root"
     {
         return match nix::unistd::User::from_name(&user).ok().flatten() {
-            Some(entry) => hand_pins_to(&entry, ""),
+            Some(entry) => Ok((entry, "")),
             None => {
-                " (the invoking sudo user is not resolvable — pins stay root-owned)".to_string()
+                Err("the invoking sudo user is not resolvable — pins stay root-owned".to_string())
             }
         };
     }
     match first_desktop_runtime_user() {
-        Some((_, entry)) => hand_pins_to(&entry, " — resolved from /run/user"),
-        None => " (no desktop user to receive the pins — they stay root-owned; \
-                  after logging in, `sudo zylaxion attach` hands them over, or the \
-                  hand-over unit fires at the first login)"
-            .to_string(),
+        Some((_, entry)) => Ok((entry, " — resolved from /run/user")),
+        None => Err(
+            "no desktop user to receive the pins — they stay root-owned; \
+                      after logging in, `sudo zylaxion attach` hands them over, or the \
+                      hand-over unit fires at the first login"
+                .to_string(),
+        ),
     }
+}
+
+/// The failure-lane hand-over (night-depth-hardening-gems-1): a failed
+/// attach plants the classified-error marker for the doctor — and the
+/// doctor is unprivileged. Before this lane the marker map stayed
+/// root-owned behind a root-owned pin directory, so the module's own
+/// promise ("the doctor can name the failure after the process is
+/// gone") held only for root, exactly on the path the marker exists
+/// for. The recipient resolution is the same
+/// [`desktop_recipient`] contract the success lane trusts; what gets
+/// handed over is the front door (the pin directory, so the marker is
+/// reachable) and the marker itself. Honest on every arm: no
+/// recipient, or a chown that fails, reads as a note that names it —
+/// never as a silent pass.
+pub(super) fn hand_error_marker_to_desktop_user() -> String {
+    let (entry, lane) = match desktop_recipient() {
+        Ok(pair) => pair,
+        Err(note) => return format!(" ({note})"),
+    };
+    let mut handed = 0usize;
+    for path in [pin::PIN_DIR, pin::PIN_MAP_ERROR] {
+        if std::path::Path::new(path).exists()
+            && std::os::unix::fs::chown(
+                std::path::Path::new(path),
+                Some(u32::from(entry.uid)),
+                Some(u32::from(entry.gid)),
+            )
+            .is_ok()
+        {
+            handed += 1;
+        }
+    }
+    if handed == 0 {
+        return " (the attach-failure marker stays root-owned — the unprivileged doctor \
+                 may not read it)"
+            .to_string();
+    }
+    let mut note = format!(
+        " (the attach-failure marker owned by the hand-over recipient{lane} — the \
+         unprivileged doctor can name the failure)"
+    );
+    let reach = crate::session::kernel::bpffs_reach(u32::from(entry.uid), u32::from(entry.gid));
+    if !reach.root_traversable {
+        match relax_bpffs_traversal() {
+            Ok(old) => {
+                log::info!(
+                    "bpffs front door: /sys/fs/bpf was mode {old:o} — set o+x so the \
+                     recipient's doctor reaches the failure marker (undo: \
+                     sudo chmod o-x /sys/fs/bpf)"
+                );
+                note.push_str(&format!(
+                    " — bpffs mount relaxed o+x for the recipient (was mode {old:o})"
+                ));
+            }
+            Err(e) => {
+                log::warn!(
+                    "bpffs front door stayed shut: /sys/fs/bpf is not traversable for \
+                     the recipient's doctor and the chmod failed: {e} — fix by hand: \
+                     sudo chmod o+x /sys/fs/bpf"
+                );
+            }
+        }
+    }
+    note
 }
 
 /// The chown + relax workhorse behind [`hand_pins_to_desktop_user`]:

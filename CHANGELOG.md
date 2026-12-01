@@ -59,6 +59,31 @@ v80.0.0-beta.2
 v80.0.0-beta.1
 v80.0.0-alpha.1
 
+## [Unreleased]
+
+### Added
+
+- night-depth-hardening-gems-1: the per-signal identity
+  re-verification in the orphan reaper (`ReapOutcome::Refused` — the
+  player identity is re-proved from the live `/proc` surface before
+  EVERY signal flies, closing the pid-recycle window the one-shot
+  night-total-lts-1 gate left) with its pinning tests, the
+  non-positive-pid refusal in `pid_alive` (a planted u32 wrapping
+  through i32 would make `kill` read a PROCESS GROUP target) mirrored
+  by the planted-data guards in `wake_player` and the detach reaper,
+  the failure-lane marker hand-over (`hand_error_marker_to_desktop_user`
+  — a failed attach's doctor marker is now readable by the desktop
+  user it exists for), the real kprobe-blacklist paths in the
+  `KprobeBlacklisted` wording, the pan-law comment corrections, the
+  fade-out drain rate floor, and
+  `docs/audit-night-depth-hardening-gems-1.md`.
+
+### Changed
+
+- night-depth-hardening-gems-1: the orphan module doc now states the
+  matcher's real contract (two NON-EMPTY tokens, the empty-token skip
+  is the tested behavior) instead of the drift the audit corrected.
+
 ## [v80.5.9] — 2026-11-28
 
 ### Added

@@ -48,7 +48,11 @@ const PLAYER_PID_SLOT: u32 = 3;
 /// identity gate first (night-total-lts-1): the map is writable by
 /// the pin-owning user, so the pid it carries is untrusted input to a
 /// privileged kill, and a planted pid must never turn `sudo zylaxion
-/// detach` into a root-mediated SIGKILL aimed by map data. A refused
+/// detach` into a root-mediated SIGKILL aimed by map data. The gate is
+/// re-proved before EVERY signal inside the escalation
+/// (night-depth-hardening-gems-1 — the first verdict goes stale the
+/// moment the ladder starts running), and an implausible registration
+/// (above the pid range) is refused outright. A refused
 /// candidate logs the refusal and loses only the signals — the
 /// cleared gate above stays the real player's stop signal. Every step
 /// logs at info with the pid and the outcome; the summary line names
@@ -73,6 +77,20 @@ fn reap_player_from_map() -> Vec<String> {
     let pid = control.get(&PLAYER_PID_SLOT, 0).unwrap_or(0);
     if pid == 0 {
         return notes; // no player registered
+    }
+    // night-depth-hardening-gems-1: the slot is u32, the kill layer
+    // is i32 — a planted value above i32::MAX would wrap into the
+    // negative range where `kill` reads its argument as a PROCESS
+    // GROUP target. An implausible registration is refused outright:
+    // no probe, no gate walk, no signal surface at all.
+    if pid > i32::MAX as u32 {
+        let note = format!(
+            "the registered player pid {pid} is implausible (above the pid range) — \
+             signals refused (planted-data guard, night-depth-hardening-gems-1)"
+        );
+        log::warn!("{note}");
+        notes.push(note);
+        return notes;
     }
     if !crate::session::orphan::pid_alive(pid as i32) {
         notes.push(format!(
@@ -120,6 +138,17 @@ fn reap_player_from_map() -> Vec<String> {
         )),
         crate::session::orphan::ReapOutcome::Survived => notes.push(format!(
             "the running player (pid {pid}) SURVIVED the SIGKILL — kill it manually"
+        )),
+        // night-depth-hardening-gems-1: the escalation re-proves the
+        // player identity before every signal; a closed gate withheld
+        // the signals because the pid stopped carrying the player
+        // cmdline (recycled or reshaped). The cleared gate above stays
+        // the real player's stop signal; nothing is aimed at the pid
+        // that is no longer provably ours.
+        crate::session::orphan::ReapOutcome::Refused => notes.push(format!(
+            "the registered pid {pid} stopped carrying the player cmdline mid-escalation — \
+             signals withheld (identity re-verified per signal, \
+             night-depth-hardening-gems-1)"
         )),
     }
     notes

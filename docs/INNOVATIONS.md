@@ -430,8 +430,16 @@ candidate pid is identity-gated by an exact two-token cmdline match —
 "the pid it carries is untrusted input to a privileged kill" — and
 the reaping decision is a pure decision-table ladder (observe, TERM,
 KILL, conclude gone or survived) with bounded 100 ms stages, run
-before unpinning. Files of truth: `src/session/orphan.rs` and
-`src/ebpf/teardown.rs`; pinned by `test/session/orphan_tests.rs`.
+before unpinning. night-depth-hardening-gems-1 closes the residual
+window the first gate left: an escalation runs up to ~1.5 s, so the
+identity is RE-PROVED from the live `/proc` surface before EVERY
+signal flies (a pid that dies and is recycled inside the window ends
+the escalation as a refusal, never a root signal), and a non-positive
+map pid is dead by definition before any probe (a planted u32 that
+wraps through i32 would make `kill` read a PROCESS GROUP target —
+the wake path and the reaper both refuse it). Files of truth:
+`src/session/orphan.rs` and `src/ebpf/teardown.rs`; pinned by
+`test/session/orphan_tests.rs`.
 
 **26. The privilege audit table.** The sudo-everywhere disease it
 kills: who may run what is a doc-table policy — `on` and `_play`

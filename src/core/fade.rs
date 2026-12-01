@@ -128,8 +128,15 @@ impl<S: AudioSink> Orchestrator<S> {
         // can leave it half-consumed in the ring buffer, and PipeWire's
         // drain behavior on stream teardown is implementation-defined.
         if written > 0 {
-            let drain_ms =
-                (written as f64 / self.sink.sample_rate() as f64 * 1000.0).ceil() as u64 + 5; // 5 ms jitter margin
+            // The rate floor (night-depth-hardening-gems-1): a zero
+            // sample rate would drive the division to infinity, whose
+            // integer conversion saturates to u64::MAX and turns the
+            // drain margin into an effectively endless stop. A real
+            // cpal stream never reports 0, but the guard costs one
+            // max() and the stop path must be unhangable by
+            // construction.
+            let rate = self.sink.sample_rate().max(1);
+            let drain_ms = (written as f64 / rate as f64 * 1000.0).ceil() as u64 + 5; // 5 ms jitter margin
             std::thread::sleep(Duration::from_millis(drain_ms));
         }
     }

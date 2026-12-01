@@ -18,7 +18,9 @@
 //!   belt under the suspenders, and the map pid rides the
 //!   [`pid_is_our_player`] identity gate before any signal flies
 //!   (night-total-lts-1 — the map is untrusted input to a privileged
-//!   kill).
+//!   kill), and night-depth-hardening-gems-1 re-proves that identity
+//!   before EVERY signal: an escalation runs up to ~1.5 s, a pid that
+//!   dies and is recycled inside it must never eat a root signal.
 //! - [`reap_orphans`] — the attach/`on`-side sweep: scan `/proc` for a
 //!   process whose cmdline is EXACTLY this binary followed by the
 //!   [`PLAYER_ARG`] argument, and reap it with the same escalation.
@@ -52,10 +54,15 @@ pub const SETTLE_BUDGET_STEPS: u32 = 5;
 
 /// The pure cmdline matcher: the raw `/proc/<pid>/cmdline` bytes
 /// (NUL-separated) match exactly when they decode to precisely two
-/// tokens — this binary's path, then the player verb. Near misses are
-/// rejected by construction: a different binary path, a different
-/// argument, extra arguments, a shell wrapper (`sh -c ...` carries
-/// three-plus tokens), or an empty cmdline (a zombie) never match.
+/// NON-EMPTY tokens — this binary's path, then the player verb.
+/// Near misses are rejected by construction: a different binary
+/// path, a different argument, extra arguments, a shell wrapper
+/// (`sh -c ...` carries three-plus tokens), or an empty cmdline (a
+/// zombie) never match. Empty tokens are skipped, never matched
+/// against (the test tree pins the skip: `exe\0\0_play` still
+/// matches — a two-shaped cmdline with an empty middle token is
+/// still the player shape, and the matcher's contract is
+/// two-non-empty-token, not position-counting).
 ///
 /// The token walk is a manual NUL scan, not `split(closure).filter()`
 /// adaptor machinery: the split iterator is a measured memory bomb
@@ -200,6 +207,16 @@ pub enum ReapOutcome {
     /// The pid survived SIGKILL past its deadline (D-state, or a pid
     /// we cannot signal).
     Survived,
+    /// The identity gate closed before a signal could fly
+    /// (night-depth-hardening-gems-1): between the original gate and
+    /// the escalation the pid stopped proving the player shape — the
+    /// process exited and its number was recycled by a foreign
+    /// process, or its cmdline changed shape. The signals are
+    /// withheld: a root-mediated kill is never aimed at a process
+    /// that is not provably ours, however briefly the window was.
+    /// The caller logs the refusal; no manual-kill advice rides it
+    /// (the pid is not ours to name as a target).
+    Refused,
 }
 
 /// Drive the escalation ladder against one pid: poll liveness in
@@ -207,6 +224,16 @@ pub enum ReapOutcome {
 /// SIGTERM at the first deadline, SIGKILL at the second. Returns the
 /// outcome and the human-readable step log (every step names the pid
 /// and what happened — the caller logs at info).
+///
+/// night-depth-hardening-gems-1: before EVERY signal flies, the
+/// player identity is re-proved from the live `/proc` surface
+/// ([`player_identity_holds`]) — the original gate's verdict is
+/// stale the moment it is taken. The map pid and the scan result
+/// are untrusted input to a privileged kill across an escalation
+/// that runs for up to ~1.5 s: a pid that dies and is recycled
+/// inside that window must never receive a root-mediated signal.
+/// The liveness probe alone cannot tell a recycled pid from a
+/// wedged player — the cmdline shape can.
 pub fn reap_player(pid: i32) -> (ReapOutcome, Vec<String>) {
     let mut log = Vec::new();
     let mut stage: u8 = 0;
@@ -239,23 +266,55 @@ pub fn reap_player(pid: i32) -> (ReapOutcome, Vec<String>) {
                 steps_in_stage += 1;
                 std::thread::sleep(SETTLE_STEP);
             }
-            LadderStep::SendTerm => {
-                term_used = true;
-                let sent = signal_pid(pid, Signal::SIGTERM);
-                log.push(format!("player pid {pid} sent SIGTERM ({sent})"));
-                stage = 1;
-                steps_in_stage = 0;
-                stage_started = Instant::now();
-            }
-            LadderStep::SendKill => {
-                let sent = signal_pid(pid, Signal::SIGKILL);
-                log.push(format!("player pid {pid} sent SIGKILL ({sent})"));
-                stage = 2;
+            LadderStep::SendTerm | LadderStep::SendKill => {
+                // The identity re-verification (night-depth-hardening-gems-1):
+                // the gate verdict taken before the escalation started is
+                // stale by the time a signal flies. A closed gate withholds
+                // the signal and ends the escalation — the pid may now be
+                // someone else's process.
+                if !player_identity_holds(pid) {
+                    log.push(format!(
+                        "player pid {pid} no longer carries the player cmdline — signals \
+                         withheld (identity re-verified per signal, \
+                         night-depth-hardening-gems-1)"
+                    ));
+                    break (ReapOutcome::Refused, log);
+                }
+                let term = stage == 0;
+                let signal = if term {
+                    Signal::SIGTERM
+                } else {
+                    Signal::SIGKILL
+                };
+                if term {
+                    term_used = true;
+                }
+                let sent = signal_pid(pid, signal);
+                log.push(format!("player pid {pid} sent {signal} ({sent})"));
+                stage = if term { 1 } else { 2 };
                 steps_in_stage = 0;
                 stage_started = Instant::now();
             }
         }
     }
+}
+
+/// The per-signal identity re-verification
+/// (night-depth-hardening-gems-1): does THIS pid still carry the
+/// exact player shape right now — this binary's path, then the
+/// player verb? Reads the candidate's `/proc/<pid>/cmdline` fresh
+/// (an unreadable cmdline — raced exit, zombie, kernel-thread
+/// shape — is a refusal) and runs the same
+/// [`cmdline_matches_player`] matcher the original gate trusts.
+/// Cheap: one file read plus one `current_exe` resolution, paid
+/// only when a signal is about to fly.
+fn player_identity_holds(pid: i32) -> bool {
+    let cmdline = std::fs::read(format!("/proc/{pid}/cmdline")).ok();
+    let exe = std::env::current_exe().ok();
+    pid_is_our_player(
+        cmdline.as_deref(),
+        exe.as_deref().map(std::path::Path::as_os_str),
+    )
 }
 
 /// Send a signal, rendering the outcome for the log (the error text on
@@ -271,7 +330,18 @@ fn signal_pid(pid: i32, signal: Signal) -> String {
 /// child its parent has not waited yet) still answers the kill probe —
 /// the state byte in the pid's `/proc` stat entry tells them apart. A
 /// zombie is a dead player by any honest measure, so the probe reads it.
+///
+/// night-depth-hardening-gems-1: a non-positive pid answers `false`
+/// before anything is probed. The pid reaching this probe is map data
+/// in two of the three callers (writable by the pin-owning user), and
+/// `kill` reads a negative argument as a PROCESS GROUP target — a
+/// planted `u32` that wraps through `i32` would turn a liveness probe
+/// into a group probe. Non-positive pids are not player pids by
+/// definition, so the safe direction costs nothing.
 pub fn pid_alive(pid: i32) -> bool {
+    if pid <= 0 {
+        return false;
+    }
     if kill(nix::unistd::Pid::from_raw(pid), None).is_err() {
         return false;
     }
@@ -313,8 +383,14 @@ pub fn reap_orphans() -> Result<(), String> {
         for step in steps {
             log::info!("{step}");
         }
-        if outcome == ReapOutcome::Survived {
-            survivors.push(pid);
+        match outcome {
+            ReapOutcome::Survived => survivors.push(pid),
+            // night-depth-hardening-gems-1: the pid stopped proving the
+            // player shape mid-escalation — the signals were withheld by
+            // design. It is not ours and not a survivor to kill manually;
+            // the step log above carries the refusal verbatim.
+            ReapOutcome::Refused => {}
+            ReapOutcome::Gone { .. } => {}
         }
     }
     match survivors.is_empty() {

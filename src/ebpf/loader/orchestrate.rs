@@ -10,7 +10,7 @@ use aya::Ebpf;
 use crate::ebpf::attach_error::AttachError;
 use crate::ebpf::pin;
 
-use super::chain::{hand_pins_to_desktop_user, plant};
+use super::chain::{hand_error_marker_to_desktop_user, hand_pins_to_desktop_user, plant};
 use super::{TAP_ELF, last_attach_error};
 
 /// The supply-chain anchor gate (night-netrunner-Z1), as its own
@@ -276,6 +276,15 @@ fn fail(e: AttachError) -> Result<String, AttachError> {
             "could not plant the attach-failure marker for the doctor ({}): {marker_err}",
             pin::PIN_MAP_ERROR
         );
+    } else {
+        // night-depth-hardening-gems-1: the marker exists for the
+        // doctor, and the doctor is unprivileged — hand the marker and
+        // the pin directory (the reach half) to the same recipient the
+        // success lane trusts, so the promise "the doctor can name the
+        // failure after the process is gone" holds for the desktop
+        // user too, not only for root.
+        let note = hand_error_marker_to_desktop_user();
+        log::info!("attach-failure marker hand-over:{note}");
     }
     Err(e)
 }

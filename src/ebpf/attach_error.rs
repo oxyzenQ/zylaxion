@@ -64,7 +64,9 @@ pub enum AttachError {
         reason: String,
     },
     /// The target symbol is on the kernel's kprobe blacklist
-    /// (/sys/kernel/debug/kprobes/blacklist) — the kernel refuses to
+    /// (/sys/kernel/tracing/kprobes/blacklist or its
+    /// /sys/kernel/debug/tracing mirror — the paths
+    /// `doctor_kernel` actually probes) — the kernel refuses to
     /// probe it. `input_event` is an `EXPORT_SYMBOL` plain-text
     /// function and is NOT blacklisted on mainline kernels; seeing
     /// this means a hardened or patched kernel.
@@ -141,7 +143,8 @@ impl fmt::Display for AttachError {
                  needs the kprobe lanes or nothing."
             ),
             AttachError::KprobeBlacklisted => "the kernel's kprobe blacklist blocks the input \
-                core symbols (/sys/kernel/debug/kprobes/blacklist) — this kernel refuses to \
+                core symbols (/sys/kernel/tracing/kprobes/blacklist or its \
+                /sys/kernel/debug/tracing mirror) — this kernel refuses to \
                 probe input_event."
                 .to_string(),
             AttachError::SymbolMissing => "the kernel exposes no kprobe-able \

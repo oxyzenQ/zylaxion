@@ -173,6 +173,11 @@ pub(crate) fn stored_volume_or_fallback(read: Option<u32>, fallback: u32) -> u32
 /// The gates before the kill, in order:
 /// - a zero or unreadable registration sends nothing (the heartbeat
 ///   covers every leg this skips);
+/// - a registration above the pid range sends nothing
+///   (night-depth-hardening-gems-1): the slot is u32, the signal
+///   layer is i32, and a value that wraps into the negative range
+///   makes `kill` read its argument as a PROCESS GROUP target —
+///   the heartbeat covers every leg this skips;
 /// - the RUNNING state gate is load-bearing: the player installs its
 ///   SIGUSR1 handler before registering its pid, and the signal's
 ///   default action is terminate — signaling a STARTING player could
@@ -188,6 +193,7 @@ pub(crate) fn wake_player(control: &Array<MapData, u32>) {
         return;
     };
     if pid == 0
+        || pid > i32::MAX as u32
         || control.get(&STATE_SLOT, 0).unwrap_or(0) != STATE_RUNNING
         || !crate::session::orphan::pid_alive(pid as i32)
     {

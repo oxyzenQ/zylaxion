@@ -33,9 +33,10 @@ pub(super) fn scancode_to_pan(scancode: u32) -> f32 {
         16..=27 => (scancode - 16) as f32 / 11.0,
         // Row 4: ASDF row
         30..=41 => (scancode - 30) as f32 / 11.0,
-        // Row 5: ZXCV row
+        // Row 5: ZXCV row (scancodes 42-53; 42 is KEY_LEFTSHIFT and
+        // physically sits at this row's left edge on standard layouts)
         42..=53 => (scancode - 42) as f32 / 11.0,
-        // Row 6: bottom row (Shift=42.., Ctrl=29/97, Alt=56/100, Space=57)
+        // Row 6: bottom row (Ctrl=29/97, Alt=56/100, Space=57)
         57 => 0.5, // Space — center
         // v10.2.0 (dragonzen audit B16): navigation cluster
         // (PrintScreen, ScrollLock, Pause, Insert, Home, PgUp, Delete,
@@ -57,7 +58,7 @@ pub(super) fn scancode_to_pan(scancode: u32) -> f32 {
         _ => 0.5,
     };
 
-    // Map [0, 1] → [-1, 1] with slight bias toward center for a
-    // more natural stereo image.
+    // Map [0, 1] → [-1, 1]: a strictly linear shift — the column
+    // heuristic above already carries the shape, no extra bias term.
     (column - 0.5) * 2.0
 }
