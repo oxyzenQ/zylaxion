@@ -309,10 +309,12 @@ grep -rn 'scancode' src/ examples/ --include='*.rs' | \
 - **Contact:** `oxyzenQ@proton.me`.
 - **Project name:** `zylaxion` (lowercase). Never capitalized in any
   context — machine-enforced by `scripts/gates/check-name-case.py`.
-- **Badges:** ONLY Ko-fi (`ko-fi/rezky`).
-- **Support and payment surfaces (night-business-1):** Ko-fi
-  (`ko-fi.com/rezky`) is the one public support lane and
-  `oxyzenQ@proton.me` is the business contact; NO public
+- **Badges:** ONLY Open Collective (`opencollective.com/oxyzenQ-systems`),
+  brand purple `#A855F7`.
+- **Support and payment surfaces (night-business-1, moved by
+  night-cyber-blade-2):** Open Collective
+  (`opencollective.com/oxyzenQ-systems`) is the one public support
+  lane and `oxyzenQ@proton.me` is the business contact; NO public
   cryptocurrency addresses anywhere in the tree, ever — the retired
   wallets make any old address dangerous.
 - **License:** AGPL-3.0-only OR Commercial (the dual-license

@@ -30,8 +30,8 @@
 </div>
 
 <p align="center">
-  <a href="https://ko-fi.com/rezky">
-    <img src="https://img.shields.io/badge/Ko--fi-support-7C3AED?style=flat-square&logo=kofi&logoColor=white&labelColor=111827" alt="Support on Ko-fi">
+  <a href="https://opencollective.com/oxyzenQ-systems">
+    <img src="https://img.shields.io/badge/Open%20Collective-support-A855F7?style=flat-square&logo=open%20collective&logoColor=white&labelColor=111827" alt="Support on Open Collective">
   </a>
 </p>
 
@@ -670,12 +670,13 @@ Built and maintained independently by **rezky_nightky (oxyzenQ)**.
 If this project made your keyboard sound the way it always should have,
 you can support future maintenance here:
 
-[![Support me on Ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/rezky)
+[![Support on Open Collective](https://img.shields.io/badge/Open%20Collective-support-A855F7?style=flat-square&logo=open%20collective&logoColor=white&labelColor=111827)](https://opencollective.com/oxyzenQ-systems)
 
 ### The support policy (final)
 
-- **Ko-fi** — [ko-fi.com/rezky](https://ko-fi.com/rezky) — the one
-  public support lane.
+- **Open Collective** —
+  [opencollective.com/oxyzenQ-systems](https://opencollective.com/oxyzenQ-systems)
+  — the one public support lane.
 - **Business & Project Contact** —
   [oxyzenQ@proton.me](mailto:oxyzenQ@proton.me) — purchase, licensing,
   collaboration, and inquiries.

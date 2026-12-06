@@ -130,16 +130,18 @@ uncolored prefixes so `grep 'zylaxion: error:'` keeps working.
 
 ## Badges
 
-Only the Ko-fi badge is permitted on the README:
+Only the Open Collective badge is permitted on the README:
 
 ```
-[![Ko-fi](https://img.shields.io/badge/Ko--fi-support-7C3AED?style=flat-square&logo=kofi&logoColor=white&labelColor=111827)](https://ko-fi.com/rezky)
+[![Open Collective](https://img.shields.io/badge/Open%20Collective-support-A855F7?style=flat-square&logo=open%20collective&logoColor=white&labelColor=111827)](https://opencollective.com/oxyzenQ-systems)
 ```
 
 No other shields, stats, or tracking badges. No payment addresses of
-any kind appear anywhere in the README — the support lane is Ko-fi
-only, and business goes through Proton Mail (night-business-1: the
-retired crypto wallets make any old address dangerous).
+any kind appear anywhere in the README — the support lane is Open
+Collective only, and business goes through Proton Mail (night-business-1: the
+retired crypto wallets make any old address dangerous). The badge
+carries the brand purple `#A855F7`, not the retired off-family violet
+the Ko-fi badge once used (night-cyber-blade-2).
 
 ## Copyright Notice
 

@@ -289,9 +289,9 @@ in an earlier README, license document, or QR code — funds sent there
 are unrecoverable. Every legitimate payment lane starts at
 [oxyzenQ@proton.me](mailto:oxyzenQ@proton.me).
 
-Donation policy: [Ko-fi](https://ko-fi.com/rezky) is the one public
-support lane; cryptocurrency donations ride the same private contact
-arrangement as commercial payments.
+Donation policy: [Open Collective](https://opencollective.com/oxyzenQ-systems)
+is the one public support lane; cryptocurrency donations ride the same
+private contact arrangement as commercial payments.
 
 ## 8. Verification Process
 
