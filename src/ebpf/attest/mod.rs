@@ -49,10 +49,12 @@
 pub(crate) mod log;
 
 /// The maintainer's pinned primary key fingerprint (ed25519,
-/// `F5324E0967F104D58CE025F347A50AEF4B65AAC2`, long id
-/// `47A50AEF4B65AAC2` — the identity that signs the release archives
-/// per docs/VERIFY_RELEASE.md, and whose signing subkey signs the
-/// commits this policy binds to). Single-sourced from
+/// `42A3798A67CAA831A6B3A9269877FF11433117A3`, long id
+/// `9877FF11433117A3` — the identity that signs the release archives
+/// per docs/VERIFY_RELEASE.md, and whose signing subkeys sign the
+/// commits this policy binds to; release signatures ride the SIGN-CI
+/// subkey `04A4E2E83F008DB5EDD3E3C8FE651912005874A7`, night-cyber-
+/// blade-1). Single-sourced from
 /// `assets/gpg/pinned-maintainer-fpr.txt` (no trailing newline: the
 /// include is the value).
 pub(crate) const PINNED_MAINTAINER_KEY_FPR: &str =

@@ -392,69 +392,79 @@ jobs:
       # GPG detached ASCII-armored signatures for every release tarball.
       #
       # Placement: signing runs HERE, in the build job, which holds no
-      # `contents: write` token (top-level default is read). The private
-      # key therefore never enters the environment of the job that
+      # `contents: write` token (top-level default is read). The signing
+      # subkey therefore never enters the environment of the job that
       # publishes the GitHub release — least privilege for the most
       # sensitive secret in the pipeline.
       #
-      # Contract: when the GPG_PRIVATE_KEY secret is not configured, the
-      # Import step exits 0 without exporting a key id, the Sign step's
+      # Contract: when the GPG_SUBKEY_SEC secret is not configured, the
+      # Import step exits 0 without exporting a signer, the Sign step's
       # if-gate never fires, and the release ships checksums-only — no
       # release is ever blocked on signing configuration.
+      #
+      # Signer pin (night-cyber-blade-1): the import no longer picks
+      # whatever signing-capable key happens to land in the keyring —
+      # the release signs ONLY with the maintainer's SIGN-CI subkey,
+      # the fingerprint pinned below (ed25519, sign-only, expires
+      # 2029-12-05, primary 42A3798A67CAA831A6B3A9269877FF11433117A3).
+      # The value is a PUBLIC fingerprint, not a secret; after the
+      # import the step greps the secret-key listing for that exact
+      # fingerprint and fails closed on any other keyring shape. The
+      # only value that crosses steps is GPG_KEY_ID — the pinned
+      # public fingerprint, never a secret.
       #
       # Passphrase confinement: the passphrase NEVER enters GITHUB_ENV.
       # The Import step keeps it in step-scoped env + stdin
       # (--passphrase-fd 0, never a command line), the Sign step
-      # re-reads it from secrets directly in its own step env, and the
-      # only value that crosses steps is GPG_KEY_ID — a public key id,
-      # not a secret.
+      # re-reads it from secrets directly in its own step env.
       # =========================================================================
       - name: Import GPG signing key
         env:
-          GPG_PRIVATE_KEY: ${{ secrets.GPG_PRIVATE_KEY }}
-          GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}
+          GPG_SUBKEY_SEC: ${{ secrets.GPG_SUBKEY_SEC }}
+          GPG_SUBKEY_PW: ${{ secrets.GPG_SUBKEY_PW }}
         run: |
           set -euo pipefail
-          if [ -z "${GPG_PRIVATE_KEY}" ]; then
-            echo "GPG_PRIVATE_KEY secret not configured — skipping GPG signing"
+          if [ -z "${GPG_SUBKEY_SEC}" ]; then
+            echo "GPG_SUBKEY_SEC secret not configured — skipping GPG signing"
             exit 0
           fi
+          # The release-signing identity, pinned by fingerprint: the
+          # SIGN-CI subkey (the only usable secret subkey of the LTS
+          # key by the owner's isolated-verification record). The
+          # fingerprint is public knowledge — docs/VERIFY_RELEASE.md
+          # publishes it.
+          EXPECTED_SIGNER_FPR="04A4E2E83F008DB5EDD3E3C8FE651912005874A7"
           export GNUPGHOME="$RUNNER_TEMP/gnupg-sign"
           # SC2174 split: with -p, mkdir's -m only applies to the deepest
           # directory — create first, then pin the mode, so every level
           # that materializes lands at 700 regardless.
           mkdir -p "$GNUPGHOME"
           chmod 700 "$GNUPGHOME"
-          if [ -n "${GPG_PASSPHRASE}" ]; then
-            echo "${GPG_PASSPHRASE}" | gpg --import --batch --yes \
+          if [ -n "${GPG_SUBKEY_PW}" ]; then
+            echo "${GPG_SUBKEY_PW}" | gpg --import --batch --yes \
               --pinentry-mode loopback --passphrase-fd 0 \
-              <(echo "${GPG_PRIVATE_KEY}")
+              <(echo "${GPG_SUBKEY_SEC}")
           else
-            echo "${GPG_PRIVATE_KEY}" | gpg --import --batch --yes \
+            echo "${GPG_SUBKEY_SEC}" | gpg --import --batch --yes \
               --pinentry-mode loopback
           fi
-          gpg --list-secret-keys --with-colons || true
-          # Signing-capable key first (field $12 carries the capability
-          # flags, 'S' = signing), then any imported secret (sub)key —
-          # some gpg versions populate the flags differently.
-          KEY_ID="$(gpg --list-secret-keys --with-colons \
-            | awk -F: '/^(ssb|sec):/ && $12 ~ /S/ {print $5; exit}')"
-          if [ -z "${KEY_ID}" ]; then
-            KEY_ID="$(gpg --list-secret-keys --with-colons \
-              | awk -F: '/^(ssb|sec):/ {print $5; exit}')"
-          fi
-          if [ -z "${KEY_ID}" ]; then
-            echo "::error::Failed to import GPG secret key (no signing-capable key found)"
-            gpg --list-secret-keys 2>&1 || true
+          # Fail closed on any keyring shape that does not hold the
+          # pinned SIGN-CI fingerprint — a wrong, partial, or absent
+          # import never graduates to signing.
+          if ! gpg --list-secret-keys --with-colons \
+              | awk -F: '/^(sec|ssb):/ {print $10}' \
+              | grep -qx "${EXPECTED_SIGNER_FPR}"; then
+            echo "::error::Imported keyring does not hold the pinned SIGN-CI subkey ${EXPECTED_SIGNER_FPR} — refusing to sign"
+            gpg --list-secret-keys --with-colons 2>&1 | awk -F: '/^(sec|ssb):/ {print $5, $10}' || true
             exit 1
           fi
-          echo "GPG_KEY_ID=${KEY_ID}" >> "$GITHUB_ENV"
-          echo "Imported GPG signing key: ${KEY_ID}"
+          echo "GPG_KEY_ID=${EXPECTED_SIGNER_FPR}" >> "$GITHUB_ENV"
+          echo "Imported GPG signing subkey: ${EXPECTED_SIGNER_FPR}"
 
       - name: Sign artifacts (detached GPG signatures)
         if: env.GPG_KEY_ID != ''
         env:
-          GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}
+          GPG_SUBKEY_PW: ${{ secrets.GPG_SUBKEY_PW }}
         run: |
           set -euo pipefail
           export GNUPGHOME="$RUNNER_TEMP/gnupg-sign"
@@ -468,8 +478,8 @@ jobs:
                   continue
                 fi
                 echo "  signing ${artifact}"
-                if [ -n "${GPG_PASSPHRASE}" ]; then
-                  echo "${GPG_PASSPHRASE}" | gpg --batch --yes --detach-sign --armor \
+                if [ -n "${GPG_SUBKEY_PW}" ]; then
+                  echo "${GPG_SUBKEY_PW}" | gpg --batch --yes --detach-sign --armor \
                     --local-user "${GPG_KEY_ID}" --passphrase-fd 0 --pinentry-mode loopback \
                     --output "${artifact}.asc" "${artifact}"
                 else

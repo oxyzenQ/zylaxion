@@ -28,7 +28,7 @@ fn sample_record(commit: &str, tap_b3: &str) -> AttestRecord {
         timestamp: "2026-11-23T16:30:00.000Z".to_string(),
         commit: commit.to_string(),
         tap_b3: tap_b3.to_string(),
-        sig_state: "verified:F5324E0967F104D58CE025F347A50AEF4B65AAC2".to_string(),
+        sig_state: "verified:42A3798A67CAA831A6B3A9269877FF11433117A3".to_string(),
         chain_step: "fentry:input_event".to_string(),
     }
 }

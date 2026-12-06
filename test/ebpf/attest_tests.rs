@@ -20,20 +20,23 @@ fn the_pinned_fingerprint_is_the_documented_shape() {
         "hex only: {PINNED}"
     );
     assert!(
-        PINNED.ends_with("47A50AEF4B65AAC2"),
+        PINNED.ends_with("9877FF11433117A3"),
         "the long id docs/VERIFY_RELEASE.md publishes: {PINNED}"
     );
 }
 
-/// The estate-wide pin discipline: zylaxion's pin file is byte-for-
-/// byte the zelynic reference's (the same maintainer signs both
-/// projects' commits and releases), so the two policies can never
-/// disagree about who the maintainer is.
+/// The estate-wide pin discipline: zylaxion's pin is the estate's
+/// LTS maintainer key (night-cyber-blade-1 moved the project to the
+/// new ed25519 primary; the zelynic reference still pins the retired
+/// primary until its own migration lands, so the byte-for-byte
+/// equality the old pin era asserted no longer holds - the two
+/// policies name the same maintainer, each through the key the
+/// project's releases actually carry).
 #[test]
 fn the_pin_matches_the_estate_maintainer_key() {
     assert_eq!(
-        PINNED, "F5324E0967F104D58CE025F347A50AEF4B65AAC2",
-        "the estate primary key docs/VERIFY_RELEASE.md documents"
+        PINNED, "42A3798A67CAA831A6B3A9269877FF11433117A3",
+        "the estate LTS primary key docs/VERIFY_RELEASE.md documents"
     );
 }
 
@@ -42,7 +45,7 @@ fn verified_by_the_pinned_key_passes_naming_the_key() {
     let (passed, detail) = commit_signature_verdict(&format!("verified:{PINNED}"), "089badd");
     assert!(passed, "{detail}");
     assert!(
-        detail.contains("089badd") && detail.contains("47A50AEF4B65AAC2"),
+        detail.contains("089badd") && detail.contains("9877FF11433117A3"),
         "names the commit and the key: {detail}"
     );
 }
@@ -73,7 +76,7 @@ fn wrong_key_fails_naming_both_keys() {
         detail.contains("89abcdef01234567"),
         "the foreign key: {detail}"
     );
-    assert!(detail.contains("47A50AEF4B65AAC2"), "the pin: {detail}");
+    assert!(detail.contains("9877FF11433117A3"), "the pin: {detail}");
 }
 
 #[test]
@@ -105,7 +108,7 @@ fn unsigned_fails_as_the_incomplete_chain() {
 fn commit_signature_state_names_the_stamp_state() {
     assert_eq!(commit_signature_state("unsigned"), "unsigned");
     assert_eq!(
-        commit_signature_state("verified:F5324E0967F104D58CE025F347A50AEF4B65AAC2"),
+        commit_signature_state("verified:42A3798A67CAA831A6B3A9269877FF11433117A3"),
         "verified"
     );
     assert_eq!(

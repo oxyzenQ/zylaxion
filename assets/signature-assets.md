@@ -14,7 +14,7 @@ between an asset and its proof. A logo that does not reproduce its
 digests here is a fake, a duplicate, or a silent re-encode, and none
 of those ships: the digests are the one command any release, mirror,
 or fork page can run before trusting an image file. A swapped or
-re-keyed `gpg/maintainer-47A50AEF4B65AAC2.asc` fails by name before
+re-keyed `gpg/maintainer-9877FF11433117A3.asc` fails by name before
 it can vouch for anything. The lane set matches the release
 tarballs' own triple-checksum proof (SHA-512 + BLAKE3 + SHAKE256,
 [VERIFY_RELEASE.md](../docs/VERIFY_RELEASE.md)) — one evidence
@@ -32,16 +32,30 @@ identically in both repositories, which pins the two ledgers to each
 other.
 
 night-netrunner-Z1 (2026-11-23) extends the signed set past the
-images to the GPG trust anchors: `gpg/maintainer-
-47A50AEF4B65AAC2.asc` and `gpg/pinned-maintainer-fpr.txt` — the two
+images to the GPG trust anchors: `gpg/maintainer-9877FF11433117A3.asc`
+and `gpg/pinned-maintainer-fpr.txt` — the two
 files the D5 commit-signature lane reads as its pin (build/gpg.rs
 verifies, the runtime policy in src/ebpf/attest/ reports). A swapped
 or re-keyed key file now fails `b3sum -c` by name BEFORE it can
 vouch for anything, closing the one tamper surface the lane's own
 docs left to "a visible diff": the diff is also a checksum mismatch.
-The two anchors hash identically to the zelynic estate's signature
-table (the same maintainer key pins both projects), so the two
-ledgers cross-pin each other's trust roots too.
+
+night-cyber-blade-1 (2026-12-07) re-keys the trust anchors to the
+owner's LTS key: the anchor file is now the new ed25519 primary
+`42A3798A67CAA831A6B3A9269877FF11433117A3` (long id
+`9877FF11433117A3`), fetched from two independent out-of-band sources
+(keyserver.ubuntu.com and the owner's GitHub gpg_keys record, both
+imported in isolated keyrings and cross-checked fingerprint set for
+fingerprint set — primary, AUTH subkey, both signing subkeys, the
+same expiries the owner published). The retired primary
+`F5324E0967F104D58CE025F347A50AEF4B65AAC2` and its anchor file are
+gone from the tree; its record lives in the git history and the
+frozen audits. The release lane signs with the SIGN-CI subkey
+`04A4E2E83F008DB5EDD3E3C8FE651912005874A7` pinned by fingerprint in
+the release workflow. The zelynic estate still pins the retired
+primary until its own migration lands, so the two ledgers' cross-pin
+on the anchor rows is paused — the sibling tables stay byte-identical
+to the retired key era and remain the honest record of it.
 
 night-art-master-1 (2026-11-29) completes the triple-hash evidence
 standard: the SHA-512 and SHAKE256 lanes joined the BLAKE3 lane, each
@@ -82,8 +96,8 @@ python3 -c "import hashlib,sys; bad=[p for l in open('assets/signature.shake256'
 
 | file | bytes | blake3 |
 |------|-------|--------|
-| gpg/maintainer-47A50AEF4B65AAC2.asc | 4,918 | `639b5d94603e14fa9022cad8e26efff7711bdaedd92f08723ffa96c0b2d90d77` |
-| gpg/pinned-maintainer-fpr.txt | 40 | `dc6108d809afdbbb41756c37ef3ce3eec4b674ed1c8c225678c0103c1e4cfa3b` |
+| gpg/maintainer-9877FF11433117A3.asc | 2,395 | `ed1bc60b5ef7abbdb6dc281af7111ba6b7cb0769c9c97221f681407cdf25bb89` |
+| gpg/pinned-maintainer-fpr.txt | 40 | `82e5cf3a2f5d54cde3ac6023c164444c6a0841b0c37a5aef2429cea95a05b14f` |
 | zylaxion-demo-status-verbose.png | 323,054 | `cbb15746d0bf6af948d8daee2a7cd38f65db31518378f571c40aaa9efd9715eb` |
 | zylaxion-original-logo-2026.png | 1,347,996 | `31081091ede857e08a78ba2fe9e923fac71bbb52e1c08679c53719f195286837` |
 
@@ -94,8 +108,9 @@ full warning lives in the README's support policy and
 COMMERCIAL_LICENSE.md section 7; never send funds to any address seen
 earlier). Their table rows and sidecar lines are withdrawn; the
 cross-pin those two rows carried against the sibling estate's QR bytes
-no longer applies. The gpg anchors' rows, digests, and their
-cross-pin to the sibling estate's trust roots are untouched.
+no longer applies. night-cyber-blade-1 (2026-12-07) re-keys the two
+gpg anchor rows to the LTS key; the anchor digests above are the LTS
+era's.
 
 The status-verbose capture is pinned on the same terms as the logo:
 it is the README's demo face, so a re-encoded or substituted capture

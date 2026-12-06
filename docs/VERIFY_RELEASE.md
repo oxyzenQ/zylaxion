@@ -51,32 +51,31 @@ EXPECTED=$(awk '{print $1}' "$PKG.shake256")
 [ "$COMPUTED" = "$EXPECTED" ] && echo "$PKG: OK" || echo "FAILED"
 
 # GPG detached signature (when the release carries .asc files)
-gpg --keyserver keyserver.ubuntu.com --recv-keys F5324E0967F104D58CE025F347A50AEF4B65AAC2
+gpg --keyserver keyserver.ubuntu.com --recv-keys 42A3798A67CAA831A6B3A9269877FF11433117A3
 gpg --verify zylaxion-vX.Y.Z-linux-amd64-v3-gnu.tar.gz.asc \
   zylaxion-vX.Y.Z-linux-amd64-v3-gnu.tar.gz
 # Two fingerprints, two roles - check both out of band:
 #   the PRIMARY key (the import and trust anchor, the keyserver's
 #   keyblock certificate):
-#     F532 4E09 67F1 04D5 8CE0  25F3 47A5 0AEF 4B65 AAC2
+#     42A3 798A 67CA A831 A6B3  A926 9877 FF11 4331 17A3
 #   the SIGNING SUBKEY the release signature is made with - the
 #   fingerprint `gpg --verify` itself prints ("using EDDSA key ..."):
-#     3EE4 A49C 7863 0A16 E176  DB2B 3C9E B25B F040 7781
+#     04A4 E2E8 3F00 8DB5 EDD3  E3C8 FE65 1912 0058 74A7
 ```
 
 The expected verdict is `Good signature from "rezky_nightky (oxyzenQ)
-<oxyzenQ@proton.me>"` (aka `Rezky Cahya Sahputra (cosmic dragon)
-<130107241+oxyzenQ@users.noreply.github.com>`) — the primary contact
-UID answers first, and a `WARNING: This key is not certified with a
+<130107241+oxyzenQ@users.noreply.github.com>"` (aka `rezky_nightky
+[oxyzenQ master] <oxyzenQ@proton.me>`) — the primary contact UID
+answers first, and a `WARNING: This key is not certified with a
 trusted signature` notice is normal for first-time imports as long as
-the fingerprint matches. The signature itself is made by the
-primary's active signing subkey, so the verify output names the
-subkey: `using EDDSA key
-3EE4A49C78630A16E176DB2B3C9EB25BF0407781` — a verifier who greps the
-output for the primary fingerprint alone sees the subkey instead and
-calls a good signature a mismatch; expect both lines, each in its
-role. The primary fingerprint is the anchor that outlives subkey
-rotations; the keyserver always carries the live UID and subkey set —
-trust it over this page after a rotation.
+the fingerprint matches. The signature itself is made by the primary's
+SIGN-CI signing subkey, so the verify output names the subkey: `using
+EDDSA key 04A4E2E83F008DB5EDD3E3C8FE651912005874A7` — a verifier who
+greps the output for the primary fingerprint alone sees the subkey
+instead and calls a good signature a mismatch; expect both lines, each
+in its role. The primary fingerprint is the anchor that outlives
+subkey rotations; the keyserver always carries the live UID and subkey
+set — trust it over this page after a rotation.
 
 Swap the platform label (`-v4-gnu`) for the artifact you actually
 downloaded — the release lane builds exactly two shapes,
@@ -125,8 +124,10 @@ night-solid-defense-2 shape) closes the channel gap the artifact's
 own bytes cannot: the commit the binary claims is GPG-signed by the
 PINNED maintainer key, verified at build time against the repo's
 tracked public key (`assets/gpg/`, primary
-`F5324E0967F104D58CE025F347A50AEF4B65AAC2` — the same key the
-signature lane above imports) in an isolated throwaway keyring. The
+`42A3798A67CAA831A6B3A9269877FF11433117A3` — the same key the
+signature lane above imports; night-cyber-blade-1 moved the estate to
+the LTS key, and the release signatures ride the SIGN-CI subkey
+`04A4E2E83F008DB5EDD3E3C8FE651912005874A7`) in an isolated throwaway keyring. The
 row reports the BUILD's own verdict honestly: a tree on an unsigned
 HEAD reads FAIL "no GPG signature" and the ladder reads UNSIGNED
 (5/6, exit 1 — the provenance chain stops at an unbound commit: a

@@ -1168,7 +1168,7 @@ failed `sig` still attached its ring-0 payload. The close is three
 circles, one module: (1) the commit-signature stamp — build/gpg.rs
 verifies HEAD's GPG signature against the repo's tracked maintainer
 public key (`assets/gpg/`, primary
-`F5324E0967F104D58CE025F347A50AEF4B65AAC2`) in an isolated
+`42A3798A67CAA831A6B3A9269877FF11433117A3`) in an isolated
 throwaway keyring (never the building user's), stamping
 `ZYLAXION_VCS_COMMIT_SIG` with the verdict — `verified:<primary-fpr>`
 through the subkey-to-primary VALIDSIG resolution, or the honest

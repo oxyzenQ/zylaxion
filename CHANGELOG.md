@@ -86,6 +86,35 @@ v80.0.0-alpha.1
 
 ### Added
 
+- night-cyber-blade-1: the GPG trust estate re-keyed to the owner's
+  LTS signing key (2026-12-02-era ed25519). The tracked anchor
+  `assets/gpg/maintainer-9877FF11433117A3.asc` replaces the retired
+  primary's file; the pin file now carries
+  `42A3798A67CAA831A6B3A9269877FF11433117A3` and is read unchanged by
+  build/gpg.rs and the runtime policy through the same include. The
+  new anchor was verified against two independent out-of-band sources
+  (keyserver.ubuntu.com and the owner's GitHub gpg_keys record) in
+  isolated keyrings: the primary, the AUTH subkey, and both signing
+  subkeys reproduce the owner-published fingerprint set and expiries.
+  The release workflow signs only with the SIGN-CI subkey, pinned by
+  the fingerprint `04A4E2E83F008DB5EDD3E3C8FE651912005874A7` with a
+  fail-closed post-import check replacing key auto-selection; the
+  secrets rename from `GPG_PRIVATE_KEY`/`GPG_PASSPHRASE` to
+  `GPG_SUBKEY_SEC`/`GPG_SUBKEY_PW` rides the same commit. The three
+  asset evidence sidecars were regenerated for the new anchor bytes
+  and verify read-back on all three lanes. Living docs synced
+  (VERIFY_RELEASE.md, MAINTENANCE.md, INNOVATIONS.md,
+  signature-assets.md); the frozen records keep the retired key era
+  as history.
+- night-cyber-blade-2: the public support lane moved from Ko-fi to
+  Open Collective (`opencollective.com/oxyzenQ-systems`), the one
+  badge surface the branding law allows, now in the brand purple
+  `#A855F7` — the Ko-fi badge's `#7C3AED` was the one off-palette
+  color the end-to-end branding audit found. README (header badge,
+  Support section, support policy), `.github/FUNDING.yml`
+  (`open_collective: oxyzenQ-systems`, `ko_fi` retired), the branding
+  and rules docs, and COMMERCIAL_LICENSE.md section 7 all name the
+  same lane; frozen records keep their Ko-fi wording as history.
 - night-business-1 verification: the removal committed earlier this
   day (`e82228a3`) re-proven from the root by the internal-audit
   lane, recorded in

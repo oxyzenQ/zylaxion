@@ -310,8 +310,8 @@ historical records above).
 | Secret | Used by | Absent behavior |
 |--------|---------|-----------------|
 | `CRATES_IO_TOKEN` | crates.io publish job (`CARGO_REGISTRY_TOKEN` mapping) | the publish fails fast on the presence check |
-| `GPG_PRIVATE_KEY` | release build job | releases ship checksums-only |
-| `GPG_PASSPHRASE` | release build job | key imported without a passphrase |
+| `GPG_SUBKEY_SEC` | release build job (the LTS key's SIGN-CI subkey `04A4E2E83F008DB5EDD3E3C8FE651912005874A7`, pinned by fingerprint in the release workflow — night-cyber-blade-1) | releases ship checksums-only |
+| `GPG_SUBKEY_PW` | release build job | subkey imported without a passphrase |
 
 Neither blocks a release. The signing lane is the upgrade, not the
 dependency. `CRATES_IO_TOKEN` is the one hard requirement on its own
