@@ -450,12 +450,17 @@ jobs:
           fi
           # Fail closed on any keyring shape that does not hold the
           # pinned SIGN-CI fingerprint — a wrong, partial, or absent
-          # import never graduates to signing.
+          # import never graduates to signing. The fingerprint rides
+          # the fpr: record lines (gpg 2.4 leaves the sec/ssb lines'
+          # own fingerprint field empty — the blade-3 probe caught the
+          # first draft reading field 10 off sec/ssb and failing every
+          # import), so the check collects fpr: records from the
+          # secret listing: primary and subkeys alike.
           if ! gpg --list-secret-keys --with-colons \
-              | awk -F: '/^(sec|ssb):/ {print $10}' \
+              | awk -F: '/^fpr:/ {print $10}' \
               | grep -qx "${EXPECTED_SIGNER_FPR}"; then
             echo "::error::Imported keyring does not hold the pinned SIGN-CI subkey ${EXPECTED_SIGNER_FPR} — refusing to sign"
-            gpg --list-secret-keys --with-colons 2>&1 | awk -F: '/^(sec|ssb):/ {print $5, $10}' || true
+            gpg --list-secret-keys --with-colons 2>&1 | awk -F: '/^fpr:/ {print $10}' || true
             exit 1
           fi
           echo "GPG_KEY_ID=${EXPECTED_SIGNER_FPR}" >> "$GITHUB_ENV"
