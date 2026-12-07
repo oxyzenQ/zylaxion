@@ -166,7 +166,7 @@ pub fn cmd_play() {
     // stream is one-shot work this gate never consumes. The law is
     // shared (`PostureFacts` holds the decision bodies; the full
     // report delegates to the same door), so the two cannot drift.
-    if let Some(refusal) = crate::session::kernel::PostureFacts::probe()
+    if let Some(refusal) = crate::session::posture::PostureFacts::probe()
         .unpriv_map_ops_refusal(crate::session::privilege::euid_is_root())
     {
         crate::output::error(refusal);

@@ -25,61 +25,18 @@
 //!   the first CI round measured exactly that shape live (player RSS
 //!   5384 kB steady, VmHWM 10912 kB, the gap the blob's size).
 //!
-//! The pure gate-era inputs live here too (the narrowed-gate law, the
-//! sysctl parser, the boot-param lock parser) — one theme per file,
-//! the no-mercy split the tree's LOC cap asked for; `kernel.rs`
-//! re-exports them so every existing path stays stable.
+//! The pure gate-era inputs stay in kernel.rs (std-only, the fuzz
+//! include law); this file imports them and carries the narrow door —
+//! one theme per file, the no-mercy split the tree's LOC cap asked
+//! for.
 
-/// The first kernel whose unprivileged-bpf sysctl gate covers object
-/// creation only: 5.19 (measured from the mainline source — see
-/// [`narrowed_unpriv_gate`]).
-pub const NARROWED_UNPRIV_GATE: (u32, u32) = (5, 19);
-
-/// The pure gate-era law: does this kernel narrow the
-/// unprivileged-bpf sysctl gate to the object-creation commands?
-///
-/// Measured from the mainline source, not remembered (night-ebpf-era-1):
-/// v5.15 through v5.18 put `if (sysctl_unprivileged_bpf_disabled &&
-/// !bpf_capable()) return -EPERM;` at the head of `__sys_bpf` — every
-/// plain-user bpf() call dies, element ops on an already-pinned map
-/// included. v5.19 replaced it with `capable = bpf_capable() ||
-/// !sysctl_unprivileged_bpf_disabled;` feeding the creation commands
-/// only (the kernel's own intent comment names the shape), and v6.5
-/// moved the two checks into `map_create` and `bpf_prog_load` — same
-/// semantics, with pinned-fd element ops governed by
-/// `map_get_sys_perms` (FMODE_CAN_READ / FMODE_CAN_WRITE) at every
-/// era since. An unparsable release reads conservative (false):
-/// never guess an era the kernel did not state.
-pub fn narrowed_unpriv_gate(parsed: Option<(u32, u32)>) -> bool {
-    match parsed {
-        Some((major, minor)) => {
-            major > NARROWED_UNPRIV_GATE.0
-                || (major == NARROWED_UNPRIV_GATE.0 && minor >= NARROWED_UNPRIV_GATE.1)
-        }
-        None => false,
-    }
-}
-
-/// The pure unprivileged-bpf law: parse the sysctl file's contents
-/// into the raw posture value. Empty or malformed content reads as 0
-/// (allowed) — a probe must never invent a lock it cannot witness,
-/// and the gate's own bounds keep the real values at 0, 1 or 2.
-pub fn parse_unpriv_bpf_disabled(raw: &str) -> u8 {
-    raw.trim().parse::<u8>().unwrap_or(0)
-}
-
-/// The pure boot-param lock law (night-dinner-3): does the kernel
-/// command line carry the one parameter shape that plants a value of
-/// 2 the sysctl cannot undo this boot? An exact whole-token match —
-/// `bpf.unprivileged_bpf_disabled=1` or a stray prefix must not read
-/// as the lock. The runtime-default 2 (the Debian 13 shape the
-/// doctor used to mislabel "locked") carries no such token, which is
-/// exactly what the live session proved: the write of 0 took.
-pub fn unpriv_bpf_locked_by_boot_param(cmdline: &str) -> bool {
-    cmdline
-        .split_whitespace()
-        .any(|token| token == "bpf.unprivileged_bpf_disabled=2")
-}
+// The pure inputs the law consumes stay in kernel.rs (std-only — the
+// fuzz include law keeps every included file crate-import-free, and
+// the full probe() reads them too). This file imports them; the
+// player imports the door from here.
+use super::kernel::{
+    narrowed_unpriv_gate, parse_unpriv_bpf_disabled, unpriv_bpf_locked_by_boot_param,
+};
 
 /// The narrow unprivileged-posture probe: the control-plane decision
 /// facts, and NOTHING else — three bounded /proc reads.
@@ -202,6 +159,66 @@ impl PostureFacts {
              kernel.unprivileged_bpf_disabled=0 (or see `zylaxion doctor`)",
             self.unpriv_bpf_verdict()
         ))
+    }
+}
+
+/// The full report's door into the SAME law: the posture view of
+/// [`KernelReport`], the report's own fields fed into
+/// [`PostureFacts`]' decision bodies. One law, two doors — this impl
+/// lives HERE, not in kernel.rs, so the included-file law stays
+/// honest (kernel.rs compiles standalone in the fuzz harnesses with
+/// zero cross-module references; this file is crate-internal and
+/// never path-included).
+impl super::kernel::KernelReport {
+    /// The posture view of this report: the decision facts copied
+    /// from the report's own fields. Crate-visible so the session
+    /// test tree can pin the door equivalence directly.
+    pub(crate) fn posture(&self) -> PostureFacts {
+        PostureFacts {
+            parsed: self.parsed,
+            unpriv_bpf_disabled: self.unpriv_bpf_disabled,
+            unpriv_bpf_boot_locked: self.unpriv_bpf_boot_locked,
+        }
+    }
+
+    /// The era-aware ops law: may THIS caller talk to the pinned
+    /// control plane — a bpffs file open (`BPF_OBJ_GET`), element ops
+    /// on that fd, the events ring consumed through its mmap? Root is
+    /// never gated; the sysctl at 0 gates nothing
+    /// ([`PostureFacts::unpriv_bpf_allowed`]); and from 5.19 the
+    /// sysctl at 1 or 2 gates object CREATION only — the verbs create
+    /// nothing, so the pinned-fd ops ride `map_get_sys_perms`, the
+    /// pinned file's own permissions. On 5.15 through 5.18 the
+    /// dispatch gate refuses every plain-user bpf() call, and the
+    /// honest answer stays the refusal.
+    pub fn unpriv_map_ops_allowed(&self, euid_is_root: bool) -> bool {
+        self.posture().unpriv_map_ops_allowed(euid_is_root)
+    }
+
+    /// The doctor's posture line — a pure function of the raw value,
+    /// the boot-param fact, and the gate era. Every arm carries the
+    /// substring the E2E engine pins ("unprivileged bpf") — do not
+    /// reword it away. The transition-law wording is the mainline
+    /// handler's own (measured at 5.15, 5.18 and master:
+    /// `locked_state` keys on 1 only — 1 is the permanent lock, a 2
+    /// is root-writable to 0 on every era), which is why the old
+    /// "boot-param 2 = unflippable" claim is gone: mainline honors no
+    /// such parameter, and the verdict now tells the operator to run
+    /// the write as the test instead of trusting a model.
+    pub fn unpriv_bpf_verdict(&self) -> String {
+        self.posture().unpriv_bpf_verdict()
+    }
+
+    /// The kernel-policy gate for every surface that must talk to the
+    /// pinned control plane (night-badas-4 round 5, the era split
+    /// night-ebpf-era-1): when the kernel refuses this caller's map
+    /// ops ([`Self::unpriv_map_ops_allowed`]), the honest answer is
+    /// the classified refusal, not the misleading "not attached"
+    /// shape an EPERM surfaces as. The message carries the substring
+    /// the E2E battery pins ("unprivileged bpf") — do not reword it
+    /// without the engine's sm_audio.py.
+    pub fn unpriv_map_ops_refusal(&self, euid_is_root: bool) -> Option<String> {
+        self.posture().unpriv_map_ops_refusal(euid_is_root)
     }
 }
 
