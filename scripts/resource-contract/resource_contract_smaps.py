@@ -39,7 +39,10 @@ def parse_smaps(text: str) -> dict[str, object]:
         parts = line.split()
         if (len(parts) >= 5 and ":" not in parts[0] and len(parts[1]) == 4
                 and parts[1][0] in "rwx"):
-            name = parts[5] if len(parts) >= 6 else "[anon]"
+            # The name is everything after the inode: a mapping name may
+            # carry spaces ("/memfd:x (deleted)", the named-anon class)
+            # — joined whole, or the analyst reads a truncated tail.
+            name = " ".join(parts[5:]) if len(parts) >= 6 else "[anon]"
             rows.setdefault(name, {"rss_kb": 0, "anon_kb": 0, "private_kb": 0})
             continue
         if name is None or len(parts) < 2 or parts[-1] != "kB":

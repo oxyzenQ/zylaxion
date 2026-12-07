@@ -184,21 +184,28 @@ def self_test() -> int:
         "7f0000200000 r--p 00100000 08:01 123  /usr/bin/zylaxion\n"
         "Rss:                 256 kB\n"
         "Private_Clean:       256 kB\n"
+        "7f0000300000 rw-p 00000000 00:00 0   /memfd:sound (deleted)\n"
+        "Rss:                  60 kB\n"
+        "Anonymous:            60 kB\n"
         "Size:                400 kB\n"
         "Rss:                   4 kB\n"
     )
     dec = parse_smaps(canned)
-    check("smaps parses names", len(dec["mappings"]) == 2,
+    check("smaps parses names", len(dec["mappings"]) == 3,
           f"got {len(dec['mappings'])}")
     top = dec["mappings"][0]
     check("smaps aggregates per name",
-          top["name"] == "/usr/bin/zylaxion" and top["rss_kb"] == 772,
+          top["name"] == "/usr/bin/zylaxion" and top["rss_kb"] == 768,
           f"top {top}")
     anon = dec["mappings"][1]
     check("smaps anon class named", anon["name"] == "[anon]"
           and anon["anon_kb"] == 100 and anon["private_kb"] == 128,
           f"anon {anon}")
-    check("smaps total", dec["total_rss_kb"] == 900,
+    named = [m for m in dec["mappings"] if "memfd" in m["name"]]
+    check("smaps joins spaced names", len(named) == 1
+          and named[0]["name"] == "/memfd:sound (deleted)",
+          f"got {named}")
+    check("smaps total", dec["total_rss_kb"] == 960,
           f"total {dec['total_rss_kb']}")
     check("smaps empty text is honest", parse_smaps("") == {})
 
