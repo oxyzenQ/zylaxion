@@ -188,15 +188,14 @@ class Sampler:
             nxt = now() + self.interval
             stat = read_stat(self.pid)
             pair = read_status_rss(self.pid)
-            if stat is None:
+            if stat is None or pair is None:
                 self.samples.append(Sample(now(), 0, None, None, 0, 0, 0,
                                            0, False))
                 self.stop.wait(self.interval)
                 continue
             self.samples.append(Sample(
-                now(), stat["utime"] + stat["stime"], pair[0] if pair else None,
-                pair[1] if pair else None, stat["vctx"], stat["nvctx"],
-                stat["majflt"], stat["threads"], True,
+                now(), stat["utime"] + stat["stime"], pair[0], pair[1],
+                pair[2], pair[3], stat["majflt"], stat["threads"], True,
             ))
             self.stop.wait(max(0.0, nxt - now()))
 
@@ -465,13 +464,21 @@ def phase_tap_memory(led: Ledger, args: argparse.Namespace) -> None:
         led.result("tap memory measured by bpftool", "SKIP",
                    "no bpftool on this guest - recorded unmeasured")
         return
-    total, rows, reason = tap_memory_bytes(bpftool)
+    total, counted, rows, reason = tap_memory_bytes(bpftool)
     for row in rows:
         led.info(f"tap memory: {row}")
     if reason:
         led.result("tap memory measured by bpftool", "SKIP", reason)
         return
+    if counted == 0:
+        led.result(
+            "tap memory measured by bpftool", "SKIP",
+            f"{len(rows)} pin(s) present, none spoke a memory field - "
+            "recorded unmeasured, never a zero-byte pass",
+        )
+        return
     mb = bytes_to_mb(total)
+    led.info(f"tap memory: {counted}/{len(rows)} object(s) measured")
     led.contract(
         "kernel tap memory (maps + prog + link)",
         f"< {args.tap_mb:g} MB", f"{mb:.3f} MB", mb < args.tap_mb,

@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import struct
 import sys
 
@@ -37,6 +38,8 @@ from resource_contract_proc import (  # noqa: E402
     kb_to_mb,
     parse_bpftool_bytes,
     parse_stat_field,
+    read_stat,
+    read_status_rss,
 )
 from resource_contract import (  # noqa: E402
     RRC_REPORT_BEGIN,
@@ -66,15 +69,16 @@ def self_test() -> int:
     # at the exact index the parser reads (rest[0] is the state; the
     # parser's rest[i] is field i+3 after the comm split), with a
     # comm carrying a space — the one safe parse rides the LAST ')'.
-    rest = ["0"] * 56
+    # The line carries 50 rest fields (it ends at field 52,
+    # exit_code) — the shape every measured kernel prints; the
+    # context switches do NOT live here.
+    rest = ["0"] * 50
     rest[0] = "R"      # state (field 3)
     rest[7] = "10"     # minflt (field 10)
     rest[9] = "45"     # majflt (field 12)
     rest[11] = "30"    # utime (field 14)
     rest[12] = "20"    # stime (field 15)
     rest[17] = "8"     # num_threads (field 20)
-    rest[54] = "100"   # vctx (field 57)
-    rest[55] = "200"   # nvctx (field 58)
     line = "12345 (zy lax ion) " + " ".join(rest)
     stat = parse_stat_field(line)
     check("stat parser: utime", stat is not None and stat["utime"] == 30)
@@ -82,10 +86,19 @@ def self_test() -> int:
     check("stat parser: minflt", stat is not None and stat["minflt"] == 10)
     check("stat parser: majflt", stat is not None and stat["majflt"] == 45)
     check("stat parser: threads", stat is not None and stat["threads"] == 8)
-    check("stat parser: vctx", stat is not None and stat["vctx"] == 100)
-    check("stat parser: nvctx", stat is not None and stat["nvctx"] == 200)
     check("stat parser: malformed", parse_stat_field("junk") is None)
     check("stat parser: short", parse_stat_field("1 (x) R 2 3") is None)
+    # The real-file witness: the parser MUST read this host's own
+    # /proc/<pid>/stat — the false-dead bug class the first CI round
+    # caught (a canned line that disagreed with the real shape).
+    with open(f"/proc/{os.getpid()}/stat", encoding="utf-8") as _fh:
+        _own = _fh.read()
+    check("stat parser: the real self line parses",
+          parse_stat_field(_own) is not None)
+    check("stat reader: the real self process reads",
+          read_stat(os.getpid()) is not None)
+    check("status reader: the real self process reads",
+          read_status_rss(os.getpid()) is not None)
 
     # The bpftool parsers: every output shape the tool versions print.
     check("bpftool modern memory",

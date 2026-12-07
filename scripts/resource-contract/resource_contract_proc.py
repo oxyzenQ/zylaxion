@@ -57,15 +57,17 @@ def run(cmd: list[str], timeout: int = RUN_TIMEOUT) -> tuple[int, str]:
 
 def parse_stat_field(raw: str) -> dict[str, int] | None:
     """One /proc/<pid>/stat line: utime/stime (fields 14/15),
-    minflt/majflt (10/12), the context switches (57/58), the thread
-    count (20). The comm may carry spaces, so the split rides the
-    LAST ')' — the one safe parse. None on a malformed line, never
-    raises."""
+    minflt/majflt (10/12), the thread count (20). The line ends at
+    field 52 (exit_code) on every kernel this lane measures — the
+    context switches do NOT live here (proc(5): they ride
+    /proc/<pid>/status, read by read_status_rss). The comm may carry
+    spaces, so the split rides the LAST ')' — the one safe parse.
+    None on a malformed line, never raises."""
     close = raw.rfind(")")
     if close < 0:
         return None
     rest = raw[close + 1:].split()
-    if len(rest) < 56:
+    if len(rest) < 50:
         return None
     try:
         return {
@@ -74,8 +76,6 @@ def parse_stat_field(raw: str) -> dict[str, int] | None:
             "utime": int(rest[11]),
             "stime": int(rest[12]),
             "threads": int(rest[17]),
-            "vctx": int(rest[54]),
-            "nvctx": int(rest[55]),
         }
     except (IndexError, ValueError):
         return None
@@ -90,10 +90,14 @@ def read_stat(pid: int) -> dict[str, int] | None:
         return None
 
 
-def read_status_rss(pid: int) -> tuple[int, int] | None:
-    """(VmRSS, VmHWM) in kB from /proc/<pid>/status; None when the
-    pid is gone or the fields are unreadable."""
+def read_status_rss(pid: int) -> tuple[int, int, int, int] | None:
+    """(VmRSS, VmHWM, vctx, nvctx) from /proc/<pid>/status — the RSS
+    fields in kB and the voluntary / nonvoluntary context switches
+    (proc(5) puts them HERE, not in stat); None when the pid is gone
+    or the RSS fields are unreadable. The switch fields default to 0
+    when the kernel omits them."""
     rss = hwm = None
+    vctx = nvctx = 0
     try:
         with open(f"/proc/{pid}/status", encoding="utf-8") as fh:
             for line in fh:
@@ -101,11 +105,17 @@ def read_status_rss(pid: int) -> tuple[int, int] | None:
                     rss = int(line.split()[1])
                 elif line.startswith("VmHWM:"):
                     hwm = int(line.split()[1])
+                elif line.startswith("voluntary_ctxt_switches:"):
+                    vctx = int(line.split()[1])
+                elif line.startswith("nonvoluntary_ctxt_switches:"):
+                    nvctx = int(line.split()[1])
                 if rss is not None and hwm is not None:
                     break
     except (OSError, ValueError, IndexError):
         return None
-    return None if (rss is None or hwm is None) else (rss, hwm)
+    if rss is None or hwm is None:
+        return None
+    return rss, hwm, vctx, nvctx
 
 
 def cpu_percent(dticks: int, dwall: float) -> float:
@@ -146,34 +156,42 @@ def parse_bpftool_bytes(out: str) -> int | None:
     return None
 
 
-def tap_memory_bytes(bpftool: str) -> tuple[int, list[str], str]:
+def tap_memory_bytes(bpftool: str) -> tuple[int, int, list[str], str]:
     """The kernel-side resident cost of the tap: every pin under the
     pin directory, each measured by bpftool's own accounting (--full:
     the memory fields are the full-output shape on modern bpftool).
-    Returns (total bytes, per-object rows with the raw first line as
-    evidence, skip reason)."""
+    Returns (total bytes, counted objects, per-object rows with the
+    raw first line as evidence, skip reason) — a zero count with a
+    non-empty pin set means the tool spoke for NOTHING, and the
+    caller records the skip (a 0.000 MB pass on an unmeasured estate
+    is the false pass this lane exists to refuse)."""
     total = 0
+    counted = 0
     rows: list[str] = []
     try:
         entries = sorted(os.listdir(PIN_DIR))
     except OSError as exc:
-        return 0, rows, f"cannot list {PIN_DIR}: {exc}"
+        return 0, 0, rows, f"cannot list {PIN_DIR}: {exc}"
     if not entries:
-        return 0, rows, f"{PIN_DIR} is empty (the tap is not planted)"
+        return 0, 0, rows, f"{PIN_DIR} is empty (the tap is not planted)"
     for name in entries:
         path = f"{PIN_DIR}/{name}"
         for verb in ("map", "prog", "link"):
-            rc, out = run([bpftool, verb, "show", "--full", "pinned", path],
+            rc, out = run([bpftool, verb, "show", "pinned", path, "--full"],
                           timeout=30)
-            if rc == 0:
-                size = parse_bpftool_bytes(out)
-                first = out.splitlines()[0][:70] if out else ""
-                if size is None:
-                    rows.append(f"{name}: rc 0, no memory field: {first}")
-                    break
-                total += size
-                rows.append(f"{name}: {size} bytes ({verb}): {first}")
+            if rc != 0:
+                continue
+            size = parse_bpftool_bytes(out)
+            first = out.splitlines()[0][:60] if out else ""
+            if size is None:
+                rows.append(f"{name}: rc 0, no memory field: {first}")
                 break
+            total += size
+            counted += 1
+            rows.append(f"{name}: {size} bytes ({verb}): {first}")
+            break
         else:
-            rows.append(f"{name}: not a bpftool-speakable object")
-    return total, rows, ""
+            rc, out = run([bpftool, "map", "show", "pinned", path], timeout=30)
+            rows.append(f"{name}: unmeasurable (map rc={rc}: "
+                        f"{out[:60] if out else 'no output'})")
+    return total, counted, rows, ""
