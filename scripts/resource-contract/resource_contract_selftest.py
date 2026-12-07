@@ -53,6 +53,9 @@ from resource_contract import (  # noqa: E402
     window_rss,
     write_report,
 )
+from resource_contract_smaps import (  # noqa: E402
+    parse_smaps,
+)
 
 
 def self_test() -> int:
@@ -165,6 +168,39 @@ def self_test() -> int:
     check("anchor rows count", len(rows) == 3)
     spread2, _rows2 = anchor_spread_kb(samples, t + 50.0, (0.0, 1.0))
     check("anchor spread unreachable", spread2 is None)
+
+    # The smaps decomposition: the per-name aggregation the warmup
+    # instrument logs (canned smaps text — two segments of one image
+    # aggregate, the anon class names itself, unknown rows drop).
+    canned = (
+        "7f0000000000 r-xp 00000000 08:01 123  /usr/bin/zylaxion\n"
+        "Rss:                 512 kB\n"
+        "Anonymous:             0 kB\n"
+        "Private_Clean:       512 kB\n"
+        "7f0000100000 rw-p 00000000 00:00 0\n"
+        "Rss:                 128 kB\n"
+        "Anonymous:           100 kB\n"
+        "Private_Dirty:       128 kB\n"
+        "7f0000200000 r--p 00100000 08:01 123  /usr/bin/zylaxion\n"
+        "Rss:                 256 kB\n"
+        "Private_Clean:       256 kB\n"
+        "Size:                400 kB\n"
+        "Rss:                   4 kB\n"
+    )
+    dec = parse_smaps(canned)
+    check("smaps parses names", len(dec["mappings"]) == 2,
+          f"got {len(dec['mappings'])}")
+    top = dec["mappings"][0]
+    check("smaps aggregates per name",
+          top["name"] == "/usr/bin/zylaxion" and top["rss_kb"] == 772,
+          f"top {top}")
+    anon = dec["mappings"][1]
+    check("smaps anon class named", anon["name"] == "[anon]"
+          and anon["anon_kb"] == 100 and anon["private_kb"] == 128,
+          f"anon {anon}")
+    check("smaps total", dec["total_rss_kb"] == 900,
+          f"total {dec['total_rss_kb']}")
+    check("smaps empty text is honest", parse_smaps("") == {})
 
     # The sampler: the window slice and the thread's lifecycle.
     sampler = Sampler(0, 1000)

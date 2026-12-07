@@ -75,6 +75,10 @@ from resource_contract_proc import (  # noqa: E402
     run,
     tap_memory_bytes,
 )
+from resource_contract_smaps import (  # noqa: E402
+    read_smaps_decomposition,
+)
+
 
 # The verb output contracts (src/commands/sound/lifecycle.rs): the
 # ready row and the player pid `on` prints on success.
@@ -567,21 +571,27 @@ def phase_cold(led: Ledger, args: argparse.Namespace) -> tuple[int, float]:
 
 
 def phase_warmup(led: Ledger, args: argparse.Namespace,
-                 sampler: Sampler, stop: threading.Event) -> None:
+                 sampler: Sampler, stop: threading.Event) -> dict[str, object] | None:
     """The idle contract: sound on, zero keystrokes, the silent
     window — the parked loop's CPU percent under the LTS bar, the
-    window's RSS the settled baseline the freeze witness reads. The
-    sleep rides the stop event, so a watchdog breach wakes it."""
+    window's RSS the settled baseline the freeze witness reads. On
+    settle the precision instrument reads the player's smaps
+    decomposition (rollup totals + the per-name breakdown — the
+    WHERE of every resident kilobyte, the evidence the next contract
+    cut is aimed with). The sleep rides the stop event, so a
+    watchdog breach wakes it. Returns the decomposition dict for the
+    report's extra block, or None when /proc refused (the miss is
+    logged, never fabricated)."""
     t0 = now()
     stop.wait(args.warmup_s)
     if stop.is_set():
-        return
+        return None
     samples = sampler.window(t0, now())
     pct, honest = window_cpu_pct(samples)
     if not honest:
         led.result("idle CPU sampled", "FAIL",
                    "fewer than two alive samples - the player died")
-        return
+        return None
     led.contract(
         "idle CPU (sound on, silent window)",
         f"< {args.cpu_idle_pct:g}% of one core", f"{pct:.3f}%",
@@ -591,6 +601,28 @@ def phase_warmup(led: Ledger, args: argparse.Namespace,
     if peak is not None:
         led.info(f"warmup settled: RSS peak {peak} kB, HWM {hwm} kB, "
                  f"{len([s for s in samples if s.alive])} samples")
+
+    # The precision instrument: WHERE the resident kilobytes live.
+    # One one-shot read, no session-budget impact — the memory
+    # contracts ride VmHWM exactly as before.
+    decomp = read_smaps_decomposition(sampler.pid)
+    if decomp is None:
+        led.info("warmup smaps: the decomposition was unreadable "
+                 "(the pid raced death or /proc refused) - recorded "
+                 "unmeasured, never a zero-byte pass")
+        return None
+    rollup = decomp["rollup"]
+    led.info(
+        "warmup smaps rollup: Rss "
+        f"{rollup.get('Rss', 0)} kB = anon {rollup.get('Anonymous', 0)} kB "
+        f"+ private {rollup.get('Private_Clean', 0) + rollup.get('Private_Dirty', 0)} kB "
+        f"+ shared {rollup.get('Shared_Clean', 0) + rollup.get('Shared_Dirty', 0)} kB"
+    )
+    for m in decomp["mappings"][:8]:
+        if m["rss_kb"] <= 0:
+            continue
+        led.info(f"warmup smaps top: {m['rss_kb']} kB  {m['name'][:64]}")
+    return decomp
 
 
 def phase_active(led: Ledger, args: argparse.Namespace,
@@ -834,7 +866,7 @@ class Session:
             led.info(f"sampler attached to pid {pid} "
                      f"({args.sample_ms} ms interval)")
 
-            phase_warmup(led, args, sampler, self._done)
+            decomp = phase_warmup(led, args, sampler, self._done)
             if self._breached():
                 return self._finish(sampler, injectors, {})
             if not any(s.alive for s in sampler.samples):
@@ -867,8 +899,11 @@ class Session:
             if self._breached():
                 return self._finish(sampler, injectors, {})
             session_peak(led, sampler, args)
-            return self._finish(sampler, injectors,
-                                {"cold_start_s": round(cold, 3)})
+            extra: dict[str, object] = {"cold_start_s": round(cold, 3)}
+            if decomp is not None:
+                extra["smaps_rollup"] = decomp["rollup"]
+                extra["smaps_top"] = decomp["mappings"][:12]
+            return self._finish(sampler, injectors, extra)
         finally:
             for inj in injectors:
                 inj.shutdown()
