@@ -1,0 +1,626 @@
+# SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
+# SPDX-License-Identifier: AGPL-3.0-only OR Commercial
+# =============================================================================
+# REALTIME RESOURCE CONTRACT — the McLaren-shed lane (night-cyber-blade-4)
+# =============================================================================
+#
+# The resource contracts the documents publish, measured end-to-end on
+# a real kernel, on every push. The supermassive E2E proves the
+# behavior; this lane proves the COST: cold start, warmup idle, the
+# sustained LTS schedule, the five-times burst, the freeze witness,
+# the stateless self-exit, and the kernel-side tap memory — every
+# number read from /proc or from bpftool's own accounting, every
+# contract enforced from the measured value, the verdict relayed
+# through the serial console's RRC-* sentinels (the supermassive
+# verdict law kept verbatim).
+#
+# The shape rides the supermassive E2E's split doctrine
+# (night-ci-split-1): the payload is built ONCE (the
+# `cargo pro-linux-amd64-v3-gnu` alias, the from-source law) and
+# crosses to the leg as a run artifact; the leg holds no toolchain.
+# The leg boots the newest kernel the runner's own distro pockets
+# serve (the zelynic dynamic-resolver doctrine, scoped to the runner's
+# distro — same userland, the kernel is the leg's variable) on the
+# best envelope (every core, three quarters of the RAM): the resource
+# contract is a precision instrument, and precision wants the
+# machine's honest shape, not a starved one.
+#
+# The measurement itself carries the five-minute law: the engine's
+# watchdog enforces the 300 s session budget (scripts/resource-contract/
+# resource_contract.py --max-session), and the init's outer kill timer
+# turns a wedged engine into a named failing verdict instead of a hung
+# job. The estate-wide ten-minute cap (owner-decided) rides every
+# job's timeout-minutes line as the fail-fast belt.
+#
+# Actions are SHA-pinned (night-improve-8 estate — kept current by
+# scripts/gates/check-actions-pins.sh).
+
+---
+name: Dragon Guard - Realtime Resource Contract
+
+"on":
+  push:
+  workflow_dispatch: {}
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: "true"
+  CARGO_TERM_COLOR: always
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  payload:
+    name: resource contract - the v3 payload (built once)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7, night-improve-8 SHA pin
+        with:
+          # night-dragon-maintenance-6: the checkout token never
+          # outlives this step — no later step can read it back.
+          persist-credentials: false
+
+      # The zejtron night recipe (the 43048319555 outage evidence):
+      # the runner's Azure resolver serves dead answers for the
+      # ubuntu.com zones; the public resolvers go IN FRONT of
+      # /etc/resolv.conf. One step heals every network consumer
+      # downstream in this lane.
+      - name: Harden the runner DNS
+        run: |
+          {
+            printf 'nameserver 1.1.1.1\nnameserver 8.8.8.8\n'
+            sudo cat /etc/resolv.conf
+          } | sudo tee /etc/resolv.conf > /dev/null
+
+      - name: Install system dependencies
+        run: |
+          # The three-layer apt doctrine (the DNS guard upstream, the
+          # fast path's 90 s bail, the fallback's three named
+          # attempts): libasound2-dev is the real payload (cpal's
+          # alsa-sys resolves alsa.pc via pkg-config); pkg-config
+          # rides preinstalled and costs no fetch.
+          APT_OPTS=(-o Acquire::Retries=5 -o Acquire::http::Timeout=45)
+          if sudo timeout 90 apt-get "${APT_OPTS[@]}" install -y -qq \
+              libasound2-dev pkg-config; then
+            echo "apt: the fast path landed (the image's lists held)"
+          else
+            echo "apt: the fast path failed - repoint off the azure mirror, then the update lane"
+            MIRROR="$(python3 scripts/dev/axp1znq_resolve.py \
+              --file repos-for-ci/apt-mirrors.txt \
+              --probe-path dists/noble/InRelease \
+              --first)"
+            sudo sed -i "s|mirror+file:/etc/apt/apt-mirrors.txt|${MIRROR}/|g" \
+              /etc/apt/sources.list.d/*.sources 2>/dev/null || true
+            sudo sed -i "s|http://azure.archive.ubuntu.com/ubuntu/|${MIRROR}/|g" \
+              /etc/apt/sources.list 2>/dev/null || true
+            landed=""
+            for attempt in 1 2 3; do
+              echo "--- apt attempt $attempt: update + install ---"
+              if sudo timeout 240 apt-get "${APT_OPTS[@]}" update \
+                && sudo timeout 600 apt-get "${APT_OPTS[@]}" install -y -qq \
+                     libasound2-dev pkg-config; then
+                landed="attempt $attempt"
+                break
+              fi
+              if [ "$attempt" = 3 ]; then
+                echo "::error::apt stalled on all three named attempts"
+                exit 1
+              fi
+              sleep 20
+            done
+            echo "apt: landed on $landed"
+          fi
+
+      - name: Compute the build-prerequisites cache key
+        id: prereq
+        run: |
+          # Both toolchain pins and the bootstrap script fold into one
+          # hash, so the tools cache can never serve a stale pin.
+          echo "key=${{ hashFiles('**/rust-toolchain.toml', 'scripts/dev/bootstrap-ebpf.sh') }}" >> "$GITHUB_OUTPUT"
+
+      - name: Restore the build-prerequisites cache (the pinned toolchains + the bootstrap bins)
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6, night-improve-8 SHA pin
+        with:
+          path: |
+            ~/.rustup/toolchains
+            ~/.cargo/bin
+            ~/.local/bin
+          key: ${{ runner.os }}-rrc-tools-${{ steps.prereq.outputs.key }}
+          restore-keys: |
+            ${{ runner.os }}-rrc-tools-
+
+      - name: Install pinned toolchain (rust-toolchain.toml governs)
+        run: rustup show active-toolchain
+
+      - name: Compute the eBPF prerequisites cache key
+        id: ebpfcache
+        run: |
+          echo "key=${{ hashFiles('ebpf/rust-toolchain.toml', 'scripts/dev/bootstrap-ebpf.sh') }}" >> "$GITHUB_OUTPUT"
+
+      - name: Restore the eBPF build prerequisites cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6, night-improve-8 SHA pin
+        with:
+          path: |
+            ebpf/target
+          key: rrc-ebpf-build-${{ runner.os }}-${{ steps.ebpfcache.outputs.key }}
+          restore-keys: |
+            rrc-ebpf-build-${{ runner.os }}-
+
+      - name: Install the eBPF build prerequisites
+        run: |
+          ./scripts/dev/bootstrap-ebpf.sh
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+      - name: Cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6, night-improve-8 SHA pin
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            target
+          key: ${{ runner.os }}-rrc-target-${{ hashFiles('**/Cargo.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-rrc-target-
+            ${{ runner.os }}-supermassive-
+
+      # The from-source law (night-dragon-maintenance-2): the alias is
+      # the exact rustflags the release matrix's v3 leg ships, held by
+      # scripts/gates/check-release-parity.sh — never a bare
+      # `cargo build --release`. The artifact measured is the artifact
+      # shipped.
+      - name: Build the release v3 shape payload (the from-source law)
+        run: cargo pro-linux-amd64-v3-gnu --locked
+
+      # night-dinner-4 + night-dinner-5: the same parity pin the other
+      # release-shape lanes carry — the payload's build must leave the
+      # prebuilt lane in step with the ebpf/ tree it shipped from.
+      - name: The prebuilt lane is in parity after the build
+        run: ./scripts/dev/regenerate-ebpf-prebuilt.sh --check
+
+      - name: Upload the payload artifact
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7, night-ci-split-1 SHA pin
+        with:
+          name: zylaxion-pro-v3-rrc
+          path: target/x86_64-unknown-linux-gnu/pro-linux-amd64-v3-gnu/zylaxion
+          retention-days: 1
+          if-no-files-found: error
+
+  vm:
+    name: resource contract - the micro-VM measurement (latest kernel)
+    runs-on: ubuntu-24.04
+    # Sized to the measured record, not inherited (the zelynic
+    # timeout doctrine): the leg lands in minutes warm; 20 is the
+    # last-resort line.
+    needs: payload
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7, night-improve-8 SHA pin
+        with:
+          persist-credentials: false
+
+      # The zelynic doctrine, verbatim: /dev/kvm is a GitHub runner
+      # guarantee, but the node ships 0660 root:kvm — the job opens it
+      # up itself. Failing LOUDLY beats a confusing TCG fallback (the
+      # release-shape binary would SIGILL under TCG's -cpu qemu64 —
+      # KVM's -cpu host passthrough is what makes "native" honest).
+      - name: Verify KVM
+        run: |
+          test -e /dev/kvm || {
+            echo "FAIL: /dev/kvm is absent — this runner image cannot boot the micro-VM"
+            exit 1
+          }
+          test -w /dev/kvm || sudo chmod 666 /dev/kvm
+          test -w /dev/kvm || {
+            echo "FAIL: /dev/kvm is not usable by the runner user even after chmod"
+            ls -l /dev/kvm
+            exit 1
+          }
+          echo "OK: /dev/kvm present and usable"
+
+      - name: Harden the runner DNS
+        run: |
+          {
+            printf 'nameserver 1.1.1.1\nnameserver 8.8.8.8\n'
+            sudo cat /etc/resolv.conf
+          } | sudo tee /etc/resolv.conf > /dev/null
+
+      # The legs hold no toolchain and build nothing: the host needs
+      # only the VM runner and the initramfs assembler. cpio is
+      # preinstalled; the fetch is qemu-system-x86's. zstd decompresses
+      # the per-module .ko.zst files some artifacts ship.
+      - name: Install qemu + cpio
+        run: |
+          APT_OPTS=(-o Acquire::Retries=5 -o Acquire::http::Timeout=45)
+          if sudo timeout 600 apt-get "${APT_OPTS[@]}" install -y \
+              --no-install-recommends qemu-system-x86 cpio zstd; then
+            echo "apt: the fast path landed (the image's lists held)"
+          else
+            echo "apt: the fast path failed - repoint off the azure mirror, then the update lane, three named attempts"
+            MIRROR="$(python3 scripts/dev/axp1znq_resolve.py \
+              --file repos-for-ci/apt-mirrors.txt \
+              --probe-path dists/noble/InRelease \
+              --first)"
+            sudo sed -i "s|mirror+file:/etc/apt/apt-mirrors.txt|${MIRROR}/|g" \
+              /etc/apt/sources.list.d/*.sources 2>/dev/null || true
+            sudo sed -i "s|http://azure.archive.ubuntu.com/ubuntu/|${MIRROR}/|g" \
+              /etc/apt/sources.list 2>/dev/null || true
+            landed=""
+            for attempt in 1 2 3; do
+              echo "--- apt attempt $attempt: update + install ---"
+              if sudo timeout 240 apt-get "${APT_OPTS[@]}" update \
+                && sudo timeout 600 apt-get "${APT_OPTS[@]}" install -y \
+                     --no-install-recommends qemu-system-x86 cpio zstd; then
+                landed="attempt $attempt"
+                break
+              fi
+              if [ "$attempt" = 3 ]; then
+                echo "::error::apt stalled on all three named attempts"
+                exit 1
+              fi
+              sleep 20
+            done
+            echo "apt: landed on $landed"
+          fi
+
+      - name: Download the payload artifact
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8, night-ci-split-1 SHA pin
+        with:
+          name: zylaxion-pro-v3-rrc
+          path: payload
+
+      # ── the guest kernel: the newest the runner's own distro pockets
+      # serve (the zelynic dynamic-resolver doctrine, scoped to the
+      # runner's distro — same userland, the kernel is the leg's
+      # variable). The resolve rides the three-attempt law
+      # (night-floor-artifact-1: run #343's floor leg named the class
+      # live — one stalled InRelease fetch, no second session, job
+      # red).
+      - name: Resolve the guest kernel version
+        id: kver
+        run: |
+          set -euo pipefail
+          landed=""
+          for attempt in 1 2 3; do
+            echo "pocket update attempt $attempt (the latest resolve)"
+            if sudo timeout 240 apt-get -o Acquire::Retries=5 \
+                -o Acquire::http::Timeout=45 update -qq; then
+              landed="attempt $attempt"
+              break
+            fi
+            echo "pocket update attempt $attempt died inside its budget"
+            if [ "$attempt" = 3 ]; then
+              echo "::error::the latest-pocket update stalled on all three named attempts"
+              exit 1
+            fi
+            sleep 20
+          done
+          echo "pocket update landed on $landed"
+          PATTERN='linux-image-unsigned-[0-9]+\.[0-9]+\.0-[0-9]+-generic'
+          IMG=$(apt-cache search --names-only "$PATTERN" 2>/dev/null \
+            | grep -oE 'linux-image-unsigned-[0-9.]+-[0-9]+-generic' \
+            | sort -uV | tail -1 || true)
+          if test -z "$IMG"; then
+            echo "FAIL: no kernel image resolved for the latest pocket"
+            apt-cache search --names-only 'linux-image-unsigned' | head -5 || true
+            exit 1
+          fi
+          echo "resolved: $IMG"
+          echo "kver=${IMG#linux-image-unsigned-}" >> "$GITHUB_OUTPUT"
+
+      - name: Restore the guest kernel staging cache
+        id: krrc-cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6, night-improve-8 SHA pin
+        with:
+          path: /tmp/krrc/stage
+          key: rrc-kfloor-latest-${{ steps.kver.outputs.kver }}
+          restore-keys: |
+            rrc-kfloor-latest-${{ steps.kver.outputs.kver }}-
+
+      - name: Fetch and stage the guest kernel
+        if: steps.krrc-cache.outputs.cache-hit != 'true'
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/krrc/stage/mods
+          cd /tmp/krrc
+          # The pocket update rides the same three-attempt law the deb
+          # download below rides (night-floor-artifact-1).
+          pocket_update() {
+            local attempt
+            for attempt in 1 2 3; do
+              echo "pocket update attempt $attempt (the staging step)"
+              if sudo timeout 240 apt-get -o Acquire::Retries=5 \
+                  -o Acquire::http::Timeout=45 update -qq; then
+                return 0
+              fi
+              echo "pocket update attempt $attempt died inside its budget"
+              sleep 20
+            done
+            echo "FAIL: the pocket update never landed in three attempts"
+            return 1
+          }
+          pocket_update
+          # The archive-mirror stall class, retired (the zelynic curl
+          # lesson, the apt edition): EVERY apt transaction rides an
+          # outer kill timer — a trickling or wedged fetch dies
+          # LOUDLY inside its own budget with the failure named, and
+          # a fresh TCP session usually re-negotiates a healthy path
+          # (the 166 MB modules deb crawled at 44 kB/s for 6m30s on
+          # the run this guard retired).
+          download_deb() {
+            local pkg="$1" attempt
+            for attempt in 1 2 3; do
+              echo "download attempt $attempt: $pkg"
+              if sudo timeout 600 apt-get -o Acquire::Retries=5 \
+                  -o Acquire::http::Timeout=45 download "$pkg"; then
+                return 0
+              fi
+              echo "attempt $attempt for $pkg died inside its budget"
+            done
+            echo "FAIL: $pkg never landed in three attempts"
+            return 1
+          }
+          KVER="${{ steps.kver.outputs.kver }}"
+          download_deb "linux-image-unsigned-$KVER"
+          download_deb "linux-modules-$KVER"
+          # The modules-extra split is not universal (night-badas-4
+          # round 2, verified against the archive): noble's kernels
+          # carry the whole set in linux-modules alone and the
+          # archive refuses the extra name. Best-effort by design.
+          if ! download_deb "linux-modules-extra-$KVER"; then
+            echo "note: no linux-modules-extra for $KVER — the modules deb carries the full set"
+          fi
+          for deb in linux-image-unsigned-*_amd64.deb linux-modules-*_amd64.deb; do
+            [ -e "$deb" ] || continue
+            dpkg-deb -x "$deb" pkg
+          done
+          VMLINUZ=$(find pkg -type f \( -name 'vmlinuz-*' -o -name 'vmlinuz' \) | head -1)
+          test -n "$VMLINUZ" || {
+            echo "FAIL: no vmlinuz in the staged kernel artifacts"
+            find pkg -name 'vmlinuz*' | head -5 || true
+            exit 1
+          }
+          cp "$VMLINUZ" /tmp/krrc/stage/vmlinuz
+          # The staged measurement chain rides the SAME kernel's
+          # module tree (same-suite vermagic by construction):
+          # snd-dummy is the sound card, uinput the keystroke path.
+          # uinput is staged when the artifact ships it; the ubuntu GA
+          # kernels build it INTO vmlinuz (modules.builtin) — a
+          # missing uinput.ko is the expected shape, the guest init
+          # accepts the built-in.
+          for ko in soundcore snd snd-timer snd-pcm snd-dummy; do
+            SRC=$(find pkg -path '*lib/modules*' -name "${ko}.ko*" | head -1)
+            test -n "$SRC" || { echo "FAIL: module $ko not in the kernel's staged artifact"; exit 1; }
+            cp "$SRC" /tmp/krrc/stage/mods/
+          done
+          UINPUT_KO=$(find pkg -path '*lib/modules*' -name 'uinput.ko*' | head -1)
+          if [ -n "$UINPUT_KO" ]; then
+            cp "$UINPUT_KO" /tmp/krrc/stage/mods/
+            echo "uinput: staged from the kernel's module artifacts"
+          elif find pkg -path '*lib/modules*' -name modules.builtin \
+              -exec grep -q "uinput" {} \; ; then
+            echo "uinput: built into the kernel (modules.builtin) — nothing to stage"
+          else
+            echo "FAIL: uinput neither staged nor built-in — the keystroke injector has no kernel half"
+            exit 1
+          fi
+          # The Debian input split (night-runner-1/2): stage whatever
+          # the artifact ships in dependency order; a kernel that
+          # builds them in stages nothing, the honest no-op shape.
+          for ko in serio libps2 i8042 evdev; do
+            SRC=$(find pkg -path '*lib/modules*' -name "${ko}.ko*" | head -1)
+            if [ -n "$SRC" ]; then
+              cp "$SRC" /tmp/krrc/stage/mods/
+              echo "$ko: staged (this kernel ships it as a module)"
+            else
+              echo "$ko: not shipped by this artifact (built in)"
+            fi
+          done
+          # Per-module .ko.zst compression (the Ubuntu mainline
+          # shape): the guest's insmod speaks plain .ko, the staged
+          # set decompresses here, loudly on any zstd failure.
+          for z in /tmp/krrc/stage/mods/*.ko.zst; do
+            [ -e "$z" ] || continue
+            zstd -d -q "$z"
+            rm -f "$z"
+          done
+          MODS=$(find /tmp/krrc/stage/mods -maxdepth 1 -type f -printf '%f ')
+          echo "kernel: $(du -h /tmp/krrc/stage/vmlinuz | cut -f1), modules: $MODS"
+
+      # ── the rootfs (ubuntu:24.04 — the runner's own userland, the
+      # zelynic gnu-leg doctrine: a dynamically linked payload owes
+      # its glibc a same-distro rootfs) ─────────────────────────────
+      - name: Compute the rootfs cache key
+        id: rootfskey
+        run: |
+          # The workflow file's own hash is part of the key: the base
+          # tree's package chain lives in the build step below, so any
+          # edit to this workflow or the guest init re-builds it.
+          WF_HASH="${{ hashFiles('.github/workflows/resource-contract.yml') }}"
+          INIT_HASH="${{ hashFiles('scripts/ci/resource-contract-init.sh') }}"
+          echo "key=rootfs-noble-rrc-${WF_HASH}-${INIT_HASH}" >> "$GITHUB_OUTPUT"
+
+      - name: Restore the rootfs base tree cache
+        id: rootfs-cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6, night-improve-8 SHA pin
+        with:
+          path: /tmp/krrc/rootfs-base.tar
+          key: ${{ steps.rootfskey.outputs.key }}
+          restore-keys: |
+            rootfs-noble-rrc-
+
+      - name: Build the rootfs base tree (ubuntu:24.04)
+        if: steps.rootfs-cache.outputs.cache-hit != 'true'
+        run: |
+          set -euo pipefail
+          cd /tmp/krrc
+          # night-dragon-lts: a retried step on the same runner
+          # instance hits the container-name conflict — clear any
+          # survivor first.
+          docker rm -f zylaxion-rrc-rootfs >/dev/null 2>&1 || true
+          # night-arm-3 layer 2 (the zejtron evidence): the daemon
+          # captured the poisoned Azure resolver at boot — explicit
+          # resolvers ride with the container.
+          docker run --dns 1.1.1.1 --dns 8.8.8.8 \
+            --name zylaxion-rrc-rootfs -d ubuntu:24.04 sleep infinity
+          docker exec zylaxion-rrc-rootfs timeout 240 apt-get -o Acquire::Retries=5 \
+            -o Acquire::http::Timeout=45 update -qq
+          # python3: the engine. sudo + passwd: the real-user lane.
+          # kmod: the insmod chain. libasound2: the payload's ALSA
+          # runtime. iproute2: the init's loopback bring-up. procps:
+          # pgrep, the engine's player-surfaces witness. e2fsprogs:
+          # the cpio tree's find/grep ride the base image.
+          # linux-tools-generic (night-dragon-lts): the versioned
+          # bpftool binary the init promotes onto PATH.
+          # night-badas-4 round 3+4 (empirical): noble renamed the
+          # ALSA runtime in the time_t transition and kept
+          # 'libasound2' as a purely-virtual name — the honest probe
+          # is the resolver itself: an `apt-get install -s`
+          # simulation of each name, and the first that resolves wins.
+          ALSA_RUNTIME=libasound2
+          if ! docker exec zylaxion-rrc-rootfs sh -c \
+            "timeout 180 apt-get install -s -qq libasound2 > /dev/null 2>&1"; then
+            ALSA_RUNTIME=libasound2t64
+          fi
+          echo "ALSA runtime package: $ALSA_RUNTIME"
+          docker exec zylaxion-rrc-rootfs timeout 600 apt-get -o Acquire::Retries=5 \
+            -o Acquire::http::Timeout=45 install -y -qq \
+            --no-install-recommends python3 sudo kmod passwd "$ALSA_RUNTIME" iproute2 \
+            procps linux-tools-generic
+          docker exec zylaxion-rrc-rootfs python3 -c 'import sys; assert sys.version_info >= (3, 10)'
+          docker export zylaxion-rrc-rootfs -o rootfs-base.tar
+
+      # Always: the cached base tree is only the OS floor. The fresh
+      # payload, the init, and the module chain are injected on every
+      # run — nothing stale can ride into the VM.
+      - name: Assemble the initramfs rootfs
+        run: |
+          set -euo pipefail
+          cd /tmp/krrc
+          mkdir -p rootfs
+          tar -xf rootfs-base.tar -C rootfs
+          mkdir -p rootfs/opt/zylaxion/modules
+          git -C "$GITHUB_WORKSPACE" archive HEAD | tar -x -C rootfs/opt/zylaxion
+          cp "$GITHUB_WORKSPACE/payload/zylaxion" rootfs/opt/zylaxion/zylaxion
+          # night-ci-split-2: the artifact round-trip does not carry
+          # the executable bit — the mode is restored explicitly, the
+          # from-source law's bytes keep the bytes honest and this
+          # lane keeps the mode honest.
+          chmod 755 rootfs/opt/zylaxion/zylaxion
+          test -x rootfs/opt/zylaxion/zylaxion
+          if compgen -G "/tmp/krrc/stage/mods/*.ko*" > /dev/null; then
+            cp /tmp/krrc/stage/mods/*.ko* rootfs/opt/zylaxion/modules/
+          fi
+          cp "$GITHUB_WORKSPACE/scripts/ci/resource-contract-init.sh" rootfs/init
+          chmod +x rootfs/init
+          # The guest's Unix shape: the whole tree belongs to root
+          # (night-badas-4 round 5, run 38375322712 — the guest's sudo
+          # refuses to run when /etc/sudo.conf and /etc/sudoers are
+          # not root-owned).
+          sudo chown -hR root:root rootfs
+          # PID 1 needs a console to exec onto before devtmpfs lands:
+          # remove whatever the tar degraded, mknod the real char
+          # device fresh (the zelynic assembly lesson).
+          sudo rm -f rootfs/dev/console
+          sudo mknod -m 600 rootfs/dev/console c 5 1
+          ( cd rootfs && sudo find . -print0 | sudo cpio --null -o -H newc ) | gzip -1 > initrd.gz
+          echo "initramfs: $(du -h initrd.gz | cut -f1)"
+
+      # Boot the micro-VM: direct kernel boot, KVM host-passthrough
+      # CPU, no disk, no egress (the measurement is offline by
+      # design), serial console to stdout, panic=-1 + -no-reboot so a
+      # kernel panic ends qemu instead of hanging the job, the outer
+      # timeout so a wedged guest can never burn the job budget, and
+      # the isa-debug-exit device — the guest ends the VM
+      # deterministically by writing one byte to port 0xf4. The
+      # BEST envelope (the zelynic dynamic doctrine — never pin one
+      # era's hardware): every core, three quarters of the RAM.
+      - name: Boot the micro-VM and run the resource contract session
+        run: |
+          set -euo pipefail
+          cd /tmp/krrc
+          CORES=$(nproc)
+          TOTAL_MB=$(free -m | awk '/^Mem:/{print $2}')
+          SMP=$CORES
+          MEM=$(( TOTAL_MB * 3 / 4 )); [ "$MEM" -lt 2048 ] && MEM=2048
+          echo "envelope: $SMP vCPU / $MEM MB (of $CORES cores / $TOTAL_MB MB on the runner)"
+          set +e
+          # The guest budget: the engine's own watchdog holds the
+          # session to 300 s (the five-minute law); the boot, the init
+          # probes, and the drain land well inside 600 s on the
+          # measured records — a wedged guest can never burn the job
+          # budget past the outer timer.
+          timeout 600 qemu-system-x86_64 \
+            -machine q35,accel=kvm -cpu host \
+            -m "$MEM" -smp "$SMP" \
+            -device isa-debug-exit,iobase=0xf4,iosize=0x04 \
+            -kernel /tmp/krrc/stage/vmlinuz \
+            -initrd initrd.gz \
+            -append "console=ttyS0 panic=-1 rrc=latest" \
+            -nographic -no-reboot 2>&1 | tee vm.log
+          QEMU_RC=${PIPESTATUS[0]}
+          set -e
+          # rc 0 = a natural poweroff; rc 1 = the guest's deliberate
+          # isa-debug-exit (the verdict itself rides the RRC-*
+          # sentinel lines, so the Verdict step stays the authority).
+          if test "$QEMU_RC" -ne 0 && test "$QEMU_RC" -ne 1; then
+            echo "FAIL: qemu exited $QEMU_RC — log tail:"
+            tail -40 vm.log
+            exit 1
+          fi
+          exit 0
+
+      # The verdict lives in the log (the VM cannot relay exit codes
+      # through qemu; the RRC-* sentinel lines are the contract —
+      # scripts/ci/resource-contract-init.sh owns the relay). ALL
+      # verdict lines must agree: a PASS line present, a FAIL line
+      # absent (the if-shape keeps shellcheck's SC2251 quiet).
+      - name: Verdict
+        run: |
+          set -euo pipefail
+          cd /tmp/krrc
+          echo "── resource contract verdicts (latest kernel) ──"
+          grep -E '^RRC-(RESULT|CONTRACT|VERDICT)' vm.log || true
+          grep -q '^RRC-VERDICT: PASS' vm.log
+          if grep -q '^RRC-VERDICT: FAIL' vm.log; then
+            echo "FAIL: an RRC-VERDICT line disagrees — the contracts gate the lane"
+            exit 1
+          fi
+          BOOTED=$(grep -oE 'RRC: init booted, kernel [^,]+' vm.log | head -1 || true)
+          echo "OK: the resource contracts held end-to-end on ${BOOTED:-the leg kernel}"
+
+      - name: Session evidence (the step summary and the artifact)
+        if: always()
+        run: |
+          cd /tmp/krrc
+          {
+            echo "## Realtime Resource Contract — the session ledger"
+            echo
+            echo '```'
+            grep -E '^RRC-(RESULT|CONTRACT|VERDICT)' vm.log || true
+            echo '```'
+            echo
+            echo '<details><summary>the machine-readable report (the fenced JSON the engine rode out)</summary>'
+            echo
+            echo '```json'
+            sed -n '/^RRC-REPORT-BEGIN$/,/^RRC-REPORT-END$/p' vm.log | grep -v '^RRC-REPORT-' | head -c 200000
+            echo
+            echo '```'
+            echo '</details>'
+          } >> "$GITHUB_STEP_SUMMARY"
+          cp vm.log rrc-evidence.log || true
+
+      - name: Upload the session evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7, night-ci-split-1 SHA pin
+        with:
+          name: rrc-session-evidence
+          path: /tmp/krrc/rrc-evidence.log
+          retention-days: 7
+          if-no-files-found: ignore
