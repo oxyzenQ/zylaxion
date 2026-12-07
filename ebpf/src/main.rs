@@ -192,7 +192,15 @@ static keymap: HashMap<u32, u32> = HashMap::with_max_entries(512, 0);
 
 #[allow(non_upper_case_globals)]
 #[map]
-static events: RingBuf = RingBuf::with_byte_size(65536, 0);
+// night-cyber-blade-4: 32768 bytes — the resource contract's smaps
+// decomposition measured the player's ring mmap footprint at 152 kB
+// (both ringbufs plus the touched data pages the active window
+// writes), and the owner's 5 MB precision bar pays that too. Half
+// the size still holds 1300+ records of burst headroom at the
+// LTS storm's peak rate (the player drains continuously; the
+// realistic occupancy need is milliseconds), and the kernel-side
+// allocation halves with it.
+static events: RingBuf = RingBuf::with_byte_size(32768, 0);
 
 #[allow(non_upper_case_globals)]
 #[map]

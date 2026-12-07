@@ -19,15 +19,15 @@
 # bytes a registry-install build embeds.
 
 schema = 2
-generated = "2026-12-07T04:40:57Z"
+generated = "2026-12-07T08:02:13Z"
 toolchain = "nightly-2026-09-18"
 bpf_linker = "0.11.1"
-ebpf_tree_blake3 = "0520abea5b997cf77b94d6343e5ff28a94dcae2cfc1247eb7646b89ebcd75f91"
-built_by = "oxyzenQ <130107241+oxyzenQ@users.noreply.github.com>"
+ebpf_tree_blake3 = "a2044178ff951a3db996c278af437a94498380f35738aefd1b1e85d410be8113"
+built_by = "rezky_nightky (oxyzenQ) <130107241+oxyzenQ@users.noreply.github.com>"
 
 [[object]]
 name = "zylaxion-tap"
-blake3 = "e6cb857d71f9fc3ccfd0b506ead73c868fd6e25c3b053f7d40a261df262782e1"
+blake3 = "fdf16c2d251300ff9c7255c04dedb87770eed02734fa6af000d3a2333bf1fe62"
 size = 3528
 
 [contract]
