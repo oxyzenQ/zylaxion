@@ -6,7 +6,8 @@
 //! The control-plane decision facts, and NOTHING else — the resident
 //! player's door into the posture law. [`PostureFacts`] carries the
 //! SAME decision bodies the full `kernel::probe()` report delegates
-//! to ([`KernelReport::posture`] feeds the report's own fields into
+//! to ([`crate::session::kernel::KernelReport`]'s posture bridge feeds
+//! the report's own fields into
 //! this law), so the two doors cannot drift; only the READING
 //! differs:
 //!
@@ -163,7 +164,7 @@ impl PostureFacts {
 }
 
 /// The full report's door into the SAME law: the posture view of
-/// [`KernelReport`], the report's own fields fed into
+/// [`crate::session::kernel::KernelReport`], the report's own fields fed into
 /// [`PostureFacts`]' decision bodies. One law, two doors — this impl
 /// lives HERE, not in kernel.rs, so the included-file law stays
 /// honest (kernel.rs compiles standalone in the fuzz harnesses with
