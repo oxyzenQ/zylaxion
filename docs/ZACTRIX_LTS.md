@@ -460,12 +460,18 @@ measurement since night-cyber-blade-4: the realtime resource
 contract lane (`.github/workflows/resource-contract.yml`) attaches
 the tap inside the KVM micro-VM on every push and enforces the PROOF
 6 targets verbatim (cold < 500 ms, player RSS < 50 MB, stability
-< 1 MB, idle CPU < 1% of one core, active CPU < 5%), the tap-memory
-half measured by bpftool's own accounting against the < 1 MB target,
-plus the owner's realtime precision bar (peak RSS < 5 MB) and the
-derived burst bar (25% of one core at five times the LTS schedule).
-The instrument lives in `scripts/resource-contract/`; the historical
-record above stays exactly as it stood.
+< 1 MB, idle CPU < 1% of one core, active CPU < 5%), plus the
+owner's realtime precision bar (peak RSS < 5 MB, gated on the
+kernel's own VmHWM) and the derived burst bar (25% of one core at
+five times the LTS schedule). The tap-memory half is measured by
+bpftool's own accounting where the tool speaks (the pre-memcg
+shapes: `memory:`, `memlocked:`, `pages:`); on the modern kernels
+and linux-tools this lane boots, bpftool prints no memory field at
+all — the dimension is recorded as the honest SKIP with the raw
+output named, never a zero-byte pass, exactly the classification
+this record pioneered. The instrument lives in
+`scripts/resource-contract/`; the historical record above stays
+exactly as it stood.
 
 ## The closing record
 
