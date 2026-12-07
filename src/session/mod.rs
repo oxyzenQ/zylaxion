@@ -28,6 +28,7 @@
 
 pub mod kernel;
 pub mod orphan;
+pub mod posture;
 pub mod preset;
 pub mod privilege;
 pub mod signals;

@@ -155,7 +155,18 @@ pub fn cmd_play() {
     // instead of an EPERM surfacing as a cryptic map error. 5.19+
     // narrow the gate to object creation: the verbs create nothing,
     // and the ops ride the pins' own file permissions.
-    if let Some(refusal) = crate::session::kernel::probe()
+    //
+    // night-cyber-blade-4: this seat reads the NARROW posture probe
+    // (`PostureFacts` — the release era and the sysctl facts, two
+    // small /proc reads), never the full `kernel::probe()`. The
+    // player is the one resident process; its startup sets the
+    // process's kernel high-water mark, and the realtime resource
+    // contract gates that mark (< 5 MB, the owner's realtime
+    // precision bar) — the full probe's multi-megabyte vmlinux BTF
+    // stream is one-shot work this gate never consumes. The law is
+    // shared (`PostureFacts` holds the decision bodies; the full
+    // report delegates to the same door), so the two cannot drift.
+    if let Some(refusal) = crate::session::kernel::PostureFacts::probe()
         .unpriv_map_ops_refusal(crate::session::privilege::euid_is_root())
     {
         crate::output::error(refusal);

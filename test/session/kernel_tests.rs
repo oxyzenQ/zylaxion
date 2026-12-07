@@ -191,27 +191,88 @@ fn verdict_4_unavailable_carries_the_compound_reason() {
     );
 }
 
-// ── The BTF token search ─────────────────────────────────────────────────
+// ── The BTF token search (the bounded-window stream) ──────────────────
 
 #[test]
 fn btf_search_is_a_full_token_match() {
     // A slice shaped like the BTF string section: leading NUL,
-    // NUL-separated names.
-    let btf = b"\0input_dev\0input_event\0input_handle_event\0\0";
-    assert!(btf_contains_symbol(btf, "input_event"));
-    assert!(btf_contains_symbol(btf, "input_handle_event"));
-    assert!(btf_contains_symbol(btf, "input_dev"));
+    // NUL-separated names — read through the bounded-window stream.
+    let btf: &[u8] = b"\0input_dev\0input_event\0input_handle_event\0\0";
+    assert!(stream_contains_symbol(&mut std::io::Cursor::new(btf), "input_event").unwrap());
+    assert!(stream_contains_symbol(&mut std::io::Cursor::new(btf), "input_handle_event").unwrap());
+    assert!(stream_contains_symbol(&mut std::io::Cursor::new(btf), "input_dev").unwrap());
     // Substrings and superstrings are NOT matches (the NUL fence).
-    assert!(!btf_contains_symbol(btf, "input"));
-    assert!(!btf_contains_symbol(btf, "event"));
+    assert!(!stream_contains_symbol(&mut std::io::Cursor::new(btf), "input").unwrap());
+    assert!(!stream_contains_symbol(&mut std::io::Cursor::new(btf), "event").unwrap());
     // A name that merely ENDS with the token does not match...
-    let prefixed = b"\0xinput_event\0input_event2\0";
-    assert!(!btf_contains_symbol(prefixed, "input_event"));
+    let prefixed: &[u8] = b"\0xinput_event\0input_event2\0";
+    assert!(!stream_contains_symbol(&mut std::io::Cursor::new(prefixed), "input_event").unwrap());
     // ...and a lone exact token does.
-    assert!(btf_contains_symbol(b"\0input_event\0", "input_event"));
+    assert!(
+        stream_contains_symbol(
+            &mut std::io::Cursor::new(b"\0input_event\0".as_slice()),
+            "input_event"
+        )
+        .unwrap()
+    );
     // Empty BTF carries nothing.
-    assert!(!btf_contains_symbol(b"", "input_event"));
-    assert!(!btf_contains_symbol(b"\0\0", "input_event"));
+    assert!(
+        !stream_contains_symbol(&mut std::io::Cursor::new(b"".as_slice()), "input_event").unwrap()
+    );
+    assert!(
+        !stream_contains_symbol(&mut std::io::Cursor::new(b"\0\0".as_slice()), "input_event")
+            .unwrap()
+    );
+}
+
+#[test]
+fn btf_stream_survives_multi_window_inputs() {
+    // Exactly one full window (no token): the loop carries, refills,
+    // meets EOF, and returns false — no hang, no false positive.
+    let one_window = vec![b'A'; BTF_WINDOW_BYTES];
+    assert!(
+        !stream_contains_symbol(&mut std::io::Cursor::new(&one_window), "input_event").unwrap()
+    );
+    // Two full windows, still nothing: the carry path runs twice.
+    let two_windows = vec![b'A'; BTF_WINDOW_BYTES * 2];
+    assert!(
+        !stream_contains_symbol(&mut std::io::Cursor::new(&two_windows), "input_event").unwrap()
+    );
+    // A whole token inside the SECOND window (the boundary sits just
+    // before it): found.
+    let mut after_boundary = vec![b'A'; BTF_WINDOW_BYTES];
+    after_boundary.extend_from_slice(b"\0input_event\0");
+    assert!(
+        stream_contains_symbol(&mut std::io::Cursor::new(&after_boundary), "input_event").unwrap()
+    );
+}
+
+#[test]
+fn btf_stream_matches_a_token_straddling_the_window_boundary() {
+    // The needle's tail rides the carry: the token STARTS one byte
+    // before the boundary (only the leading NUL lands in window one),
+    // the rest arrives in window two — the 13-byte carry + the fresh
+    // window hold the full 14-byte token.
+    let mut straddling = vec![b'A'; BTF_WINDOW_BYTES - 1];
+    straddling.extend_from_slice(b"\0input_event\0");
+    assert!(stream_contains_symbol(&mut std::io::Cursor::new(&straddling), "input_event").unwrap());
+
+    // Split mid-token: the first five needle bytes end window one,
+    // the carry keeps them, the fresh window completes the token.
+    let mut mid_split = vec![b'A'; BTF_WINDOW_BYTES - 5];
+    mid_split.extend_from_slice(b"\0input_event\0");
+    assert!(stream_contains_symbol(&mut std::io::Cursor::new(&mid_split), "input_event").unwrap());
+
+    // The same shapes with a NEAR-miss name: never a match (the NUL
+    // fence holds across the carry).
+    let mut near_miss = vec![b'A'; BTF_WINDOW_BYTES - 1];
+    near_miss.extend_from_slice(b"\0xinput_event\0");
+    assert!(!stream_contains_symbol(&mut std::io::Cursor::new(&near_miss), "input_event").unwrap());
+    let mut suffix_miss = vec![b'A'; BTF_WINDOW_BYTES - 1];
+    suffix_miss.extend_from_slice(b"\0input_event2\0");
+    assert!(
+        !stream_contains_symbol(&mut std::io::Cursor::new(&suffix_miss), "input_event").unwrap()
+    );
 }
 
 // ── The blacklist parser ─────────────────────────────────────────────────
@@ -280,10 +341,10 @@ fn unpriv_bpf_allowed_law() {
         unpriv_bpf_disabled: raw,
         unpriv_bpf_boot_locked: boot_locked,
     };
-    assert!(report(0, false).unpriv_bpf_allowed());
-    assert!(!report(1, false).unpriv_bpf_allowed());
-    assert!(!report(2, false).unpriv_bpf_allowed());
-    assert!(!report(2, true).unpriv_bpf_allowed());
+    assert!(report(0, false).posture().unpriv_bpf_allowed());
+    assert!(!report(1, false).posture().unpriv_bpf_allowed());
+    assert!(!report(2, false).posture().unpriv_bpf_allowed());
+    assert!(!report(2, true).posture().unpriv_bpf_allowed());
 }
 
 #[test]

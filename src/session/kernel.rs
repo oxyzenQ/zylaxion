@@ -31,14 +31,14 @@
 //! 2. kprobe: `input_event` absent from the kprobe blacklist.
 //! 3. kprobe: `input_handle_event` absent from the same blacklist.
 //!
-//! The BTF check is a full-token byte search (the BTF string section
-//! is NUL-separated, so `\\0input_event\\0` is an exact-name match); it
-//! cannot distinguish a FUNC entry from a same-named struct, so the
-//! verdict is a preflight, not proof — the attach attempt stays the
-//! authoritative verdict (a probe must never promise what a load
-//! would refuse). The blacklist check reads tracefs (then its debugfs
-//! mirror); when neither is readable the kprobe steps read as
-//! unverified, never as available.
+//! The BTF check is a full-token byte search over a BOUNDED WINDOW
+//! stream (the BTF string section is NUL-separated, so
+//! `\\0input_event\\0` is an exact-name match); it cannot distinguish a
+//! FUNC entry from a same-named struct, so the verdict is a preflight,
+//! not proof — the attach attempt stays the authoritative verdict (a
+//! probe must never promise what a load would refuse). The blacklist
+//! check reads tracefs (then its debugfs mirror); when neither is
+//! readable the kprobe steps read as unverified, never as available.
 //!
 //! The pure decision core (release parsing, lockdown parsing, the
 //! verdict mapping, the input-tap verdict) is separated from the
@@ -48,10 +48,20 @@
 /// The owner-mandated minimum kernel: 5.15 LTS.
 pub const MIN_KERNEL: (u32, u32) = (5, 15);
 
-/// The first kernel whose unprivileged-bpf gate covers object
-/// creation only: 5.19 (measured from the mainline source — see
-/// [`narrowed_unpriv_gate`]).
-pub const NARROWED_UNPRIV_GATE: (u32, u32) = (5, 19);
+// The narrow posture law (the resident player's door) lives in
+// posture.rs — the no-mercy split the tree's LOC cap asked for. The
+// re-export keeps every existing path stable: the verbs, the tests,
+// and the doctor read these names through kernel.rs exactly as
+// before, and the full report's posture() bridge feeds its own
+// fields into the same law.
+pub use super::posture::{
+    PostureFacts, parse_unpriv_bpf_disabled, unpriv_bpf_locked_by_boot_param,
+};
+// The gate-era law has no non-test reader outside posture.rs itself
+// (the player and the verbs decide through PostureFacts); the test
+// tree pins it through the same glob it always used.
+#[cfg(test)]
+pub use super::posture::narrowed_unpriv_gate;
 
 /// Everything the two consumers need, in one structure.
 #[derive(Debug, Clone)]
@@ -112,28 +122,18 @@ impl KernelReport {
         }
     }
 
-    /// The pure posture law: does this sysctl value allow the plain
-    /// user's bpf() calls at all? Only `0` does — `1` and `2` both
-    /// gate non-bpf_capable callers on every era; root is never
-    /// gated (the gate keys on capability, not on the sysctl). The
-    /// era-aware verb consequence lives in
-    /// [`Self::unpriv_map_ops_allowed`].
-    pub fn unpriv_bpf_allowed(&self) -> bool {
-        self.unpriv_bpf_disabled == 0
-    }
-
     /// The era-aware ops law: may THIS caller talk to the pinned
     /// control plane — a bpffs file open (`BPF_OBJ_GET`), element ops
     /// on that fd, the events ring consumed through its mmap? Root is
     /// never gated; the sysctl at 0 gates nothing
-    /// ([`Self::unpriv_bpf_allowed`]); and from 5.19 the sysctl at 1
+    /// ([`PostureFacts::unpriv_bpf_allowed`]); and from 5.19 the sysctl at 1
     /// or 2 gates object CREATION only — the verbs create nothing, so
     /// the pinned-fd ops ride `map_get_sys_perms`, the pinned file's
     /// own permissions. On 5.15 through 5.18 the dispatch gate refuses
     /// every plain-user bpf() call, and the honest answer stays the
     /// refusal.
     pub fn unpriv_map_ops_allowed(&self, euid_is_root: bool) -> bool {
-        euid_is_root || self.unpriv_bpf_allowed() || narrowed_unpriv_gate(self.parsed)
+        self.posture().unpriv_map_ops_allowed(euid_is_root)
     }
 
     /// The doctor's posture line — a pure function of the raw value,
@@ -147,42 +147,7 @@ impl KernelReport {
     /// such parameter, and the verdict now tells the operator to run
     /// the write as the test instead of trusting a model.
     pub fn unpriv_bpf_verdict(&self) -> String {
-        // The verb consequence each era owes the plain user: the
-        // narrowed gate leaves the pinned-fd ops to the file
-        // permissions; the dispatch era refuses every plain-user
-        // call outright.
-        let verb_line = if narrowed_unpriv_gate(self.parsed) {
-            "the narrowed gate (5.19+) leaves the pinned-map ops to file \
-             permissions: the verbs still run as a plain user"
-        } else {
-            "this kernel's gate covers every plain-user bpf() call: the verbs \
-             cannot run as a plain user"
-        };
-        match self.unpriv_bpf_disabled {
-            0 => "unprivileged bpf: allowed — the control-plane verbs run as a plain user"
-                .to_string(),
-            1 => format!(
-                "unprivileged bpf: disabled (1) — the permanent lock (the handler accepts \
-                 no transition back to 0); {verb_line}"
-            ),
-            2 => {
-                let boot_note = if self.unpriv_bpf_boot_locked {
-                    " — the cmdline carries bpf.unprivileged_bpf_disabled=2; mainline \
-                     honors no such parameter and the handler locks only at 1, so the \
-                     write of 0 is still the test"
-                } else {
-                    ""
-                };
-                format!(
-                    "unprivileged bpf: disabled (2) — the distro's default posture\
-                     {boot_note}; root may write 0 over it this boot: sudo sysctl -w \
-                     kernel.unprivileged_bpf_disabled=0; {verb_line}"
-                )
-            }
-            other => format!(
-                "unprivileged bpf: disabled ({other}) — the kernel refuses unprivileged bpf()"
-            ),
-        }
+        self.posture().unpriv_bpf_verdict()
     }
 
     /// The kernel-policy gate for every surface that must talk to the
@@ -194,16 +159,19 @@ impl KernelReport {
     /// the E2E battery pins ("unprivileged bpf") — do not reword it
     /// without the engine's sm_audio.py.
     pub fn unpriv_map_ops_refusal(&self, euid_is_root: bool) -> Option<String> {
-        if self.unpriv_map_ops_allowed(euid_is_root) {
-            return None;
+        self.posture().unpriv_map_ops_refusal(euid_is_root)
+    }
+
+    /// The posture view of this report: the SAME decision law fed
+    /// from the report's own fields — one law, two doors (the full
+    /// probe's door and the narrow probe's [`PostureFacts`] door
+    /// share every decision body, so the two cannot drift).
+    fn posture(&self) -> PostureFacts {
+        PostureFacts {
+            parsed: self.parsed,
+            unpriv_bpf_disabled: self.unpriv_bpf_disabled,
+            unpriv_bpf_boot_locked: self.unpriv_bpf_boot_locked,
         }
-        Some(format!(
-            "{}\n  tip: the pins stay readable after `sudo zylaxion attach`, but this \
-             kernel's dispatch-era gate refuses every plain-user map op while the \
-             sysctl sits at 1 or 2 — root can open it: sudo sysctl -w \
-             kernel.unprivileged_bpf_disabled=0 (or see `zylaxion doctor`)",
-            self.unpriv_bpf_verdict()
-        ))
     }
 }
 
@@ -212,31 +180,6 @@ pub fn is_supported(parsed: Option<(u32, u32)>) -> bool {
     match parsed {
         Some((major, minor)) => {
             major > MIN_KERNEL.0 || (major == MIN_KERNEL.0 && minor >= MIN_KERNEL.1)
-        }
-        None => false,
-    }
-}
-
-/// The pure gate-era law: does this kernel narrow the
-/// unprivileged-bpf sysctl gate to the object-creation commands?
-///
-/// Measured from the mainline source, not remembered (night-ebpf-era-1):
-/// v5.15 through v5.18 put `if (sysctl_unprivileged_bpf_disabled &&
-/// !bpf_capable()) return -EPERM;` at the head of `__sys_bpf` — every
-/// plain-user bpf() call dies, element ops on an already-pinned map
-/// included. v5.19 replaced it with `capable = bpf_capable() ||
-/// !sysctl_unprivileged_bpf_disabled;` feeding the creation commands
-/// only (the kernel's own intent comment names the shape), and v6.5
-/// moved the two checks into `map_create` and `bpf_prog_load` — same
-/// semantics, with pinned-fd element ops governed by
-/// `map_get_sys_perms` (FMODE_CAN_READ / FMODE_CAN_WRITE) at every
-/// era since. An unparsable release reads conservative (false):
-/// never guess an era the kernel did not state.
-pub fn narrowed_unpriv_gate(parsed: Option<(u32, u32)>) -> bool {
-    match parsed {
-        Some((major, minor)) => {
-            major > NARROWED_UNPRIV_GATE.0
-                || (major == NARROWED_UNPRIV_GATE.0 && minor >= NARROWED_UNPRIV_GATE.1)
         }
         None => false,
     }
@@ -363,19 +306,6 @@ pub fn input_tap_verdict(btf: BtfStatus, primary: BlacklistStatus, alt: Blacklis
     }
 }
 
-/// The full-token BTF search: does `/sys/kernel/btf/vmlinux` carry the
-/// symbol as a complete NUL-delimited string? The BTF string section
-/// begins with a NUL and separates names with NULs, so
-/// `b"\0<symbol>\0"` is an exact-name match — `xinput_event` and
-/// `input_event2` both miss.
-pub fn btf_contains_symbol(btf_bytes: &[u8], symbol: &str) -> bool {
-    let mut needle = Vec::with_capacity(symbol.len() + 2);
-    needle.push(0u8);
-    needle.extend_from_slice(symbol.as_bytes());
-    needle.push(0u8);
-    btf_bytes.windows(needle.len()).any(|w| w == needle)
-}
-
 /// Parse one kprobe blacklist rendering for one symbol. The blacklist
 /// lines read `<address> <symbol>[\t<module>]` (the format
 /// /sys/kernel/tracing/kprobes/blacklist documents); the caller owns
@@ -391,27 +321,6 @@ pub fn parse_blacklist(content: &str, symbol: &str) -> BlacklistStatus {
     } else {
         BlacklistStatus::NotListed
     }
-}
-
-/// The pure unprivileged-bpf law: parse the sysctl file's contents
-/// into the raw posture value. Empty or malformed content reads as 0
-/// (allowed) — a probe must never invent a lock it cannot witness,
-/// and the gate's own bounds keep the real values at 0, 1 or 2.
-pub fn parse_unpriv_bpf_disabled(raw: &str) -> u8 {
-    raw.trim().parse::<u8>().unwrap_or(0)
-}
-
-/// The pure boot-param lock law (night-dinner-3): does the kernel
-/// command line carry the one parameter shape that plants a value of
-/// 2 the sysctl cannot undo this boot? An exact whole-token match —
-/// `bpf.unprivileged_bpf_disabled=1` or a stray prefix must not read
-/// as the lock. The runtime-default 2 (the Debian 13 shape the
-/// doctor used to mislabel "locked") carries no such token, which is
-/// exactly what the live session proved: the write of 0 took.
-pub fn unpriv_bpf_locked_by_boot_param(cmdline: &str) -> bool {
-    cmdline
-        .split_whitespace()
-        .any(|token| token == "bpf.unprivileged_bpf_disabled=2")
 }
 
 // ── bpffs reachability (night-dinner-3) ─────────────────────────────
@@ -528,22 +437,89 @@ pub fn probe() -> KernelReport {
     }
 }
 
+/// The bounded window the BTF probe holds in memory. The vmlinux BTF
+/// blob is multi-megabyte on every BTF-enabled distro kernel (5.3 MB
+/// measured on the 7.0 CI leg, 5.5 MB on this box), and the former
+/// whole-file `std::fs::read` put all of it in the heap at once — the
+/// realtime resource contract's first CI round caught the spike live
+/// (player RSS 5384 kB steady, VmHWM 10912 kB, the +5.5 MB gap being
+/// exactly the blob's size, the kernel high-water mark holding the
+/// one-shot allocation for the process's whole lifetime). The probe
+/// reads fixed 64 KiB windows instead and carries a needle-minus-one
+/// overlap between windows, so a name straddling a window boundary
+/// still matches; the stream's memory cost is the one bounded buffer,
+/// whatever the file size.
+const BTF_WINDOW_BYTES: usize = 65536;
+
 /// The BTF-side fact: absent, unreadable, missing the symbol, or
-/// available.
+/// available. The vmlinux blob is streamed through a bounded window
+/// ([`stream_contains_symbol`]) — never landed in the heap whole.
 fn probe_btf_status() -> BtfStatus {
     let path = std::path::Path::new("/sys/kernel/btf/vmlinux");
     if !path.exists() {
         return BtfStatus::Absent;
     }
-    match std::fs::read(path) {
-        Ok(bytes) => {
-            if btf_contains_symbol(&bytes, "input_event") {
-                BtfStatus::Available
-            } else {
-                BtfStatus::MissingSymbol
+    match std::fs::File::open(path) {
+        Ok(mut file) => match stream_contains_symbol(&mut file, "input_event") {
+            Ok(true) => BtfStatus::Available,
+            Ok(false) => BtfStatus::MissingSymbol,
+            Err(_) => BtfStatus::Unreadable,
+        },
+        Err(_) => BtfStatus::Unreadable,
+    }
+}
+
+/// The full-token BTF search: does the byte stream carry the symbol
+/// as a complete NUL-delimited string? The BTF string section begins
+/// with a NUL and separates names with NULs, so `b"\0<symbol>\0"` is
+/// an exact-name match — `xinput_event` and `input_event2` both miss.
+/// The stream is read through ONE bounded window
+/// ([`BTF_WINDOW_BYTES`]) with the last `needle.len() - 1` bytes
+/// carried forward between windows — a token straddling a window
+/// boundary lands whole in the next window's search span. Clean EOF
+/// without a match is `Ok(false)`; a read failure is the `Err` the
+/// caller maps to Unreadable (the same class the former whole-file
+/// read mapped). Memory is the one bounded buffer, whatever the
+/// stream's size — the multi-megabyte vmlinux blob never lands in the
+/// heap whole.
+fn stream_contains_symbol<R: std::io::Read>(reader: &mut R, symbol: &str) -> std::io::Result<bool> {
+    use std::io::ErrorKind;
+
+    // The needle: b"\0<symbol>\0" (the NUL fence is the whole-match
+    // law).
+    let mut needle = Vec::with_capacity(symbol.len() + 2);
+    needle.push(0u8);
+    needle.extend_from_slice(symbol.as_bytes());
+    needle.push(0u8);
+    let overlap = needle.len() - 1;
+
+    // The ONE buffer: overlap + fresh window. It never grows.
+    let mut window = vec![0u8; BTF_WINDOW_BYTES + overlap];
+    let mut filled = 0usize;
+    loop {
+        // Carry the last `overlap` bytes to the front, then fill the
+        // rest from the stream. The first iteration skips the carry
+        // (nothing to carry) and fills from the top.
+        if filled > overlap {
+            window.copy_within(filled - overlap.., 0);
+            filled = overlap;
+        }
+        while filled < window.len() {
+            match reader.read(&mut window[filled..]) {
+                Ok(0) => break,
+                Ok(n) => filled += n,
+                Err(ref e) if e.kind() == ErrorKind::Interrupted => continue,
+                Err(e) => return Err(e),
             }
         }
-        Err(_) => BtfStatus::Unreadable,
+        if window[..filled].windows(needle.len()).any(|w| w == needle) {
+            return Ok(true);
+        }
+        if filled < window.len() {
+            // The stream ended mid-window (a short fill) — everything
+            // searchable has been searched.
+            return Ok(false);
+        }
     }
 }
 
