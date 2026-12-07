@@ -302,7 +302,16 @@ alsa-sys = "0.4.0"
 opt-level = 3
 debug = false
 strip = true
-lto = "thin"
+# night-cyber-blade-4: fat LTO — the realtime resource contract's
+# smaps decomposition measured the player's touched text at 1596 kB
+# (the resident process's single largest private bucket), and the
+# owner's 5 MB precision bar pays from that bucket. Fat LTO
+# cross-crate-inlines and GCs across the aya/cpal/clap boundaries
+# the thin tier keeps sealed, shrinking both the shipped binary and
+# the text pages the resident player faults in. Same opt-level tier,
+# same codegen-units, no rustflags change — the release-parity
+# contract reads -C tokens, and every build shape inherits this file.
+lto = "fat"
 codegen-units = 1
 panic = "unwind"
 overflow-checks = false
