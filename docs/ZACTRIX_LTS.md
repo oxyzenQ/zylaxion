@@ -455,6 +455,18 @@ real hardware (`sudo zylaxion attach && bpftool map show pinned
 /sys/fs/bpf/zylaxion/control`, sum the four). No fix landed: there
 was no engine failure to fix.
 
+The sandbox limitation named above is retired as a standing
+measurement since night-cyber-blade-4: the realtime resource
+contract lane (`.github/workflows/resource-contract.yml`) attaches
+the tap inside the KVM micro-VM on every push and enforces the PROOF
+6 targets verbatim (cold < 500 ms, player RSS < 50 MB, stability
+< 1 MB, idle CPU < 1% of one core, active CPU < 5%), the tap-memory
+half measured by bpftool's own accounting against the < 1 MB target,
+plus the owner's realtime precision bar (peak RSS < 5 MB) and the
+derived burst bar (25% of one core at five times the LTS schedule).
+The instrument lives in `scripts/resource-contract/`; the historical
+record above stays exactly as it stood.
+
 ## The closing record
 
 The engine commit certified: **`3dedb8ab26a6267066499702429d3b891f60d64f`**

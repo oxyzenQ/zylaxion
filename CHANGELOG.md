@@ -86,6 +86,27 @@ v80.0.0-alpha.1
 
 ### Added
 
+- night-cyber-blade-4: the realtime resource contract, the
+  McLaren-shed lane that proves the cost the documents promise. The
+  engine (`scripts/resource-contract/`) walks the compiled release
+  binary through SURFACE / TAP / COLD / WARMUP / HIGH-OP / DRAIN with
+  a 50 ms /proc sampler, two uinput keystroke writers (the proven
+  storm bytes), a bpftool-backed kernel-side tap-memory witness, and
+  a watchdog enforcing the five-minute law; the contract set carries
+  the LTS document's verbatim targets (cold < 500 ms, player RSS
+  < 50 MB, stability < 1 MB, idle CPU < 1% of one core, sustained
+  CPU < 5%, tap memory < 1 MB) plus the owner's realtime precision
+  bar (peak RSS < 5 MB) and the derived burst bar (25% of one core
+  at five times the LTS schedule). The new CI lane
+  (`.github/workflows/resource-contract.yml`, Dragon Guard -
+  Realtime Resource Contract) builds the release-shape payload once,
+  boots the KVM micro-VM on the newest distro-pocket kernel, and
+  enforces every contract from the measured values on every push —
+  the verdict relayed through the RRC-* sentinels, the JSON report
+  riding the fenced console block into the step summary and the
+  evidence artifact. The rootless unit battery
+  (`resource_contract_selftest.py`) proves the parsers, the math,
+  and the report rendering on any python3 machine.
 - night-cyber-blade-1: the GPG trust estate re-keyed to the owner's
   LTS signing key (2026-12-02-era ed25519). The tracked anchor
   `assets/gpg/maintainer-9877FF11433117A3.asc` replaces the retired

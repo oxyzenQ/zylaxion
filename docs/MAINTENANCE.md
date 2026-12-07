@@ -257,7 +257,14 @@ can reach a root invocation:
 - `scripts/supermassive/sm_static.py` (also runnable directly) sets
   the same flag before importing `sm_report`;
 - `scripts/supermassive/supermassive-test.sh` (the wrapper the CI
-  leg drives) exports `PYTHONDONTWRITEBYTECODE=1` before the exec.
+  leg drives) exports `PYTHONDONTWRITEBYTECODE=1` before the exec;
+- `scripts/resource-contract/resource_contract.py` (the
+  night-cyber-blade-4 engine, runnable directly) sets the same flag
+  at import time;
+- `scripts/resource-contract/resource-contract.sh` (the wrapper the
+  resource contract CI leg drives) exports the same env before the
+  exec, and `scripts/resource-contract/resource_contract_selftest.py`
+  (the direct-run unit battery) carries the flag too.
 
 With bytecode suppression on, a root-run supermassive leg leaves no
 cache file behind, so no user-owned tree ever again carries a
