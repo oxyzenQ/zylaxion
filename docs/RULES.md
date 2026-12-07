@@ -22,8 +22,13 @@ Absolute source of truth for maintaining consistency, efficiency, and quality.
   wiring, one theme per file) under the same cap.
 - **Modular `main.rs`:** `src/main.rs` MUST stay within 100–300 LOC. Bootstrap and wiring only. Logic goes into specific
   modules (the zelynic foundation shape, night-improve-14).
-- **Release Profile:** `[profile.release]` uses `lto = "thin"`, `codegen-units = 1`,
-  `opt-level = 3`, `strip = true`, `panic = "unwind"`.
+- **Release Profile:** `[profile.release]` uses `lto = "fat"`, `codegen-units = 1`,
+  `opt-level = 3`, `strip = true`, `panic = "unwind"` (night-cyber-blade-4:
+  fat LTO — the resource contract's smaps decomposition measured the
+  resident player's touched text as its largest private bucket, and
+  the owner's 5 MB precision bar pays from it; the profile contract
+  constant in `src/info/build.rs` and its drift-guard test pin the
+  same value in lockstep).
 
 ## Kernel Surfaces (night-improve-25)
 

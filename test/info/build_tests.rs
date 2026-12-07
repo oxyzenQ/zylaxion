@@ -62,7 +62,7 @@ fn rustc_version_is_the_full_shape_or_unknown() {
 
 /// The profile verdict states the release contract ONLY for release
 /// builds — every other mode says what it is and explicitly declines
-/// the contract. A debug build claiming "lto=thin" would be the
+/// the contract. A debug build claiming "lto=fat" would be the
 /// provenance lie the claims discipline forbids; a release build
 /// missing the contract would be silence where the owner asked for
 /// completeness.
@@ -72,14 +72,14 @@ fn profile_line_claims_the_release_contract_only_in_release() {
     match profile_mode() {
         "release" => {
             assert!(line.starts_with("release, opt-level="), "got: {line}");
-            for fact in ["lto=thin", "codegen-units=1", "panic=unwind", "strip=yes"] {
+            for fact in ["lto=fat", "codegen-units=1", "panic=unwind", "strip=yes"] {
                 assert!(line.contains(fact), "release must state `{fact}`: {line}");
             }
         }
         other => {
             assert!(line.contains(other), "the mode must be stated: {line}");
             assert!(
-                !line.contains("lto=thin"),
+                !line.contains("lto=fat"),
                 "a non-release build must not claim the release contract: {line}"
             );
         }
@@ -106,7 +106,7 @@ fn release_profile_consts_pin_the_manifest_contract() {
         "opt-level = 3",
         "debug = false",
         "strip = true",
-        "lto = \"thin\"",
+        "lto = \"fat\"",
         "codegen-units = 1",
         "panic = \"unwind\"",
     ] {

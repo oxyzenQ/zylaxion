@@ -44,13 +44,13 @@ fn opt_level() -> &'static str {
 /// the manifest changes, the test fails before the doctor can report a
 /// stale contract. Rendered only for release builds; a debug build must
 /// not claim the release contract (see [`profile_line`]).
-const RELEASE_PROFILE_CONTRACT: &str = "lto=thin, codegen-units=1, panic=unwind, strip=yes";
+const RELEASE_PROFILE_CONTRACT: &str = "lto=fat, codegen-units=1, panic=unwind, strip=yes";
 
 /// The one-line profile verdict for the doctor's BUILD block. Release
 /// builds state the full contract — mode, the actual opt-level cargo
 /// used, then the pinned optimization facts. Every other mode (debug,
 /// unknown) states what it is WITHOUT claiming the release contract: a
-/// development build reporting "lto=thin" would be the exact provenance
+/// development build reporting "lto=fat" would be the exact provenance
 /// lie the claims discipline forbids.
 fn profile_line() -> String {
     match profile_mode() {
