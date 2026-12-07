@@ -710,26 +710,31 @@ def phase_drain(led: Ledger, args: argparse.Namespace,
 def session_peak(led: Ledger, sampler: Sampler,
                  args: argparse.Namespace) -> None:
     """The session RSS contracts: the owner's realtime precision bar
-    and the LTS ceiling, read from the whole sample set — the peak
-    the player ever reached."""
+    and the LTS ceiling. The peak rides the kernel's own high-water
+    mark (VmHWM) — the truthful maximum the 50 ms sampler can miss a
+    transient allocation burst past (the first CI round measured the
+    gap live: 5.7 MB sampled, 11.0 MB HWM); the sampled peak rides
+    the same rows as context."""
+    hwm = [s.hwm for s in sampler.samples if s.hwm is not None]
     rss = [s.rss for s in sampler.samples if s.rss is not None]
-    if not rss:
+    if not hwm:
         led.result("the player was sampled at least once", "FAIL",
                    "no readable RSS sample the whole session")
         return
-    peak_mb = kb_to_mb(max(rss))
-    hwm = [s.hwm for s in sampler.samples if s.hwm is not None]
-    led.info(f"session RSS: peak {max(rss)} kB ({peak_mb:.3f} MB), "
-             f"HWM {max(hwm) if hwm else max(rss)} kB, "
-             f"{len(rss)} readable samples")
+    peak_mb = kb_to_mb(max(hwm))
+    sampled_mb = kb_to_mb(max(rss)) if rss else peak_mb
+    led.info(f"session RSS: HWM {max(hwm)} kB ({peak_mb:.3f} MB), "
+             f"sampled peak {max(rss) if rss else 0} kB "
+             f"({sampled_mb:.3f} MB), {len(hwm)} readable samples")
+    measured = f"{peak_mb:.3f} MB HWM ({sampled_mb:.3f} MB sampled)"
     led.contract(
         "player peak RSS (the owner's realtime precision bar)",
-        f"< {args.rss_tight_mb:g} MB", f"{peak_mb:.3f} MB",
+        f"< {args.rss_tight_mb:g} MB", measured,
         peak_mb < args.rss_tight_mb,
     )
     led.contract(
         "player peak RSS (the LTS ceiling)",
-        f"< {args.rss_ceiling_mb:g} MB", f"{peak_mb:.3f} MB",
+        f"< {args.rss_ceiling_mb:g} MB", measured,
         peak_mb < args.rss_ceiling_mb,
     )
 
