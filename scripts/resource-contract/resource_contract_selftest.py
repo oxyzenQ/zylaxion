@@ -205,6 +205,9 @@ def self_test() -> int:
     check("smaps joins spaced names", len(named) == 1
           and named[0]["name"] == "/memfd:sound (deleted)",
           f"got {named}")
+    check("smaps carries the raw header line",
+          named[0]["line"].startswith("7f0000300000"),
+          f"got {named[0]['line'][:40]}")
     check("smaps total", dec["total_rss_kb"] == 960,
           f"total {dec['total_rss_kb']}")
     check("smaps empty text is honest", parse_smaps("") == {})

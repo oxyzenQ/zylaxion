@@ -41,9 +41,15 @@ def parse_smaps(text: str) -> dict[str, object]:
                 and parts[1][0] in "rwx"):
             # The name is everything after the inode: a mapping name may
             # carry spaces ("/memfd:x (deleted)", the named-anon class)
-            # — joined whole, or the analyst reads a truncated tail.
+            # — joined whole, or the analyst reads a truncated tail. The
+            # raw header line rides along so a name that STILL reads odd
+            # (a truncated console line, a kernel-specific shape) can be
+            # named beyond doubt from the report itself.
             name = " ".join(parts[5:]) if len(parts) >= 6 else "[anon]"
-            rows.setdefault(name, {"rss_kb": 0, "anon_kb": 0, "private_kb": 0})
+            row = rows.setdefault(
+                name, {"rss_kb": 0, "anon_kb": 0, "private_kb": 0})
+            if not row.get("line"):
+                row["line"] = line.strip()[:120]
             continue
         if name is None or len(parts) < 2 or parts[-1] != "kB":
             continue
@@ -62,7 +68,7 @@ def parse_smaps(text: str) -> dict[str, object]:
         return {}
     mappings = [
         {"name": n, "rss_kb": v["rss_kb"], "anon_kb": v["anon_kb"],
-         "private_kb": v["private_kb"]}
+         "private_kb": v["private_kb"], "line": v.get("line", "")}
         for n, v in rows.items()
     ]
     mappings.sort(key=lambda m: m["rss_kb"], reverse=True)
