@@ -24,12 +24,21 @@ import sys
 
 sys.dont_write_bytecode = True
 
-# The sibling module import (the same directory, no package needed).
+# The sibling modules import (the same directory, no package needed):
+# the measurement surfaces from the proc family, the instrument from
+# the engine family.
 sys.path.insert(0, __file__.rsplit("/", 1)[0] if "/" in __file__ else ".")
 
-from resource_contract import (  # noqa: E402
+from resource_contract_proc import (  # noqa: E402
     CLK_TCK,
     PAGE_SIZE,
+    bytes_to_mb,
+    cpu_percent,
+    kb_to_mb,
+    parse_bpftool_bytes,
+    parse_stat_field,
+)
+from resource_contract import (  # noqa: E402
     RRC_REPORT_BEGIN,
     RRC_REPORT_END,
     Injector,
@@ -37,11 +46,6 @@ from resource_contract import (  # noqa: E402
     Sample,
     Sampler,
     anchor_spread_kb,
-    cpu_percent,
-    kb_to_mb,
-    bytes_to_mb,
-    parse_bpftool_bytes,
-    parse_stat_field,
     window_cpu_pct,
     window_rss,
     write_report,

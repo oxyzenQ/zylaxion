@@ -5,14 +5,13 @@
 The McLaren-shed instrument: the compiled release binary measured
 end-to-end on a real kernel, at high precision, against the resource
 contracts the project's own documents publish — and against the
-owner's realtime precision bar. One session walks five phases:
+owner's realtime precision bar. One session walks the phases:
 
   SURFACE — the payload answers, the kernel is above the floor, the
             tap pins exist, no stale player: never a dirty stage.
   TAP     — the kernel-side resident cost of the tap (maps + prog
             + link), each pin measured by bpftool's own accounting.
-  COLD    — `on` as the real user: spawn to the verb's ready answer
-            (the LTS cold-start contract).
+  COLD    — `on` as the real user: spawn to the verb's ready answer.
   WARMUP  — sound on, zero keystrokes: the parked loop's idle CPU
             contract and the settled RSS baseline.
   HIGH-OP — two uinput keyboards typing: a sustained window at the
@@ -21,8 +20,7 @@ owner's realtime precision bar. One session walks five phases:
             of superlinear cost); a 50 ms /proc sampler rides every
             window.
   DRAIN   — the freeze witness (a silent player that grows is a
-            leak), then `off`, then the player must self-exit:
-            nothing resident, measured.
+            leak), then `off`, then the player must self-exit.
 
 Every phase lands RRC-RESULT rows; every contract an RRC-CONTRACT
 row with limit and measured number; the final RRC-VERDICT line is
@@ -34,17 +32,14 @@ machine-readable evidence as an artifact.
 
 The contract set (defaults; every limit is a CLI flag): cold start
 < 500 ms, player peak RSS < 50 MB and < 5 MB (the LTS ceiling
-verbatim, the owner's realtime precision bar), RSS stability < 1 MB
-across the sustained anchors, idle CPU < 1% of one core, sustained
-CPU < 5%, burst CPU < 25% (five times the schedule, five times the
-bound), player self-exit < 10 s, kernel tap memory < 1 MB (SKIP-
-honest when bpftool cannot speak).
-
-The honesty discipline: a dimension that cannot be measured is
-recorded as a SKIP with the reason named, never faked; a number is
-only ever read from /proc or from the kernel's own tools; the
-session budget (default 300 s, the five-minute law) is enforced by
-a watchdog whose stop event wakes every window — an overrun fails
+verbatim, the owner's realtime precision bar), RSS stability < 1 MB,
+idle CPU < 1% of one core, sustained CPU < 5%, burst CPU < 25%, player
+self-exit < 10 s, kernel tap memory < 1 MB (SKIP-honest when bpftool
+cannot speak). The honesty discipline: a dimension that cannot be
+measured is recorded as a SKIP with the reason named, never faked; a
+number is only ever read from /proc or from the kernel's own tools;
+the session budget (default 300 s, the five-minute law) is enforced
+by a watchdog whose stop event wakes every window — an overrun fails
 loudly with the evidence so far, never silently.
 """
 
@@ -63,11 +58,23 @@ import time
 # beside the scripts, at any privilege level.
 sys.dont_write_bytecode = True
 
-CLK_TCK = os.sysconf("SC_CLK_TCK") or 100
-PAGE_SIZE = os.sysconf("SC_PAGE_SIZE") or 4096
-
-# The kernel-side estate (src/ebpf/pin.rs): the pins the tap plants.
-PIN_DIR = "/sys/fs/bpf/zylaxion"
+# The measurement surfaces ride the sibling module (the scripts LOC
+# gate's one-family-per-module policy): the /proc readers, the bpftool
+# parsers, the unit math, and the guarded shell-out.
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from resource_contract_proc import (  # noqa: E402
+    CLK_TCK,
+    PIN_DIR,
+    RUN_TIMEOUT,
+    bytes_to_mb,
+    cpu_percent,
+    kb_to_mb,
+    now,
+    read_stat,
+    read_status_rss,
+    run,
+    tap_memory_bytes,
+)
 
 # The verb output contracts (src/commands/sound/lifecycle.rs): the
 # ready row and the player pid `on` prints on success.
@@ -84,147 +91,6 @@ INJECT_KEYS = (30, 31, 32, 33, 34, 35, 36)  # KEY_A..KEY_G
 
 RRC_REPORT_BEGIN = "RRC-REPORT-BEGIN"
 RRC_REPORT_END = "RRC-REPORT-END"
-
-RUN_TIMEOUT = 90
-
-
-def now() -> float:
-    """One monotonic clock read — every duration here rides it."""
-    return time.monotonic()
-
-
-def run(cmd: list[str], timeout: int = RUN_TIMEOUT) -> tuple[int, str]:
-    """A guarded shell out: (rc, combined output). Never raises."""
-    try:
-        proc = subprocess.run(
-            cmd, capture_output=True, text=True, timeout=timeout,
-        )
-        return proc.returncode, (proc.stdout + proc.stderr).strip()
-    except (OSError, subprocess.TimeoutExpired) as exc:
-        return 127, f"{type(exc).__name__}: {exc}"
-
-
-# ── the /proc readers (the only measurement sources) ─────────────────
-
-
-def parse_stat_field(raw: str) -> dict[str, int] | None:
-    """One /proc/<pid>/stat line: utime/stime (fields 14/15),
-    minflt/majflt (10/12), the context switches (57/58), the thread
-    count (20). The comm may carry spaces, so the split rides the
-    LAST ')' — the one safe parse. None on a malformed line, never
-    raises."""
-    close = raw.rfind(")")
-    if close < 0:
-        return None
-    rest = raw[close + 1:].split()
-    if len(rest) < 56:
-        return None
-    try:
-        return {
-            "minflt": int(rest[7]),
-            "majflt": int(rest[9]),
-            "utime": int(rest[11]),
-            "stime": int(rest[12]),
-            "threads": int(rest[17]),
-            "vctx": int(rest[54]),
-            "nvctx": int(rest[55]),
-        }
-    except (IndexError, ValueError):
-        return None
-
-
-def read_stat(pid: int) -> dict[str, int] | None:
-    """One player snapshot from /proc/<pid>/stat; None when gone."""
-    try:
-        with open(f"/proc/{pid}/stat", encoding="utf-8") as fh:
-            return parse_stat_field(fh.read())
-    except OSError:
-        return None
-
-
-def read_status_rss(pid: int) -> tuple[int, int] | None:
-    """(VmRSS, VmHWM) in kB from /proc/<pid>/status; None when the
-    pid is gone or the fields are unreadable."""
-    rss = hwm = None
-    try:
-        with open(f"/proc/{pid}/status", encoding="utf-8") as fh:
-            for line in fh:
-                if line.startswith("VmRSS:"):
-                    rss = int(line.split()[1])
-                elif line.startswith("VmHWM:"):
-                    hwm = int(line.split()[1])
-                if rss is not None and hwm is not None:
-                    break
-    except (OSError, ValueError, IndexError):
-        return None
-    return None if (rss is None or hwm is None) else (rss, hwm)
-
-
-def cpu_percent(dticks: int, dwall: float) -> float:
-    """CPU percent of ONE core: the utime+stime tick delta over the
-    wall delta, scaled by CLK_TCK — the LTS document's single-core
-    unit, the unit every contract row reports."""
-    if dwall <= 0:
-        return 0.0
-    return (dticks / CLK_TCK) / dwall * 100.0
-
-
-def kb_to_mb(kb: float) -> float:
-    return kb / 1024.0
-
-
-def bytes_to_mb(b: float) -> float:
-    return b / (1024.0 * 1024.0)
-
-
-# ── the bpftool parsers (the kernel-side memory witness) ─────────────
-
-
-def parse_bpftool_bytes(out: str) -> int | None:
-    """The memory bytes one bpftool object carries, across the three
-    output shapes the tool versions print: `memory: N` (modern,
-    bytes), `memlocked: N` (middle era, bytes), `pages: N` (old, page
-    count). None when no shape matches — the caller records the skip
-    honestly, never a zero."""
-    m = re.search(r"(?:^|\s)memory:\s+(\d+)", out, re.MULTILINE)
-    if m:
-        return int(m.group(1))
-    m = re.search(r"(?:^|\s)memlocked:\s+(\d+)", out, re.MULTILINE)
-    if m:
-        return int(m.group(1))
-    m = re.search(r"(?:^|\s)pages:\s+(\d+)", out, re.MULTILINE)
-    if m:
-        return int(m.group(1)) * PAGE_SIZE
-    return None
-
-
-def tap_memory_bytes(bpftool: str) -> tuple[int, list[str], str]:
-    """The kernel-side resident cost of the tap: every pin under the
-    pin directory, each measured by bpftool's own accounting.
-    Returns (total bytes, per-object rows, skip reason)."""
-    total = 0
-    rows: list[str] = []
-    try:
-        entries = sorted(os.listdir(PIN_DIR))
-    except OSError as exc:
-        return 0, rows, f"cannot list {PIN_DIR}: {exc}"
-    if not entries:
-        return 0, rows, f"{PIN_DIR} is empty (the tap is not planted)"
-    for name in entries:
-        path = f"{PIN_DIR}/{name}"
-        for verb in ("map", "prog", "link"):
-            rc, out = run([bpftool, verb, "show", "pinned", path], timeout=30)
-            if rc == 0:
-                size = parse_bpftool_bytes(out)
-                if size is None:
-                    rows.append(f"{name}: rc 0 but no memory field")
-                    break
-                total += size
-                rows.append(f"{name}: {size} bytes ({verb})")
-                break
-        else:
-            rows.append(f"{name}: not a bpftool-speakable object")
-    return total, rows, ""
 
 
 # ── the contract ledger ──────────────────────────────────────────────
@@ -612,6 +478,59 @@ def phase_tap_memory(led: Ledger, args: argparse.Namespace) -> None:
     )
 
 
+def death_diagnosis(led: Ledger, args: argparse.Namespace) -> None:
+    """The death evidence lane: the detached player owns no stdio by
+    design (night-hunter-6), so a silent death carries no words. The
+    engine reproduces the spawn in the FOREGROUND — `_play` as the
+    real user, RUST_LOG=debug, output to a file (the documented
+    diagnostic lane) — watches it five seconds and prints the words:
+    a dying reason, or a survivor (itself evidence)."""
+    logf = "/tmp/rrc-play-repro.log"
+    try:
+        fh = open(logf, "w", encoding="utf-8")
+    except OSError:
+        fh = None
+    try:
+        proc = subprocess.Popen(
+            ["sudo", "-u", args.user, "env", "RUST_LOG=debug",
+             args.binary, "_play"],
+            stdout=fh or subprocess.DEVNULL,
+            stderr=subprocess.STDOUT if fh else subprocess.DEVNULL,
+            stdin=subprocess.DEVNULL,
+        )
+    except OSError as exc:
+        led.info(f"death diagnosis: the reproduction could not start: {exc}")
+        return
+    died = False
+    deadline = now() + 5.0
+    while now() < deadline and proc.poll() is None:
+        time.sleep(0.1)
+    rc = proc.poll()
+    if rc is None:
+        proc.terminate()
+        try:
+            proc.wait(timeout=10)
+        except subprocess.TimeoutExpired:
+            pass
+    run(["pkill", "-u", args.user, "-x", "zylaxion"], timeout=15)
+    if fh is not None:
+        fh.close()
+    led.result(
+        "death diagnosis: the foreground player reproduction", "PASS",
+        f"{'exited rc=' + str(rc) + ' during the watch' if died else 'survived the 5 s watch'}"
+        " - the words follow",
+    )
+    try:
+        with open(logf, encoding="utf-8") as f2:
+            lines = [ln.rstrip() for ln in f2 if ln.strip()]
+    except OSError:
+        lines = []
+    for ln in lines[-14:]:
+        led.info(f"repro log: {ln[:150]}")
+    rc2, out2 = run_as_user(args.user, args.binary, ["status"], timeout=60)
+    led.info(f"post-mortem status (rc={rc2}): {out2[:220]}")
+
+
 def phase_cold(led: Ledger, args: argparse.Namespace) -> tuple[int, float]:
     """The cold-start contract: the wall time from the spawn of `on`
     as the real user to the verb's own ready answer. Returns the
@@ -631,6 +550,7 @@ def phase_cold(led: Ledger, args: argparse.Namespace) -> tuple[int, float]:
     pid = player_pid_of(args.user, out)
     led.result("on reaches the ready answer", "PASS",
                f"cold wall {cold * 1000:.0f} ms, player pid {pid}")
+    led.info(f"on output: {out[:200]}")
     led.contract(
         "cold start (spawn to ready, end-to-end)",
         f"< {args.cold_ms:g} ms", f"{cold * 1000:.0f} ms",
@@ -682,6 +602,10 @@ def phase_active(led: Ledger, args: argparse.Namespace,
     if not honest:
         led.result("sustained CPU sampled", "FAIL",
                    "fewer than two alive samples - the player died")
+        led.result("RSS anchors sampled", "FAIL",
+                   "the player died before the anchors")
+        led.result("burst CPU sampled", "FAIL",
+                   "the player died before the burst")
         return
     led.contract(
         "active CPU (sustained, the LTS 5 keys/s schedule)",
@@ -901,6 +825,9 @@ class Session:
             phase_warmup(led, args, sampler, self._done)
             if self._breached():
                 return self._finish(sampler, injectors, {})
+            if not any(s.alive for s in sampler.samples):
+                death_diagnosis(led, args)
+                return self._finish(sampler, injectors, {})
 
             rate_each = args.sustain_rate / 2.0
             injectors = [Injector("rrc-a", rate_each),
@@ -915,6 +842,9 @@ class Session:
                        f"{args.sustain_rate * 5:g} keys/s burst")
             phase_active(led, args, sampler, self._done)
             if self._breached():
+                return self._finish(sampler, injectors, {})
+            if not any(s.alive for s in sampler.samples):
+                death_diagnosis(led, args)
                 return self._finish(sampler, injectors, {})
             for inj in injectors:
                 inj.shutdown()
