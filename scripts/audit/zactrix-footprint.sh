@@ -33,7 +33,7 @@
 # orchestrator loop itself cost 8 ticks per 10 s (0.8%). Per-thread
 # /proc attribution named the thread: cpal_alsa_out. STATE B and C
 # therefore run the production Orchestrator loop against the driver's
-# PacedNullSink — the real 16384-frame ring, the real back-pressure,
+# PacedNullSink — the real 8192-frame ring (night-cyber-blade-4), the real back-pressure,
 # the real render path — drained on the wall clock at the desktop's
 # typical quantum (1024 frames @ 48 kHz). The cpal callback's own
 # per-frame cost is the named excluded residue (bounded by PROOF 3).
@@ -77,7 +77,7 @@ log "harness built: $BIN"
 log ""
 log "== environment =="
 log "kernel: $(uname -r)  cores: $NPROC  CLK_TCK: $CLK_TCK"
-log "state B/C device: PacedNullSink (16384-frame ring, 1024-frame drain @ 48 kHz)"
+log "state B/C device: PacedNullSink (8192-frame ring, 1024-frame drain @ 48 kHz)"
 log "cold-start device: ALSA null PCM (~/.asoundrc override, no /dev/snd)"
 log ""
 

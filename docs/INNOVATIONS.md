@@ -281,11 +281,16 @@ registry, default preset "technical") and `src/profiles/profile/mod.rs`
 
 **15. The SPSC ring lane (the Mouth bridge).** The realtime hole: the
 synthesizer thread and the audio callback must never share a lock.
-The engine writes stereo frames into a 16384-frame single-producer/
-single-consumer ring (about 370 ms at 44.1 kHz), sized on purpose to
+The engine writes stereo frames into an 8192-frame single-producer/
+single-consumer ring (about 185 ms at 44.1 kHz), sized on purpose to
 absorb Linux non-RT scheduler jitter spikes of 30–50 ms without the
-callback ever seeing an empty buffer — worst-case extra latency is
-inaudible for a sound effect that plays for hundreds of milliseconds.
+callback ever seeing an empty buffer — 3.7× the documented worst
+case, and worst-case extra latency is inaudible for a sound effect
+that plays for hundreds of milliseconds (night-cyber-blade-4: the
+former 16384-frame ring gave away 64 kB of resident heap for
+headroom no jitter profile asks for — the realtime resource
+contract's precision bar measured that heap, and the budget went to
+the owner's bar).
 The ring's vacancy side feeds the orchestrator's adaptive wait and
 the shutdown silence pad, so pacing decisions always read the real
 consumer, never a guess. File of truth: `src/audio/mod.rs`
@@ -378,18 +383,25 @@ mount, adds exactly `o+x` to `/sys/fs/bpf` — never `o+r`, pins stay
 0600. Files of truth: `src/ebpf/loader/chain.rs` (hand-over) and
 `src/session/kernel.rs` (the reachability math).
 
-**23. The kernel capability probe — one probe, two consumers.** The
+**23. The kernel capability probe — one probe, two doors.** The
 drift problem: attach prechecks and doctor reports that re-implement
 their own verdicts disagree. One `probe()` builds the kernel report —
 release parse against the 5.15 floor, BTF full-token search for the
-attach symbol, bpffs mount check, lockdown mode, and the
+attach symbol (night-cyber-blade-4: streamed through a bounded 64 KiB
+window with a needle-minus-one overlap — the multi-megabyte vmlinux
+blob never lands in the heap whole, the resource contract's VmHWM
+law), bpffs mount check, lockdown mode, and the
 `unprivileged_bpf_disabled` sysctl shape with its gate-era law
 (night-ebpf-era-1: 5.15-5.18 gate every plain-user bpf() call at the
 dispatch level, 5.19+ narrow the gate to object creation so the
 pinned-fd ops ride the pins' file permissions, and the transition
 law is the mainline handler's own — the permanent lock lives at 1)
 — and both the doctor (print) and attach (hard gate)
-consume the same verdicts. The BTF match is documented as a preflight,
+consume the same verdicts. The resident player reads the same law
+through the NARROW door (`PostureFacts` — the release era and the
+sysctl facts, two bounded /proc reads, never the BTF stream): its
+startup sets the process's kernel high-water mark, and the resource
+contract gates that mark. The BTF match is documented as a preflight,
 not proof. File of truth: `src/session/kernel.rs`; nineteen tests in
 `test/session/kernel_tests.rs`.
 

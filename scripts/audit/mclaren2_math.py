@@ -49,7 +49,10 @@ for c in [0.9999, 0.04, 1e-3, 1e-6, 1e-9]:
 print()
 print("== D. ring budget ==")
 for sr in [44100, 48000, 96000, 192000]:
-    cap_ms = 16384 / sr * 1000
+    # night-cyber-blade-4: the ring mirrors audio::RING_BUFFER_FRAMES
+    # (8192) — the resource contract's precision bar took the 64 kB
+    # the former 16384-frame cap spent on headroom.
+    cap_ms = 8192 / sr * 1000
     q1024_ms = 1024 / sr * 1000
     print(f"  sr={sr:7d} ring={cap_ms:7.1f} ms  quantum1024={q1024_ms:6.2f} ms  headroom={cap_ms/q1024_ms:5.1f}x")
 

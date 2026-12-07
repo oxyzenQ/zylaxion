@@ -38,13 +38,18 @@ use ringbuf::traits::{Consumer, Observer, Producer, Split};
 /// Concrete producer type for the heap ring buffer.
 type HeapProd = <HeapRb<[f32; 2]> as Split>::Prod;
 
-/// Ring buffer capacity in stereo frames (~370 ms at 44.1 kHz).
+/// Ring buffer capacity in stereo frames (~185 ms at 44.1 kHz).
 ///
-/// Sized large enough to absorb Linux non-RT scheduler jitter spikes
-/// (30–50 ms) without the audio callback ever seeing an empty buffer.
-/// The extra latency (~370 ms worst-case) is inaudible for a keyboard
-/// sound effect that plays for hundreds of milliseconds anyway.
-const RING_BUFFER_FRAMES: usize = 16384;
+/// Sized to absorb Linux non-RT scheduler jitter spikes (30–50 ms)
+/// several times over without the audio callback ever seeing an empty
+/// buffer — 3.7× the documented worst case. The extra latency
+/// (~185 ms worst-case) is inaudible for a keyboard sound effect that
+/// plays for hundreds of milliseconds anyway. night-cyber-blade-4:
+/// the former 16384 frames (~370 ms) spent 64 kB of resident heap on
+/// headroom no jitter profile asks for — the realtime resource
+/// contract's precision bar measured that heap, and the budget went
+/// to the bar (the LTS documents carry the new number).
+pub(crate) const RING_BUFFER_FRAMES: usize = 8192;
 
 // ── Error type ─────────────────────────────────────────────────────────
 

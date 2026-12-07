@@ -204,9 +204,10 @@ fn monotonic_us() -> u64 {
 // ── The paced null sink (the instrument fix) ────────────────────────
 
 /// The ring capacity — the mirror of audio::RING_BUFFER_FRAMES
-/// (16384, private in the main crate), sourced like the pre-fill
-/// mirror above.
-const RING_FRAMES: usize = 16_384;
+/// (8192, private in the main crate; night-cyber-blade-4 halved it
+/// from 16384 when the resource contract's precision bar measured
+/// the resident heap), sourced like the pre-fill mirror above.
+const RING_FRAMES: usize = 8_192;
 
 /// The drain clock: 48 kHz at the desktop's typical 1024-frame
 /// quantum (~21.3 ms per period) — the consumption pattern a real
@@ -218,7 +219,7 @@ const DRAIN_PERIOD: usize = 1024;
 type HeapProd = <HeapRb<[f32; 2]> as Split>::Prod;
 type HeapCons = <HeapRb<[f32; 2]> as Split>::Cons;
 
-/// The device stand-in for STATE B and STATE C: the same 16384-frame
+/// The device stand-in for STATE B and STATE C: the same 8192-frame
 /// stereo ring `CpalSink` builds, drained on the wall clock at the
 /// desktop's period cadence. The orchestrator's loop, back-pressure
 /// (`vacancy < 128` → the 500 µs sleep), render path, and pool are

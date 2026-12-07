@@ -338,10 +338,11 @@ impl<S: AudioSink> Orchestrator<S> {
             MAX_RENDER_CHUNK as f64 / sr * 1000.0,
         );
         log::info!(
-            "Ring buffer: 16384 frames (~{:.1} ms), \
+            "Ring buffer: {} frames (~{:.1} ms), \
              cpal hw buffer: default (PipeWire/ALSA negotiated), \
              pre-fill: {PREFILL_SILENCE_FRAMES} frames (~{:.1} ms)",
-            16384.0 / sr * 1000.0,
+            crate::audio::RING_BUFFER_FRAMES,
+            crate::audio::RING_BUFFER_FRAMES as f64 / sr * 1000.0,
             PREFILL_SILENCE_FRAMES as f64 / sr * 1000.0,
         );
 

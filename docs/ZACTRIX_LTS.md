@@ -331,7 +331,7 @@ stand-in), the control watcher on its liveness heartbeat (the evented
 wake — the notice ring's poll — is the named residue: its cost is a
 poll return, below what the stand-in spends), and the device
 clock thread — with the production types (`Orchestrator`,
-`VoicePool`, `MechanicalClick`, the 16384-frame stereo ring) at the
+`VoicePool`, `MechanicalClick`, the 8192-frame stereo ring) at the
 player's default posture (preset 0, volume 100% → gain 5.5). RSS and
 CPU are sampled from `/proc` twice, from inside (the driver reads
 `/proc/self/stat` utime+stime and `VmRSS` at the anchors) and from
@@ -368,7 +368,7 @@ accepts — that spin is the null device's semantics, not the player's
 (the 2xblade-2 lesson, learned again: when the data is ugly, check
 the instrument before the engine). STATE B and STATE C therefore run
 the same production loop against `PacedNullSink`: the same
-16384-frame ring, the same back-pressure, the same render path —
+8192-frame ring, the same back-pressure, the same render path —
 with the device's callback thread replaced by a wall-clock drain at
 the desktop's typical quantum (1024 frames at 48 kHz, ~21.3 ms per
 period). The cpal callback's own per-frame cost (`try_pop` +
