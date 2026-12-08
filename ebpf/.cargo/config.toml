@@ -7,8 +7,8 @@
 #   cd ebpf && cargo build --release
 #
 # How the pieces fit (verified empirically by the zelynic lineage,
-# see zelynic docs/PURE_RUST_EVALUATION.md — the validated
-# toolchain/target pair carries over unchanged):
+# see the zelynic repository's docs/PURE_RUST_EVALUATION.md — the
+# validated toolchain/target pair carries over unchanged):
 #   - [build].target selects the repo-local bpfel-unknown-none.json
 #     spec clone: identical to the tier-3 builtin except
 #     `atomic-cas: true`, which unblocks core's 64-bit atomic RMW

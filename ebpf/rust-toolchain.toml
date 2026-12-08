@@ -26,7 +26,7 @@
 #   ./scripts/dev/bootstrap-ebpf.sh
 # (manual alternative: rustup toolchain install nightly-2026-09-18 \
 #   --component rust-src --component rustfmt, plus the bpf-linker
-#   0.11.1 prebuilt binary on PATH — see
+#   0.11.1 prebuilt binary on PATH — see the zelynic repository's
 #   docs/PURE_RUST_EVALUATION.md for the toolchain rationale).
 
 [toolchain]

@@ -104,7 +104,7 @@ permanently frozen for the project's lifetime:
   depth system (the `-V` identity matrix), not a picture.
 - **The fork boundary rides the same proofs** — a derivative work
   must adopt distinct branding (see Derivative Works below and
-  [TRADEMARK.md](TRADEMARK.md)), and a contribution fork must keep
+  [TRADEMARK.md](../TRADEMARK.md)), and a contribution fork must keep
   the asset bytes digest-identical or name the change in a signed
   commit; see the
   [signature-assets](../assets/signature-assets.md) protocol.

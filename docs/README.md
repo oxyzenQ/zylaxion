@@ -67,7 +67,10 @@ are decisions, not defects.
 contract, tiers, payment, verification. zylaxion is AGPL-3.0-only OR
 Commercial (night-ux-orion-2) for
 open use; the commercial lane exists for the uses copyleft cannot
-honestly cover.
+honestly cover. [TRADEMARK.md](../TRADEMARK.md) — the trademark and
+intellectual property contract beside the license: the owner row,
+the name and mark usage, and the fork/derivative boundary branding
+and redistribution must respect.
 
 ### ...maintain the project
 
@@ -114,6 +117,9 @@ three-lane (BLAKE3 / SHA-512 / SHAKE256) checksum record for every
 image and trust anchor, with the re-runnable verification protocol —
 and [`assets/tools.md`](../assets/tools.md) — the toolkit and the
 digest-refresh ritual that reproduce the asset shapes and sidecars.
+[MASTER-ASSET-GOVERNANCE.md](MASTER-ASSET-GOVERNANCE.md) — the
+owner's permanent standard for the visual identity: the frozen master
+logo, the evidence system, and the gate that protects it.
 [QA.md](../QA.md) — verified answers,
 one question one honest answer. [GLOSSARY.md](GLOSSARY.md) — the
 vocabulary. The historical audit evidence (`audit-v6.0.0*.md`,
