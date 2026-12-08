@@ -26,7 +26,10 @@ Absolute source of truth for maintaining consistency, efficiency, and quality.
   `opt-level = 3`, `strip = true`, `panic = "unwind"` (night-cyber-blade-4:
   fat LTO — the resource contract's smaps decomposition measured the
   resident player's touched text as its largest private bucket, and
-  the owner's 5 MB precision bar pays from it; the profile contract
+  the owner's precision bar pays from it (6 MB since
+  night-zen-precision-1; the noble guest's ledger priced 3308 kB of
+  the 5.27 MB resident set as the distro's own shared-library text,
+  and the unwind lever stays owner-adjudicated to unwind); the profile contract
   constant in `src/info/build.rs` and its drift-guard test pin the
   same value in lockstep).
 

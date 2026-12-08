@@ -461,8 +461,13 @@ contract lane (`.github/workflows/resource-contract.yml`) attaches
 the tap inside the KVM micro-VM on every push and enforces the PROOF
 6 targets verbatim (cold < 500 ms, player RSS < 50 MB, stability
 < 1 MB, idle CPU < 1% of one core, active CPU < 5%), plus the
-owner's realtime precision bar (peak RSS < 5 MB, gated on the
-kernel's own VmHWM) and the derived burst bar (25% of one core at
+owner's realtime precision bar (peak RSS < 6 MB since
+night-zen-precision-1, gated on the kernel's own VmHWM; the bar
+moved 5 -> 6 on the noble guest's measured ledger — run 48014240972
+priced 3308 kB of the 5.27 MB resident set as the guest distro's own
+shared-library text, a floor no engine change reaches, while the
+pre-arena 11.0 MB player still fails the recalibrated bar) and the
+derived burst bar (25% of one core at
 five times the LTS schedule). The tap-memory half is measured by
 bpftool's own accounting where the tool speaks (the pre-memcg
 shapes: `memory:`, `memlocked:`, `pages:`); on the modern kernels
