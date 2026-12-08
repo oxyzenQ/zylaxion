@@ -164,7 +164,7 @@ pub fn cmd_play() {
     //    collapse. Best-effort by contract: a libc that refuses the
     //    tuning is logged and lived with (the contract stays honest —
     //    the measured value gates either way).
-    cap_malloc_at_one_arena();
+    crate::session::posture::cap_malloc_at_one_arena();
 
     // The kernel-policy gate (night-badas-4 round 5, the era split
     // night-ebpf-era-1): the player's whole registration ride is
@@ -524,30 +524,6 @@ fn fail(control: &mut aya::maps::Array<MapData, u32>, message: String) -> ! {
     let _ = control.set(ENABLED_SLOT, &0, 0);
     crate::output::error(message);
     process::exit(1);
-}
-
-/// Cap glibc's malloc at ONE arena (soft and hard, like the coredump
-/// limit above): `mallopt(M_ARENA_MAX, 1)`. Must run BEFORE any
-/// thread exists — an arena cap set after arenas spawned does not
-/// merge them back. Best-effort: a failure (a libc without the
-/// tunable, an exotic sandbox) is logged, never fatal — the startup
-/// continues on whatever arena posture the host provides.
-///
-/// SAFETY: mallopt takes two plain C ints and carries no pointers;
-/// the constants mirror glibc's malloc.h (M_ARENA_MAX = -8) so the
-/// call needs no libc crate feature gate.
-fn cap_malloc_at_one_arena() {
-    const M_ARENA_MAX: i32 = -8;
-    // SAFETY: a pure configuration call — two ints in, an int out,
-    // no memory ownership anywhere; the process-wide allocator state
-    // is the documented subject of the tunable.
-    let rc = unsafe { libc::mallopt(M_ARENA_MAX, 1) };
-    if rc == 0 {
-        log::warn!(
-            "malloc single-arena posture refused by libc — the startup \
-                    continues on the host's default arena law"
-        );
-    }
 }
 
 /// Force `RLIMIT_CORE = 0` (soft and hard) for this process — the

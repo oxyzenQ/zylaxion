@@ -223,6 +223,47 @@ impl super::kernel::KernelReport {
     }
 }
 
+/// Cap glibc's malloc at ONE arena (soft and hard, like the player's
+/// coredump limit): `mallopt(M_ARENA_MAX, 1)`. Must run BEFORE any
+/// thread exists — an arena cap set after arenas spawned does not
+/// merge them back. Best-effort: a failure (a libc without the
+/// tunable, an exotic sandbox) is logged, never fatal — the startup
+/// continues on whatever arena posture the host provides.
+///
+/// The call is a glibc surface — musl's allocator carries no mallopt
+/// tunable, so the musl shape would fail to compile the call outright
+/// (the reproducible chain's static musl lane, night-ci-repair-1).
+/// The house `target_env` gate (src/info/build.rs) splits the pair:
+/// the gnu target compiles the call, the musl target logs the same
+/// best-effort law at startup.
+///
+/// SAFETY: mallopt takes two plain C ints and carries no pointers;
+/// the constants mirror glibc's malloc.h (M_ARENA_MAX = -8) so the
+/// call needs no libc crate feature gate.
+pub(crate) fn cap_malloc_at_one_arena() {
+    #[cfg(target_env = "gnu")]
+    {
+        const M_ARENA_MAX: i32 = -8;
+        // SAFETY: a pure configuration call — two ints in, an int out,
+        // no memory ownership anywhere; the process-wide allocator state
+        // is the documented subject of the tunable.
+        let rc = unsafe { libc::mallopt(M_ARENA_MAX, 1) };
+        if rc == 0 {
+            log::warn!(
+                "malloc single-arena posture refused by libc — the startup \
+                    continues on the host's default arena law"
+            );
+        }
+    }
+    #[cfg(not(target_env = "gnu"))]
+    {
+        log::warn!(
+            "malloc single-arena posture: no mallopt tunable on this libc — \
+                    the startup continues on the host's default arena law"
+        );
+    }
+}
+
 #[cfg(test)]
 #[path = "../../test/session/posture_tests.rs"]
 mod tests;
