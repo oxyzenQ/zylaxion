@@ -556,6 +556,20 @@ jobs:
           # probes, and the drain land well inside 600 s on the
           # measured records — a wedged guest can never burn the job
           # budget past the outer timer.
+          #
+          # night-kvm-gate-1: the Verify KVM preflight's chmod does not
+          # survive mid-lane apt work. Installing qemu-system-x86
+          # re-triggers the device node's udev rules and /dev/kvm
+          # reverts to its 0660 root:kvm factory shape before this step
+          # runs (run 48008597759: the preflight passed at 07:14:27,
+          # the boot died on Permission denied at 07:15:38). The
+          # permission re-asserts at the point of use, fail-loud.
+          test -w /dev/kvm || sudo chmod 666 /dev/kvm
+          test -w /dev/kvm || {
+            echo "FAIL: /dev/kvm unusable at boot time even after chmod"
+            ls -l /dev/kvm
+            exit 1
+          }
           timeout 600 qemu-system-x86_64 \
             -machine q35,accel=kvm -cpu host \
             -m "$MEM" -smp "$SMP" \
