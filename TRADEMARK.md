@@ -5,7 +5,7 @@
 # zylaxion Trademark & Intellectual Property
 
 **Owner:** rezky_nightky (oxyzenQ)
-**Repository:** https://github.com/oxyzenQ/zylaxion
+**Repository:** https://github.com/oxyzenQ-systems/zylaxion
 **License:** AGPL-3.0-only (source code)
 
 ## 1. Copyright & Ownership

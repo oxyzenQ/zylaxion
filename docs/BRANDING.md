@@ -6,7 +6,7 @@
 
 **Project:** zylaxion
 **Author:** rezky_nightky (oxyzenQ)
-**Repository:** https://github.com/oxyzenQ/zylaxion
+**Repository:** https://github.com/oxyzenQ-systems/zylaxion
 **Contact:** oxyzenQ@proton.me
 
 ---

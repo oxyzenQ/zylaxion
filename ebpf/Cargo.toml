@@ -41,7 +41,7 @@ publish = false
 # 400). A single-door field here advertised a license the tree does not
 # carry alone — every manifest states the same two-door contract.
 license = "AGPL-3.0-only OR LicenseRef-Commercial"
-repository = "https://github.com/oxyzenQ/zylaxion"
+repository = "https://github.com/oxyzenQ-systems/zylaxion"
 description = "Pure-Rust eBPF tap (fentry/kprobe on input_event) for zylaxion, cross-compiled with aya-ebpf and embedded by the userspace loader."
 
 [dependencies]

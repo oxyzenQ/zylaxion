@@ -56,7 +56,7 @@ Signature: Pure eBPF builtin — Official Build by rezky_nightky (oxyzenQ)
 Depth-matrix: fp=<16-hex> status=verified anchor=b3:<64-hex> layers=d0:masked-words,d1:masked-words,d2:dual-fingerprint,d3:blake3-anchor (runtime depths; d4/d5 ride zylaxion sig)
 Copyright (c) 2025-2026 rezky_nightky (oxyzenQ)
 License: AGPL-3.0-only OR Commercial
-Source: https://github.com/oxyzenQ/zylaxion
+Source: https://github.com/oxyzenQ-systems/zylaxion
 ```
 
 A `--check-update` subcommand MUST be implemented to check the latest
@@ -310,7 +310,7 @@ grep -rn 'scancode' src/ examples/ --include='*.rs' | \
 ## Branding & Metadata
 
 - **Author:** `rezky_nightky (oxyzenQ)`. No casing inconsistencies.
-- **Repository:** `github.com/oxyzenQ/zylaxion` (capital Q).
+- **Repository:** `github.com/oxyzenQ-systems/zylaxion` (capital Q).
 - **Contact:** `oxyzenQ@proton.me`.
 - **Project name:** `zylaxion` (lowercase). Never capitalized in any
   context — machine-enforced by `scripts/gates/check-name-case.py`.

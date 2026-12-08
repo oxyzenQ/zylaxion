@@ -44,7 +44,7 @@ fn version_report_carries_the_zelynic_line_contract() {
         "layers=d0:masked-words,d1:masked-words,d2:dual-fingerprint,d3:blake3-anchor",
         "Copyright (c) 2025-2026 rezky_nightky (oxyzenQ)",
         "License: AGPL-3.0-only OR Commercial",
-        "Source: https://github.com/oxyzenQ/zylaxion",
+        "Source: https://github.com/oxyzenQ-systems/zylaxion",
     ] {
         let count = body.lines().filter(|l| l.contains(line)).count();
         assert_eq!(count, 1, "line must appear exactly once: {line}");

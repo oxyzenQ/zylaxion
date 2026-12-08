@@ -104,8 +104,8 @@ crates.io and therefore must be rewritten to absolute raw URLs. The
 live registry says otherwise: the readme served for 80.5.8 carries
 
 ```
-src="https://github.com/oxyzenQ/zylaxion/raw/HEAD/assets/zylaxion-original-logo-2026.png"
-src="https://github.com/oxyzenQ/zylaxion/raw/HEAD/assets/zylaxion-demo-status-verbose.png"
+src="https://github.com/oxyzenQ-systems/zylaxion/raw/HEAD/assets/zylaxion-original-logo-2026.png"
+src="https://github.com/oxyzenQ-systems/zylaxion/raw/HEAD/assets/zylaxion-demo-status-verbose.png"
 ```
 
 — crates.io rewrote the README's relative references against the

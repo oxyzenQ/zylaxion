@@ -26,7 +26,7 @@
 
 [Unit]
 Description=zylaxion pin hand-over at the first desktop login (oneshot)
-Documentation=https://github.com/oxyzenQ/zylaxion
+Documentation=https://github.com/oxyzenQ-systems/zylaxion
 After=systemd-remount-fs.service
 
 [Service]

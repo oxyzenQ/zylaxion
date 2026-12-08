@@ -30,11 +30,12 @@ use std::process::Command;
 
 use crate::info::version::{UpdateStatus, compare_versions, extract_tag_name, normalize_version};
 
-/// GitHub API endpoint for the latest published release of `oxyzenQ/zylaxion`.
-const GITHUB_API_URL: &str = "https://api.github.com/repos/oxyzenQ/zylaxion/releases/latest";
+/// GitHub API endpoint for the latest published release of `oxyzenQ-systems/zylaxion`.
+const GITHUB_API_URL: &str =
+    "https://api.github.com/repos/oxyzenQ-systems/zylaxion/releases/latest";
 
 /// Human-readable releases URL (printed as the `Source:` line in output).
-const RELEASES_URL: &str = "https://github.com/oxyzenQ/zylaxion/releases/latest";
+const RELEASES_URL: &str = "https://github.com/oxyzenQ-systems/zylaxion/releases/latest";
 
 /// Maximum seconds to wait for the GitHub API to respond.
 const CHECK_UPDATE_TIMEOUT_SECS: u32 = 15;
@@ -58,7 +59,7 @@ fn interpret_curl_exit(code: i32) -> &'static str {
 fn interpret_http_status(code: u16) -> &'static str {
     match code {
         403 => "GitHub API request was rate-limited or forbidden",
-        404 => "no latest GitHub release found for oxyzenQ/zylaxion",
+        404 => "no latest GitHub release found for oxyzenQ-systems/zylaxion",
         _ => "GitHub API returned an unexpected error",
     }
 }
@@ -72,7 +73,7 @@ fn interpret_http_status(code: u16) -> &'static str {
 /// Current: vX.Y.Z
 /// Latest:  vX.Y.Z
 /// Status:  up to date
-/// Source:  https://github.com/oxyzenQ/zylaxion/releases/latest
+/// Source:  https://github.com/oxyzenQ-systems/zylaxion/releases/latest
 /// ```
 ///
 /// Network errors, curl-not-installed, non-200 responses, and malformed JSON

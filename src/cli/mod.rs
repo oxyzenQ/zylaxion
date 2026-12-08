@@ -106,7 +106,7 @@ fn version_body() -> String {
          {}\n\
          {COPYRIGHT_LINE}\n\
          {LICENSE_LINE}\n\
-         Source: https://github.com/oxyzenQ/zylaxion",
+         Source: https://github.com/oxyzenQ-systems/zylaxion",
         crate::info::build::build_label(),
         crate::info::build::build_hash(),
         crate::info::build::build_time(),

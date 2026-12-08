@@ -21,7 +21,7 @@ use super::*;
 #[test]
 fn extract_tag_name_parses_the_canonical_release_payload() {
     let payload = r#"{
-  "url": "https://api.github.com/repos/oxyzenQ/zylaxion/releases/1",
+  "url": "https://api.github.com/repos/oxyzenQ-systems/zylaxion/releases/1",
   "tag_name": "v80.0.2",
   "target_commitish": "main",
   "name": "v80.0.2",

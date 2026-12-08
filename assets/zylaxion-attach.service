@@ -32,7 +32,7 @@
 
 [Unit]
 Description=zylaxion eBPF tap attach (oneshot, not a daemon)
-Documentation=https://github.com/oxyzenQ/zylaxion
+Documentation=https://github.com/oxyzenQ-systems/zylaxion
 # The tap needs bpffs mounted and the input subsystem up.
 After=systemd-remount-fs.service
 Wants=systemd-remount-fs.service

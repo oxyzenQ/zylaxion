@@ -109,7 +109,7 @@ fn reference_closes_with_contract_and_license() {
     );
     assert!(
         text.contains(&format!(
-            "{LICENSE_LINE} | https://github.com/oxyzenQ/zylaxion"
+            "{LICENSE_LINE} | https://github.com/oxyzenQ-systems/zylaxion"
         )),
         "the license footer must close the reference, naming both doors"
     );

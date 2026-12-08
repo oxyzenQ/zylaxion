@@ -60,7 +60,7 @@ it is not on any default route a user walks:
 
 - `zylaxion --check-update` (src/commands/update.rs) shells out to
   the system `curl` (line 109-122) against the GitHub API endpoint
-  `https://api.github.com/repos/oxyzenQ/zylaxion/releases/latest`
+  `https://api.github.com/repos/oxyzenQ-systems/zylaxion/releases/latest`
   (line 34), with a 15-second timeout (line 40), a GET, and nothing
   else. It parses `tag_name` out of the reply and prints a verdict.
   It never downloads a payload, never executes anything it fetched,

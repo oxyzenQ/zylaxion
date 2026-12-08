@@ -311,7 +311,7 @@ pub(crate) fn render_reference(color: bool) -> String {
     // exists to prevent; it rides `cli::LICENSE_LINE` now, no second
     // copy in the tree.
     push(format!(
-        "{LICENSE_LINE} | https://github.com/oxyzenQ/zylaxion"
+        "{LICENSE_LINE} | https://github.com/oxyzenQ-systems/zylaxion"
     ));
     out
 }

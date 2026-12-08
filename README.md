@@ -177,14 +177,14 @@ grep -c 'name = "serde' Cargo.lock        # 2 (serde_core, serde_derive)
 
 ### Install from a release (recommended)
 
-Pre-built binaries are attached to each [GitHub release](https://github.com/oxyzenQ/zylaxion/releases).
+Pre-built binaries are attached to each [GitHub release](https://github.com/oxyzenQ-systems/zylaxion/releases).
 No toolchain, no clang, no cargo on the target machine — the pure-Rust
 eBPF objects are embedded in the single binary:
 
 ```bash
 # Resolve the newest published tag — the releases.atom feed, plain
 # HTTP, no API, no jq.
-TAG=$(curl -fsSL https://github.com/oxyzenQ/zylaxion/releases.atom |
+TAG=$(curl -fsSL https://github.com/oxyzenQ-systems/zylaxion/releases.atom |
       sed -n 's|.*Repository/[0-9]*/\(.*\)</id>|\1|p' | head -1)
 echo "latest release: ${TAG}"
 
@@ -195,9 +195,9 @@ echo "latest release: ${TAG}"
 # tier. A CPU older than x86-64-v3 must install from crates.io or
 # source instead.
 ASSET="zylaxion-${TAG}-linux-amd64-v3-gnu.tar.gz"
-curl -fsSfLO "https://github.com/oxyzenQ/zylaxion/releases/download/${TAG}/${ASSET}" ||
+curl -fsSfLO "https://github.com/oxyzenQ-systems/zylaxion/releases/download/${TAG}/${ASSET}" ||
   { ASSET="zylaxion-${TAG}-linux-amd64-v4-gnu.tar.gz"; \
-    curl -fsSLO "https://github.com/oxyzenQ/zylaxion/releases/download/${TAG}/${ASSET}"; }
+    curl -fsSLO "https://github.com/oxyzenQ-systems/zylaxion/releases/download/${TAG}/${ASSET}"; }
 
 mkdir zylaxion-pkg && tar xzf "${ASSET}" -C zylaxion-pkg
 sudo install -Dm755 "$(find zylaxion-pkg -type f -name zylaxion | head -1)" /usr/bin/zylaxion
@@ -226,7 +226,7 @@ no feature gate exists) — the dated nightly pin + bpf-linker on the
 BUILD host. One command readies the whole host:
 
 ```bash
-git clone https://github.com/oxyzenQ/zylaxion.git
+git clone https://github.com/oxyzenQ-systems/zylaxion.git
 cd zylaxion
 ./scripts/dev/bootstrap-ebpf.sh
 cargo pro-linux-amd64-gnu --locked

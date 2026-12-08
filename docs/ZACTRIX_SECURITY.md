@@ -338,7 +338,7 @@ the curl invocation in `--check-update`
 (`src/commands/update.rs`).
 
 **`--check-update` unchanged:** constant compile-time URL
-(`https://api.github.com/repos/oxyzenQ/zylaxion/releases/latest`),
+(`https://api.github.com/repos/oxyzenQ-systems/zylaxion/releases/latest`),
 system curl, system CA store, default TLS verification on, HTTP
 status checked, one field (`"tag_name"`) parsed by string search,
 compared SemVer-style, printed — never written to disk, never
