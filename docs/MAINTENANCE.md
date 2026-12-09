@@ -234,6 +234,26 @@ resolver too (17 fallback sites over 9 workflows, the port landed
 estate-wide the same night) — no repoint target is a hardcoded server
 anymore, and a catalog with nothing alive fails the lane loud.
 
+The lane's write surface is scope-locked (night-independent-2, the
+zejtron staging wall ported): between the refresh and the push, the
+diff wall fails the run the moment the tree carries anything outside
+the deps contract — every workspace `Cargo.lock`, `ebpf-prebuilt/`
+(the lane the one writer rebuilt), and `repos-for-ci/` (the catalog
+the refresher just re-tested) are the only paths the weekly commit
+may touch, tracked modifications and untracked additions alike (a
+`::error::` annotation and exit 1 on anything else; ignored build
+output stays invisible). Staging is exact-path on the same three
+surfaces — never `git add -A`, the 9708883 staging-leak law — so the
+wall's verdict and the staged bytes cannot disagree, and a retired
+prebuilt object or a tombstoned address stages its deletion with its
+lane. The push itself rebases onto the fetched main tip first (the
+night-zen-lts-2 self-heal): an owner push landing mid-run used to
+kill the weekly lane non-fast-forward with no recovery until the
+next Sunday — the owner pushes daily, so the race was real — and a
+replayed bot commit on the new tip is a plain fast-forward the
+safety ruleset allows (a content conflict fails the lane loud for
+the owner, never a silent overwrite).
+
 ## The root-owned pycache trap (the zelynic incident, documented)
 
 Anatomy of the incident (observed on the zelynic sibling, recorded
@@ -316,11 +336,14 @@ historical records above).
 
 | Secret | Used by | Absent behavior |
 |--------|---------|-----------------|
+| `MAINTENANCE_PAT` | the weekly dependency lane's ship credential (the owner's repo-scoped fine-grained PAT — the quality ruleset's always-bypass user, so the bot's push lands direct on main while every other actor stays behind the PR gate; one PAT per project, the blast-radius law) | the ship lane's preflight fails fast and loud; the scan-only dispatch stays green |
 | `CRATES_IO_TOKEN` | crates.io publish job (`CARGO_REGISTRY_TOKEN` mapping) | the publish fails fast on the presence check |
 | `GPG_SUBKEY_SEC` | release build job (the LTS key's SIGN-CI subkey `04A4E2E83F008DB5EDD3E3C8FE651912005874A7`, pinned by fingerprint in the release workflow — night-cyber-blade-1) | releases ship checksums-only |
 | `GPG_SUBKEY_PW` | release build job | subkey imported without a passphrase |
 
-Neither blocks a release. The signing lane is the upgrade, not the
+Neither the signing pair nor `MAINTENANCE_PAT` blocks a release —
+the PAT's preflight owns the weekly dependency lane's fail-fast
+alone. The signing lane is the upgrade, not the
 dependency. `CRATES_IO_TOKEN` is the one hard requirement on its own
 lane: the tag-driven publish job refuses to run without it (the
 secret maps onto cargo's `CARGO_REGISTRY_TOKEN` inside the workflow —

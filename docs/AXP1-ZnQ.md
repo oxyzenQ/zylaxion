@@ -115,8 +115,9 @@ The maintenance lane (`Dragon Guard - Dependency Maintenance`, cron
 step after `cargo test` and before `Commit and push`, gated on
 `scan_only != true` like every ship step. The owner's sequencing law:
 the address refresh rides AFTER the dependency update finishes, and
-the commit step's `git add -A` picks both up, so the one weekly commit
-carries deps AND addresses — with the refresher's note and the sweep's
+the lane's scope-locked staging (night-independent-2) picks both up
+alongside the lockfiles, so the one weekly commit carries deps AND
+addresses — with the refresher's note and the sweep's
 note both landing in the commit body. The refresher never blocks the
 ship lane: it exits 0 with warnings recorded; the red stays the
 verdict step's (AXP1-ZnQ — Architect's eXecution Protocol 1 — and its

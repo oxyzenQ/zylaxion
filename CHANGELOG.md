@@ -281,6 +281,29 @@ v80.0.0-alpha.1
   remains the one public support lane and the public crypto retirement
   (night-business-1) keeps its word.
 
+### Changed
+
+- night-independent-2: the weekly dependency lane's write surface is
+  scope-locked to the deps contract, the zejtron staging wall ported:
+  a strict diff allow-list (every workspace `Cargo.lock`,
+  `ebpf-prebuilt/`, `repos-for-ci/` — tracked modifications and
+  untracked additions alike) fails the lane loud on anything else
+  before a byte stages, staging is exact-path on the same three
+  surfaces (never `git add -A` again, the 9708883 staging-leak law),
+  and the push rebases onto the fetched main tip first (the
+  night-zen-lts-2 self-heal — an owner push landing mid-run used to
+  kill the weekly lane non-fast-forward with no recovery until the
+  next Sunday). Verified by a nine-scenario behavioral harness run
+  against the exact shipped run-block bytes (allow-listed surface,
+  rogue tracked edit, rogue untracked file, ignored build output,
+  empty diff, catalog-only, retired-object deletion, the mid-run
+  rebase, and the sentinel note riding the commit body) plus the
+  CI-pinned yamllint 1.38.0 and actionlint 1.7.7. Docs synced:
+  `docs/MAINTENANCE.md` carries the lane contract, the scope lock,
+  and the `MAINTENANCE_PAT` secret row it had drifted without;
+  `docs/RULES.md`'s lock list healed to the real five surfaces;
+  `docs/AXP1-ZnQ.md`'s `git add -A` reference retired.
+
 ## [v80.5.8] — 2026-11-27
 
 ### Added

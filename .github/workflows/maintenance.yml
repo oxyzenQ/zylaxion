@@ -279,15 +279,54 @@ jobs:
       # hard). When the sweep auto-fixed advisories, the commit body
       # carries the security note the sentinel wrote; when the address
       # refresh moved a catalog, the body carries its note the same
-      # way (git add -A above picks the repos-for-ci edits up, so the
-      # one weekly commit carries deps AND addresses, the owner's
-      # single-commit contract).
+      # way (the scope lock below stages the repos-for-ci edits with
+      # the lockfiles, so the one weekly commit carries deps AND
+      # addresses, the owner's single-commit contract).
+      #
+      # night-independent-2 (the zejtron staging wall, ported): the
+      # weekly lane's write surface is locked to the deps contract —
+      # every workspace Cargo.lock, the prebuilt lane the one writer
+      # rebuilt, and the repos-for-ci address catalog the refresher
+      # just re-tested are the only paths this lane may ever ship.
+      # Anything else in the tree — a rogue step, a drifted script, a
+      # hijacked action — dies here, loud, before a byte stages:
+      # supply-chain security is scope, and scope is enforced at the
+      # diff, never assumed from the steps. The zejtron check,
+      # widened: untracked additions count too (a file this lane has
+      # no business creating is a violation even before anything
+      # stages it).
+      - name: Enforce the validated diff (the deps scope lock)
+        if: inputs.scan_only != true
+        run: |
+          set -Eeuo pipefail
+          { git diff --name-only; git ls-files --others --exclude-standard; } \
+            | sort -u | tee /tmp/changed-files.txt
+          if [ -s /tmp/changed-files.txt ] \
+            && grep -vE '(^|/)Cargo\.lock$|^ebpf-prebuilt/|^repos-for-ci/' \
+              /tmp/changed-files.txt; then
+            echo "::error::Auto-update may only modify Cargo.lock files, the prebuilt lane and the address catalog"
+            exit 1
+          fi
+
       - name: Commit and push the weekly update
         if: inputs.scan_only != true
         run: |
+          set -Eeuo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add -A
+          # night-independent-2 (the 9708883 staging-leak law, the
+          # zejtron exact-path shape): staging is exact-path — the
+          # lockfiles the wall proved, then the two directories as
+          # directories so a retired prebuilt object or a tombstoned
+          # address stages its deletion beside its modifications.
+          # Never `git add -A`: the staging wall is the second lock
+          # behind the diff allow-list, not a re-implementation of it.
+          lockfiles="$(git diff --name-only | grep -E '(^|/)Cargo\.lock$' || true)"
+          if [ -n "$lockfiles" ]; then
+            printf '%s\n' "$lockfiles" | tr '\n' '\0' | xargs -0 -r git add --
+          fi
+          git add -- ebpf-prebuilt
+          git add -- repos-for-ci
           if git diff --cached --quiet; then
             exit 0
           fi
@@ -299,6 +338,20 @@ jobs:
             message="${message}"$'\n\n'"$(cat "${ZYLAXION_SWEEP_DIR}/axp1-address-note.txt")"
           fi
           git commit -m "${message}"
+          # night-independent-2 (the night-zen-lts-2 self-heal,
+          # ported from the zejtron reference): an owner push landing
+          # on main between this lane's checkout and its push used to
+          # die non-fast-forward with no self-heal until the next
+          # Sunday — and the owner pushes daily, so the race is real,
+          # not theoretical. Rebase onto the fetched tip first: the
+          # safety ruleset forbids rewriting pushed history, and a
+          # replayed bot commit on the new tip is a plain
+          # fast-forward, legal for every actor. A content conflict
+          # (the intervening commit moved the same lockfile) fails
+          # the lane loud for the owner to see — never a silent
+          # overwrite.
+          git fetch origin main
+          git rebase origin/main
           # night-simple-2: the push rides the owner's own repo-scoped
           # PAT (the MAINTENANCE_PAT secret, checked out above), so the
           # push is evaluated as the quality ruleset's always-bypass
@@ -310,10 +363,10 @@ jobs:
           # its own triggering actor (run 46376783688, remote rejected
           # — the ruleset evaluates the push identity, not the dispatch
           # actor, and the built-in bot cannot enter a bypass list).
-          # The lane's own gates (fmt, clippy, tests, the AXP1-ZnQ
-          # verdict) run above on the exact tree being pushed, so the
-          # quality bar the ruleset enforces on humans is enforced on
-          # this lane before it moves.
+          # The lane's own gates (fmt, clippy, tests, the strict diff
+          # allow-list, the AXP1-ZnQ verdict) run above on the exact
+          # tree being pushed, so the quality bar the ruleset enforces
+          # on humans is enforced on this lane before it moves.
           git push origin HEAD:main
 
       # The only exit-1 point of the sweep, `if: always()` so it fires

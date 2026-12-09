@@ -268,8 +268,14 @@ grep -rn 'scancode' src/ examples/ --include='*.rs' | \
 - **Dependabot:** REMOVED. Do not use Dependabot.
 - **Dependency updates:** Custom `maintenance.yml` workflow auto-updates deps
   (every tracked lock via `scripts/dev/update-deps.sh`, night-zen-1 — root,
-  fuzz/, ebpf/, scripts/audit/harness/) and commits directly to `main`.
-  NO PRs. NO branch spam. The same lane runs AXP1-ZnQ (Architect's
+  fuzz/, ebpf/, proofs/, scripts/audit/harness/) and commits directly to `main`.
+  NO PRs. NO branch spam. The lane's write surface is scope-locked
+  (night-independent-2, the zejtron staging wall ported): only the workspace
+  lockfiles, `ebpf-prebuilt/`, and `repos-for-ci/` may ever ride the weekly
+  commit — the diff wall fails the lane loud on anything else, staging is
+  exact-path, and the push rebases onto the fetched main tip first (the
+  contract's home is docs/MAINTENANCE.md, "Dependency hygiene").
+  The same lane runs AXP1-ZnQ (Architect's
   eXecution Protocol 1; night-solid-defense-1,
   the owner's supply-chain sentinel — every banner, annotation, and summary
   signs as AXP1-ZnQ — Architect's eXecution Protocol 1 — so a red
