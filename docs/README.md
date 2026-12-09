@@ -37,7 +37,9 @@ tarball's name.
 [CONTRIBUTING.md](../CONTRIBUTING.md) — build prerequisites, the
 one-package structure, the gate discipline. [CLA.md](../CLA.md) — the
 dual-license contribution grant (one `Signed-off-by:` line accepts
-it). [RULES.md](RULES.md) — the non-negotiables in their shortest
+it). [CODE_OF_CONDUCT.md](../CODE_OF_CONDUCT.md) — the community
+conduct contract: the pledge, the standards, the enforcement ladder.
+[RULES.md](RULES.md) — the non-negotiables in their shortest
 form.
 
 ### ...report a security issue

@@ -611,6 +611,7 @@ privately** — the policy and supported versions live in
 - [Rules](docs/RULES.md) — the enforced conventions
 - [Contributing Guide](CONTRIBUTING.md) — gates, conventions
 - [Contributor License Agreement](CLA.md) — CLA terms
+- [Code of Conduct](CODE_OF_CONDUCT.md) — the community contract
 - [Security Policy](SECURITY.md) — private reporting
 - [Commercial License](COMMERCIAL_LICENSE.md) — tiers, payment
 - [Trademark](TRADEMARK.md) — the Marks and forking policy

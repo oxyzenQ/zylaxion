@@ -269,6 +269,18 @@ v80.0.0-alpha.1
 
 ## [Unreleased]
 
+### Added
+
+- night-independent-1: `CODE_OF_CONDUCT.md`, the community conduct
+  contract (the Contributor Covenant 2.0 shape in the house's
+  boring-and-serious register): the pledge, the standards with the
+  AI-generated-spam prohibition, the enforcement ladder, and the one
+  enforcement address — wired into `CONTRIBUTING.md`'s reporting
+  routes, the README's documentation map, and the docs map's
+  contribute path. The support lane stays untouched: Open Collective
+  remains the one public support lane and the public crypto retirement
+  (night-business-1) keeps its word.
+
 ## [v80.5.8] — 2026-11-27
 
 ### Added

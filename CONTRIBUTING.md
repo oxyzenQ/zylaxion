@@ -105,6 +105,9 @@ push:
 ## Reporting
 
 - Bugs and feature requests: GitHub issues.
+- Conduct: the community contract in
+  [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) — reports go to the
+  maintainer address it names.
 - Security: the private channel in [SECURITY.md](SECURITY.md) — never
   a public issue.
 - Licensing: [COMMERCIAL_LICENSE.md](COMMERCIAL_LICENSE.md).
