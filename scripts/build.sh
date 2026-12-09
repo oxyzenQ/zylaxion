@@ -141,8 +141,9 @@ fi
 
 banner "==> [4/5] cargo audit (supply-chain CVE scan)"
 if command -v cargo-audit >/dev/null 2>&1; then
-    # Run cargo-audit against EVERY tracked Cargo.lock (the four-lock
-    # estate, night-zen-1: root, fuzz/, ebpf/, scripts/audit/harness/)
+    # Run cargo-audit against EVERY tracked Cargo.lock (the five-lock
+    # estate, night-zen-1: root, fuzz/, ebpf/, proofs/,
+    # scripts/audit/harness/)
     # — the same surface the Security Audit workflow verifies and the
     # Sunday security sweep classifies, so the local gate can never
     # certify a tree a sibling lock is poisoning.

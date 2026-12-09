@@ -304,6 +304,16 @@ v80.0.0-alpha.1
   `docs/RULES.md`'s lock list healed to the real five surfaces;
   `docs/AXP1-ZnQ.md`'s `git add -A` reference retired.
 
+- night-independent-2 follow-up: the stale four-lock comment drift
+  healed across the live estate — `audit.yml` (both headers),
+  `maintenance.yml`, `scripts/build.sh`, and
+  `scripts/dev/update-deps.sh` now name the real five lock surfaces
+  (root, fuzz/, ebpf/, proofs/, scripts/audit/harness/); every
+  scanner already walked the generic `git ls-files` surface, so the
+  code never drifted, only the comments had. The frozen audit-night
+  records and the released changelog sections quote history and stay
+  untouched, by the tell-once law.
+
 ## [v80.5.8] — 2026-11-27
 
 ### Added

@@ -28,9 +28,9 @@
 # too, but as an advisory pass (a soft skip when the binary is absent);
 # this lane owns the hard verdict (cargo audit --deny warnings: any
 # advisory blocks). The scan surface is every tracked lockfile (the
-# four-lock estate: root, fuzz/, ebpf/, scripts/audit/harness/) — the
-# same surface the maintenance sweep classifies, so the two lanes can
-# never split their verdict on a sibling lock.
+# five-lock estate: root, fuzz/, ebpf/, proofs/, scripts/audit/harness/)
+# — the same surface the maintenance sweep classifies, so the two
+# lanes can never split their verdict on a sibling lock.
 #
 # night-deny-law-1: the workflow now carries the second scanner, the
 # cargo-deny graph gate (deny.toml at the root). The poisoned-patch
@@ -86,11 +86,11 @@ jobs:
         run: cargo install cargo-audit --locked --version 0.23.0
 
       - name: Run cargo audit
-        # The four-lock estate (night-zen-1): a root-only scan left
-        # fuzz/, ebpf/ and scripts/audit/harness/ unaudited on the
-        # canonical lane — the Sunday security sweep classifies all of
-        # them in the maintenance lane, so the hard verdict covers the
-        # same surface and the lanes cannot split. The list is
+        # The five-lock estate (night-zen-1): a root-only scan left
+        # fuzz/, ebpf/, proofs/ and scripts/audit/harness/ unaudited on
+        # the canonical lane — the Sunday security sweep classifies all
+        # of them in the maintenance lane, so the hard verdict covers
+        # the same surface and the lanes cannot split. The list is
         # null-delimited end to end (night-zen-2), and the verdict is
         # fail-fast: the first red lock stops the step with the
         # lockfile named in the echo right above it.
