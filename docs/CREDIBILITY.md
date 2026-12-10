@@ -224,6 +224,25 @@ that never reports its own misses is the one that cannot be trusted.
   law). Lesson recorded: an arm that succeeds is not a merge that
   succeeds — the two are checked against different rule sets, and
   only the live ruleset is the truth.
+- **2026-12-11 — the wall met, measured, and made law: the weekly
+  ship rides one human blessing.** The zero-secret lane's first full
+  arc (PRs #9 and #10) put the estate in front of GitHub's
+  bot-approval wall: both lane pull requests opened with all nine
+  pull_request workflows parked in action_required, actor
+  github-actions[bot], refused until a maintainer releases them. The
+  maintainer released both by the runs API and the arcs diverged
+  instructively: #9's board went all green and the auto-merge bot
+  sat on it for twenty minutes (arm armed, mergeable clean, no
+  disabling event) until the maintainer performed the identical
+  rebase merge by hand; #10, blessed the same way, fired by itself
+  within a minute of green. The zero-touch alternative — a PAT or
+  App secret held by the lane — was weighed the same day and
+  rejected: it would put a long-lived credential back inside a
+  repository that had retired MAINTENANCE_PAT one night earlier.
+  Lesson recorded: the wall is the price of the zero-secret lane,
+  and the estate pays it deliberately — one human blessing per
+  weekly ship, a human name on the dependency bump before it
+  lands.
 
 Everything else the audit swept came back clean: zero
 `TODO`/`FIXME`/`unimplemented` in `src/`, the only `unwrap`/`panic`
