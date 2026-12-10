@@ -18,6 +18,7 @@ and the pre-v10 release notes live next to it in
 
 ## [Released]
 
+v80.6.1
 v80.6.0
 v80.6.0-rc.1
 v80.5.12
@@ -60,6 +61,161 @@ v80.0.0-rc.1
 v80.0.0-beta.2
 v80.0.0-beta.1
 v80.0.0-alpha.1
+
+## [v80.6.1] — 2026-12-10
+
+### Added
+
+- night-independent-1: `CODE_OF_CONDUCT.md`, the community conduct
+  contract (the Contributor Covenant 2.0 shape in the house's
+  boring-and-serious register): the pledge, the standards with the
+  AI-generated-spam prohibition, the enforcement ladder, and the one
+  enforcement address — wired into `CONTRIBUTING.md`'s reporting
+  routes, the README's documentation map, and the docs map's
+  contribute path. The support lane stays untouched: Open Collective
+  remains the one public support lane and the public crypto retirement
+  (night-business-1) keeps its word.
+- night-independent-3: `docs/AUDIT-POLINRIDER-2026-12-10.md`, the
+  PolinRider supply-chain posture classification — the mechanical
+  audit of the campaign's three doors (loader patterns in tracked
+  Python, padded long-line payloads, editor auto-run tasks), the
+  git forensics (zero forced pushes in the event window, the
+  12-commit identity and verification table), the API-verified
+  branch armor (both rulesets' bypass lists EMPTY, non-fast-forward
+  and deletion blocked, the required check named), and the
+  dependency census (no git-URL deps, no wildcards, all five
+  lockfiles committed). Every mechanical check passes; three
+  findings are reported in its register (signature enforcement
+  absent, zero approval count by design, the Actions-permission
+  toggle not remotely readable), all owner jurisdiction.
+
+### Changed
+
+- night-independent-2: the weekly dependency lane's write surface is
+  scope-locked to the deps contract, the zejtron staging wall ported:
+  a strict diff allow-list (every workspace `Cargo.lock`,
+  `ebpf-prebuilt/`, `repos-for-ci/` — tracked modifications and
+  untracked additions alike) fails the lane loud on anything else
+  before a byte stages, staging is exact-path on the same three
+  surfaces (never `git add -A` again, the 9708883 staging-leak law),
+  and the push rebases onto the fetched main tip first (the
+  night-zen-lts-2 self-heal — an owner push landing mid-run used to
+  kill the weekly lane non-fast-forward with no recovery until the
+  next Sunday). Verified by a nine-scenario behavioral harness run
+  against the exact shipped run-block bytes (allow-listed surface,
+  rogue tracked edit, rogue untracked file, ignored build output,
+  empty diff, catalog-only, retired-object deletion, the mid-run
+  rebase, and the sentinel note riding the commit body) plus the
+  CI-pinned yamllint 1.38.0 and actionlint 1.7.7. Docs synced:
+  `docs/MAINTENANCE.md` carries the lane contract, the scope lock,
+  and the `MAINTENANCE_PAT` secret row it had drifted without;
+  `docs/RULES.md`'s lock list healed to the real five surfaces;
+  `docs/AXP1-ZnQ.md`'s `git add -A` reference retired.
+
+- night-independent-2 follow-up: the stale four-lock comment drift
+  healed across the live estate — `audit.yml` (both headers),
+  `maintenance.yml`, `scripts/build.sh`, and
+  `scripts/dev/update-deps.sh` now name the real five lock surfaces
+  (root, fuzz/, ebpf/, proofs/, scripts/audit/harness/); every
+  scanner already walked the generic `git ls-files` surface, so the
+  code never drifted, only the comments had. The frozen audit-night
+  records and the released changelog sections quote history and stay
+  untouched, by the tell-once law.
+- night-independent-4: the weekly dependency lane re-ships as a
+  zero-secret pull request — the owner retired the MAINTENANCE_PAT
+  secret and emptied both rulesets' bypass lists (2026-12-10), and
+  the lane follows: a dated branch push, the pull request, a gate
+  dispatch onto the branch (workflow_dispatch is the one event the
+  per-run GITHUB_TOKEN may fire, and it is what puts the required
+  check `build.sh check-all -q` on the PR head), and the platform
+  auto-merge (squash) — no actor, no secret, no bypass; the
+  night-zen-lts-2 rebase self-heal, the AXP1-ZnQ verdict, the
+  scope wall and the exact-path staging ride unchanged. A
+  post-merge witness job confirms the merge and dispatches the gate
+  onto main when the merge commit carries no check runs. The
+  credential preflight retired with the credential (the
+  GITHUB_TOKEN can be neither missing nor expired); its replacement
+  fail-fasts the ship shape's moving parts, and the ship step's
+  error path names the one repository prerequisite — the Actions
+  "create and approve pull requests" setting. Docs synced:
+  `docs/MAINTENANCE.md` (the ship paragraph, the secrets table's
+  retired row), `docs/CREDIBILITY.md` (the 2026-12-10 era entry);
+  the released changelog sections quote history and stay untouched.
+- night-independent-5: the serde family law lands as real
+  enforcement across the five-lock estate — the owner watched the
+  weekly lane bump serde 1.0.229 -> 1.0.230 (commit 096fea9) under a
+  ban he had already declared, and the honest answer is that the
+  first-party ban held (zero serde in any manifest or source since
+  night-improve-23) while three upstream chains kept carrying the
+  family transitively: the cpal Android audio chain (root and
+  harness locks, ndk -> ... -> toml_datetime -> serde_core/
+  serde_derive, inert on every Linux build), aya-build ->
+  cargo_metadata (ebpf lock, host-side build probe, never compiled
+  into the shipped object), and proptest -> bit-set/bit-vec ->
+  serde/borsh (proofs lock, detached publish=false dev instrument).
+  The enforcement: deny.toml bans serde and serde_json by name for
+  the root resolve (the audit.yml hard gate and check-all's [5/5]
+  step now fail on any arrival), and scripts/gates/check-dep-bans.sh
+  (gate-keepers section 17) reads every tracked Cargo.lock and
+  admits the family only where a member is REACHABLE from the named
+  root cause — the zejtron presence-guard strengthened into a
+  reachability guard over a (name, version)-keyed graph, because a
+  direct serde dependency in a detached workspace does not remove
+  the carve-out's root cause from the lock (presence passes while
+  the contract is already violated), and a smuggled second version
+  beside a legit passenger hides behind a name-keyed graph; the gate
+  fails closed on ambiguous lockfile edges and was proven against
+  four negative shapes (fuzz arrival, root serde_json, the zejtron
+  blind spot, the second-version smuggle). Docs synced: README's
+  doctrine section (the documented exception becomes the enforced
+  carve-out map), Cargo.toml's dependency history note,
+  `docs/MAINTENANCE.md` (the gate table's section 17 row, the
+  weekly lane's family-law paragraph).
+- night-independent-4 follow-up: the weekly lane's auto-merge arm
+  rides rebase inside the ruleset's merge-method law, and red lanes
+  close themselves — the first zero-secret weekly pull request
+  (#7, 2026-12-10) armed `gh pr merge --auto --squash` against a
+  main-quality ruleset that allows merge and rebase only: the arm
+  succeeds (the repository still permits squash globally), the
+  dispatched required check went green, and the platform then
+  refused the only method it had been given — the pull request
+  stood armed and green-checked for forty minutes until the owner
+  closed it by hand, the manual chore the zero-secret conversion
+  exists to abolish. The arm now rides rebase (the method the
+  estate's internal research pull requests already merge through;
+  the single-commit contract holds — the branch commit carries the
+  notes in its body and the rebase merge replays it intact, so the
+  squash-only `--body` override retired with the method), and the
+  post-merge witness became the post-ship witness: inside a wall
+  sized to outlive the check job's own fifteen-minute ceiling it
+  watches for both endings — on merge it confirms and dispatches
+  the gate onto main as before, on a red required-check conclusion
+  it closes the pull request and deletes its branch (the owner's
+  zero-parked-PR law; a red head can never merge). Docs synced:
+  `docs/MAINTENANCE.md` (the ship paragraph),
+  `docs/CREDIBILITY.md` (the dated ledger entry); the released
+  changelog sections quote history and stay untouched.
+- night-independent-4 law: the weekly ship's bot-approval wall is
+  written law — the first full zero-secret arc (PRs #9 and #10) met
+  GitHub's escalation control head on: a pull request authored and
+  pushed by github-actions[bot] parks all nine pull_request
+  workflows in action_required until a maintainer releases them,
+  and the estate found no setting that bypasses it. The answer is
+  the blessing, not the credential: one human approval per weekly
+  ship releases the full nine-gate suite on the head, and from the
+  blessing on the ship is fully automatic (green board, platform
+  rebase merge, branch deleted, post-ship witness). The witnessed
+  fallback is law too: a green, armed, unmerged lane PR the bot
+  sits on (#9 sat twenty minutes, no disabling event) receives the
+  identical rebase merge by hand after a fair window — the law is
+  the method, never the actor; #10 fired untouched within a minute
+  of green. The PAT-in-lane zero-touch alternative was weighed and
+  rejected the same day: it re-introduces a long-lived credential
+  the 2026-12-10 retirement abolished. Docs synced:
+  `docs/MAINTENANCE.md` (the blessing law and the stall runbook in
+  the ship paragraph), `docs/CREDIBILITY.md` (the dated ledger
+  entry); the released changelog sections quote history and stay
+  untouched.
 
 ## [v80.6.0-rc.1] — 2026-12-08
 
@@ -268,159 +424,6 @@ v80.0.0-alpha.1
   rewrite.
 
 ## [Unreleased]
-
-### Added
-
-- night-independent-1: `CODE_OF_CONDUCT.md`, the community conduct
-  contract (the Contributor Covenant 2.0 shape in the house's
-  boring-and-serious register): the pledge, the standards with the
-  AI-generated-spam prohibition, the enforcement ladder, and the one
-  enforcement address — wired into `CONTRIBUTING.md`'s reporting
-  routes, the README's documentation map, and the docs map's
-  contribute path. The support lane stays untouched: Open Collective
-  remains the one public support lane and the public crypto retirement
-  (night-business-1) keeps its word.
-- night-independent-3: `docs/AUDIT-POLINRIDER-2026-12-10.md`, the
-  PolinRider supply-chain posture classification — the mechanical
-  audit of the campaign's three doors (loader patterns in tracked
-  Python, padded long-line payloads, editor auto-run tasks), the
-  git forensics (zero forced pushes in the event window, the
-  12-commit identity and verification table), the API-verified
-  branch armor (both rulesets' bypass lists EMPTY, non-fast-forward
-  and deletion blocked, the required check named), and the
-  dependency census (no git-URL deps, no wildcards, all five
-  lockfiles committed). Every mechanical check passes; three
-  findings are reported in its register (signature enforcement
-  absent, zero approval count by design, the Actions-permission
-  toggle not remotely readable), all owner jurisdiction.
-
-### Changed
-
-- night-independent-2: the weekly dependency lane's write surface is
-  scope-locked to the deps contract, the zejtron staging wall ported:
-  a strict diff allow-list (every workspace `Cargo.lock`,
-  `ebpf-prebuilt/`, `repos-for-ci/` — tracked modifications and
-  untracked additions alike) fails the lane loud on anything else
-  before a byte stages, staging is exact-path on the same three
-  surfaces (never `git add -A` again, the 9708883 staging-leak law),
-  and the push rebases onto the fetched main tip first (the
-  night-zen-lts-2 self-heal — an owner push landing mid-run used to
-  kill the weekly lane non-fast-forward with no recovery until the
-  next Sunday). Verified by a nine-scenario behavioral harness run
-  against the exact shipped run-block bytes (allow-listed surface,
-  rogue tracked edit, rogue untracked file, ignored build output,
-  empty diff, catalog-only, retired-object deletion, the mid-run
-  rebase, and the sentinel note riding the commit body) plus the
-  CI-pinned yamllint 1.38.0 and actionlint 1.7.7. Docs synced:
-  `docs/MAINTENANCE.md` carries the lane contract, the scope lock,
-  and the `MAINTENANCE_PAT` secret row it had drifted without;
-  `docs/RULES.md`'s lock list healed to the real five surfaces;
-  `docs/AXP1-ZnQ.md`'s `git add -A` reference retired.
-
-- night-independent-2 follow-up: the stale four-lock comment drift
-  healed across the live estate — `audit.yml` (both headers),
-  `maintenance.yml`, `scripts/build.sh`, and
-  `scripts/dev/update-deps.sh` now name the real five lock surfaces
-  (root, fuzz/, ebpf/, proofs/, scripts/audit/harness/); every
-  scanner already walked the generic `git ls-files` surface, so the
-  code never drifted, only the comments had. The frozen audit-night
-  records and the released changelog sections quote history and stay
-  untouched, by the tell-once law.
-- night-independent-4: the weekly dependency lane re-ships as a
-  zero-secret pull request — the owner retired the MAINTENANCE_PAT
-  secret and emptied both rulesets' bypass lists (2026-12-10), and
-  the lane follows: a dated branch push, the pull request, a gate
-  dispatch onto the branch (workflow_dispatch is the one event the
-  per-run GITHUB_TOKEN may fire, and it is what puts the required
-  check `build.sh check-all -q` on the PR head), and the platform
-  auto-merge (squash) — no actor, no secret, no bypass; the
-  night-zen-lts-2 rebase self-heal, the AXP1-ZnQ verdict, the
-  scope wall and the exact-path staging ride unchanged. A
-  post-merge witness job confirms the merge and dispatches the gate
-  onto main when the merge commit carries no check runs. The
-  credential preflight retired with the credential (the
-  GITHUB_TOKEN can be neither missing nor expired); its replacement
-  fail-fasts the ship shape's moving parts, and the ship step's
-  error path names the one repository prerequisite — the Actions
-  "create and approve pull requests" setting. Docs synced:
-  `docs/MAINTENANCE.md` (the ship paragraph, the secrets table's
-  retired row), `docs/CREDIBILITY.md` (the 2026-12-10 era entry);
-  the released changelog sections quote history and stay untouched.
-- night-independent-5: the serde family law lands as real
-  enforcement across the five-lock estate — the owner watched the
-  weekly lane bump serde 1.0.229 -> 1.0.230 (commit 096fea9) under a
-  ban he had already declared, and the honest answer is that the
-  first-party ban held (zero serde in any manifest or source since
-  night-improve-23) while three upstream chains kept carrying the
-  family transitively: the cpal Android audio chain (root and
-  harness locks, ndk -> ... -> toml_datetime -> serde_core/
-  serde_derive, inert on every Linux build), aya-build ->
-  cargo_metadata (ebpf lock, host-side build probe, never compiled
-  into the shipped object), and proptest -> bit-set/bit-vec ->
-  serde/borsh (proofs lock, detached publish=false dev instrument).
-  The enforcement: deny.toml bans serde and serde_json by name for
-  the root resolve (the audit.yml hard gate and check-all's [5/5]
-  step now fail on any arrival), and scripts/gates/check-dep-bans.sh
-  (gate-keepers section 17) reads every tracked Cargo.lock and
-  admits the family only where a member is REACHABLE from the named
-  root cause — the zejtron presence-guard strengthened into a
-  reachability guard over a (name, version)-keyed graph, because a
-  direct serde dependency in a detached workspace does not remove
-  the carve-out's root cause from the lock (presence passes while
-  the contract is already violated), and a smuggled second version
-  beside a legit passenger hides behind a name-keyed graph; the gate
-  fails closed on ambiguous lockfile edges and was proven against
-  four negative shapes (fuzz arrival, root serde_json, the zejtron
-  blind spot, the second-version smuggle). Docs synced: README's
-  doctrine section (the documented exception becomes the enforced
-  carve-out map), Cargo.toml's dependency history note,
-  `docs/MAINTENANCE.md` (the gate table's section 17 row, the
-  weekly lane's family-law paragraph).
-- night-independent-4 follow-up: the weekly lane's auto-merge arm
-  rides rebase inside the ruleset's merge-method law, and red lanes
-  close themselves — the first zero-secret weekly pull request
-  (#7, 2026-12-10) armed `gh pr merge --auto --squash` against a
-  main-quality ruleset that allows merge and rebase only: the arm
-  succeeds (the repository still permits squash globally), the
-  dispatched required check went green, and the platform then
-  refused the only method it had been given — the pull request
-  stood armed and green-checked for forty minutes until the owner
-  closed it by hand, the manual chore the zero-secret conversion
-  exists to abolish. The arm now rides rebase (the method the
-  estate's internal research pull requests already merge through;
-  the single-commit contract holds — the branch commit carries the
-  notes in its body and the rebase merge replays it intact, so the
-  squash-only `--body` override retired with the method), and the
-  post-merge witness became the post-ship witness: inside a wall
-  sized to outlive the check job's own fifteen-minute ceiling it
-  watches for both endings — on merge it confirms and dispatches
-  the gate onto main as before, on a red required-check conclusion
-  it closes the pull request and deletes its branch (the owner's
-  zero-parked-PR law; a red head can never merge). Docs synced:
-  `docs/MAINTENANCE.md` (the ship paragraph),
-  `docs/CREDIBILITY.md` (the dated ledger entry); the released
-  changelog sections quote history and stay untouched.
-- night-independent-4 law: the weekly ship's bot-approval wall is
-  written law — the first full zero-secret arc (PRs #9 and #10) met
-  GitHub's escalation control head on: a pull request authored and
-  pushed by github-actions[bot] parks all nine pull_request
-  workflows in action_required until a maintainer releases them,
-  and the estate found no setting that bypasses it. The answer is
-  the blessing, not the credential: one human approval per weekly
-  ship releases the full nine-gate suite on the head, and from the
-  blessing on the ship is fully automatic (green board, platform
-  rebase merge, branch deleted, post-ship witness). The witnessed
-  fallback is law too: a green, armed, unmerged lane PR the bot
-  sits on (#9 sat twenty minutes, no disabling event) receives the
-  identical rebase merge by hand after a fair window — the law is
-  the method, never the actor; #10 fired untouched within a minute
-  of green. The PAT-in-lane zero-touch alternative was weighed and
-  rejected the same day: it re-introduces a long-lived credential
-  the 2026-12-10 retirement abolished. Docs synced:
-  `docs/MAINTENANCE.md` (the blessing law and the stall runbook in
-  the ship paragraph), `docs/CREDIBILITY.md` (the dated ledger
-  entry); the released changelog sections quote history and stay
-  untouched.
 
 ## [v80.5.8] — 2026-11-27
 
