@@ -72,6 +72,23 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7, night-improve-8 SHA pin
         with:
+          # night-independent-6: pull_request context checks out the
+          # PR's own head commit, never GitHub's synthetic merge
+          # preview. The preview commit carries GitHub's own
+          # signature, and the pinned-maintainer D5 lane (build/gpg.rs)
+          # reads any signature the pin does not cover as the no-key
+          # tamper shape — the tamper-sig probe's control arm demands
+          # AUTHENTIC from a gpgsig-bearing HEAD, so every pull
+          # request's gate went red on the preview while the same
+          # content's session head passed the identical probe on
+          # dispatch (verified live on PR #4: merge API 405 naming the
+          # expected check beside a green dispatch run, then a red
+          # pull_request run failing D5 on the preview). The
+          # session-authored head is unsigned and takes the probe's
+          # honest UNSIGNED (5/6) arm. Merge cleanliness stays
+          # covered: the escort rebases every staged branch onto main
+          # and the platform rebase-merge refuses a dirty merge.
+          ref: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.ref }}
           # night-dragon-maintenance-6: the checkout token never
           # outlives this step — no later step can read it back.
           persist-credentials: false
@@ -247,6 +264,10 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7, night-improve-8 SHA pin
         with:
+          # night-independent-6: same head-commit law as the check
+          # job above — both lanes must build the commit the session
+          # authored, never the platform-signed preview.
+          ref: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.ref }}
           # night-dragon-maintenance-6: the checkout token never
           # outlives this step — no later step can read it back.
           persist-credentials: false
