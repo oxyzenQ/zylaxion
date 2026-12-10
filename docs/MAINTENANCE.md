@@ -130,6 +130,7 @@ sections. The sections and their home gates:
 | 14 | Package size cap (the crates.io 413 law) | `scripts/gates/check-package-size.sh` |
 | 15 | Evidence hashes (IP-EVIDENCE, three hash lanes) | `scripts/gates/check-evidence-hashes.sh` |
 | 16 | Prebuilt eBPF parity (the freshness contract's push-time arm) | `scripts/gates/check-prebuilt-parity.sh` |
+| 17 | Dependency bans (the serde family law, reachability-guarded carve-outs) | `scripts/gates/check-dep-bans.sh` |
 
 A new gate joins this table and the orchestrator in the same commit —
 a gate that is not wired is a wish, not a gate.
@@ -207,7 +208,16 @@ a silent green), and the final verdict step is the job's only exit-1
 point so fixable bumps always land before the red is raised. The
 canonical push lane (`audit.yml`) and the local gatekeeper
 (`scripts/build.sh check-all`) scan the same five-lock surface, so no
-lane can certify a tree a sibling lock is poisoning. The scan-only
+lane can certify a tree a sibling lock is poisoning. Since
+night-independent-5 the family law rides the same surface: `deny.toml`
+bans serde/serde_json by name for the root resolve (cargo-deny in the
+required check and the audit lane), and gate-keepers section 17
+(`scripts/gates/check-dep-bans.sh`) guards the three upstream carve-outs
+(ndk / aya-build / proptest) in every tracked lock — the weekly lane's
+PR rides both verdicts, so a serde expansion fails the gate before the
+auto-merge, and the family's version bumps the owner watched in the
+weekly diffs are, by construction, the only movement the law still
+allows: upstream passengers inside their guarded chains. The scan-only
 dispatch (`scan_only`, the zejtron night-supply-1 red button) runs the
 whole verdict on the committed tree any day of the week and ships
 nothing — no update, no checks, no commit.

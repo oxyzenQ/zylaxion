@@ -108,22 +108,38 @@ registry index before extraction.
 `input_event()` path directly via the embedded eBPF object. It does not
 grab the device, and it does not interfere with other consumers.
 
-### serde_core / serde_derive: documented exception
+### The serde family law: three upstream chains, shape-guarded
 
-The lockfile carries `serde_core` and `serde_derive` via the
-Android-only cpal chain. `cargo tree` reports zero serde crates on
-Linux builds — the crates are inert on the shipped Linux shape.
-Cargo.lock records the full cross-target resolve graph, which is why
-the pair appears in the lockfile at all while staying out of every
-Linux build. The audit harness under `scripts/audit/harness/` rides
-its own lockfile, and its resolve carries the identical pair through
-the identical chain (`cpal -> ndk -> num_enum -> num_enum_derive ->
-proc-macro-crate -> toml_edit -> toml_datetime -> serde_core`) with
-the same zero-on-Linux verdict — the exception covers both locks.
-A `deny.toml` name-ban is not enforced for the pair because it would
-block the Android lane this project ships: the exception is documented
-rather than enforced, and the honest posture is "0 serde on Linux,
-inert transitive in the lockfile via Android."
+The first-party ban has held since night-improve-23: no zylaxion
+manifest, source file or shipped binary depends on serde — the daemon
+IPC died and with it the last reason to serialize anything. What the
+lockfile estate still carries is three UPSTREAM chains, mapped
+exactly and guarded since night-independent-5:
+
+- **the Android-only audio chain** (root `Cargo.lock` and the audit
+  harness lock): `cpal -> ndk -> num_enum -> num_enum_derive ->
+  proc-macro-crate -> toml_edit -> toml_datetime -> serde_core/
+  serde_derive` — inert on every Linux build, lockfile-only
+  cross-target resolve surface;
+- **the eBPF build probe** (`ebpf/Cargo.lock`): aya-ebpf's
+  build-dependency `aya-build -> cargo_metadata -> serde/serde_json` —
+  host-side build tooling, never compiled into the shipped
+  bpfel-unknown-none object; removing it means forking aya, rejected;
+- **the proofs graph** (`proofs/Cargo.lock`): `proptest -> bit-set ->
+  bit-vec -> serde/borsh` — a detached `publish = false` dev
+  instrument, never shipped in any binary.
+
+The law is enforced now, not just documented. `deny.toml` bans
+`serde` and `serde_json` by name in the root resolve — the Security
+Audit workflow's hard gate (and `check-all`'s [5/5] step) fails the
+moment either enters the root graph. `scripts/gates/check-dep-bans.sh`
+(gate-keepers section 17) reads every tracked `Cargo.lock` and admits
+the family only where a family crate is REACHABLE from the named root
+cause (`ndk`, `aya-build`, `proptest`): a direct dependency anywhere,
+a second version smuggled beside a legit passenger, `serde`/
+`serde_json` in the audio locks, or any arrival in a lock without a
+carve-out (the fuzz lock, any future lock) fails the gate. The
+weekly lane's pull requests ride the same verdicts.
 
 **The graph gate (night-deny-law-1).** The `deny.toml` at the repo
 root enforces the other axis — where every crate comes from, not
@@ -135,14 +151,15 @@ registries are denied by default — a git dep is one force-push away
 from rewriting the code the lockfile appears to pin, the
 poisoned-patch class no advisory database catches on day zero —
 yanked lockfile entries fail the gate, and wildcard requirements are
-refused. The serde name-ban above stays the documented exception; the
-source gate is where the supply chain actually closes.
+refused. The name axis now exists too (serde/serde_json above); the
+source gate is where the rest of the supply chain closes.
 
 Verify the claim yourself:
 
 ```bash
 cargo tree 2>/dev/null | grep -i serde    # empty on Linux
 grep -c 'name = "serde' Cargo.lock        # 2 (serde_core, serde_derive)
+bash scripts/gates/check-dep-bans.sh      # clean: three guarded chains
 ```
 
 ### vs traditional tools
