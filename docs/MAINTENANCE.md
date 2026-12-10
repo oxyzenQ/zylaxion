@@ -288,6 +288,42 @@ one hard prerequisite is the repository setting "Allow GitHub
 Actions to create and approve pull requests" (Settings > Actions >
 General) — its error path names the exact remediation.
 
+The lane's second platform law was met, measured, and made law with
+the first live arc (2026-12-11, PRs #9 and #10): a pull request
+authored and pushed by github-actions[bot] opens behind the
+bot-approval wall — GitHub parks every pull_request workflow such a
+PR triggers in action_required and holds each one there until a
+maintainer releases it, escalation control the estate found no
+setting to bypass (a compromised workflow must never be able to
+open a PR and then green-light its own runs). The required check
+never depended on the parked runs — the lane's own dispatch puts it
+on the head — but the estate chooses the honest shape anyway: the
+weekly ship rides one human blessing. The maintainer releases the
+parked gates (the PR's awaiting-approval banner, or the runs API),
+the full nine-gate suite re-proves the head beside the dispatched
+check, and from the blessing on the ship is fully automatic: green
+board, platform rebase merge, branch deleted, post-ship witness.
+The zero-touch alternative was weighed and rejected the same day —
+a PAT or App token held as a lane secret would let the lane author
+its own pull requests as a write-capable identity and skip the
+wall, at the price of a long-lived credential back inside a
+repository that had retired MAINTENANCE_PAT one night earlier.
+The wall is the cost of the zero-secret lane, and one blessing per
+weekly ship — a human name on the dependency bump before it lands —
+is the price the estate pays gladly.
+
+The runbook's one witnessed failure shape: the auto-merge bot can
+sit on a green board. PR #9 went all green, armed and clean, and
+the bot held it for twenty minutes — no disabling event, no
+merge — until the maintainer performed the identical rebase merge
+by hand (the merge-method law untouched either way, the
+single-commit contract holding, the post-ship witness still
+confirming the result); PR #10 ran the same arc untouched and
+fired within a minute of the green board. A maintainer facing a
+green, armed, unmerged lane PR gives the bot a fair window and
+then performs the rebase merge by hand — the law is the method,
+never the actor.
+
 ## The root-owned pycache trap (the zelynic incident, documented)
 
 Anatomy of the incident (observed on the zelynic sibling, recorded

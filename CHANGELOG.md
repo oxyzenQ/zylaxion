@@ -400,6 +400,27 @@ v80.0.0-alpha.1
   `docs/MAINTENANCE.md` (the ship paragraph),
   `docs/CREDIBILITY.md` (the dated ledger entry); the released
   changelog sections quote history and stay untouched.
+- night-independent-4 law: the weekly ship's bot-approval wall is
+  written law — the first full zero-secret arc (PRs #9 and #10) met
+  GitHub's escalation control head on: a pull request authored and
+  pushed by github-actions[bot] parks all nine pull_request
+  workflows in action_required until a maintainer releases them,
+  and the estate found no setting that bypasses it. The answer is
+  the blessing, not the credential: one human approval per weekly
+  ship releases the full nine-gate suite on the head, and from the
+  blessing on the ship is fully automatic (green board, platform
+  rebase merge, branch deleted, post-ship witness). The witnessed
+  fallback is law too: a green, armed, unmerged lane PR the bot
+  sits on (#9 sat twenty minutes, no disabling event) receives the
+  identical rebase merge by hand after a fair window — the law is
+  the method, never the actor; #10 fired untouched within a minute
+  of green. The PAT-in-lane zero-touch alternative was weighed and
+  rejected the same day: it re-introduces a long-lived credential
+  the 2026-12-10 retirement abolished. Docs synced:
+  `docs/MAINTENANCE.md` (the blessing law and the stall runbook in
+  the ship paragraph), `docs/CREDIBILITY.md` (the dated ledger
+  entry); the released changelog sections quote history and stay
+  untouched.
 
 ## [v80.5.8] — 2026-11-27
 
