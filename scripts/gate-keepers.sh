@@ -107,6 +107,14 @@
 #       the toolchain pin, the version mirror, the phantom-pin sweep,
 #       and the CO-RE posture row, fail-closed; honest-skips without
 #       b3sum locally, the CI seat installs the pinned tool)
+#   17. Dependency bans (night-independent-5 —
+#       scripts/gates/check-dep-bans.sh: the serde family law across
+#       every tracked Cargo.lock - banned everywhere except the three
+#       reachability-guarded upstream carve-outs (ndk for the root
+#       and harness Android audio chains, aya-build for the ebpf
+#       build probe, proptest for the detached proofs instrument);
+#       deny.toml's name bans carry the root resolve, this seat
+#       carries the detached workspaces cargo-deny never sees)
 #
 # Usage:
 #   bash scripts/gate-keepers.sh             # full gate run
@@ -351,6 +359,19 @@ else
         echo "tool so this lane never sleeps on a push (or run:"
         echo "./scripts/dev/bootstrap-ebpf.sh)."
 fi
+
+# ── 17. Dependency bans (night-independent-5: the serde family law) ──────
+#        The first-party ban held since night-improve-23 becomes a
+#        gate: the serde family may not appear in any tracked
+#        Cargo.lock outside its three upstream chains, and inside
+#        those locks only as a passenger REACHABLE from the named
+#        root cause (a direct dependency anywhere, a second smuggled
+#        version beside a legit passenger, or any arrival in a lock
+#        without a carve-out - including the root, where serde and
+#        serde_json are banned outright by deny.toml too - is a
+#        finding, fail-closed on ambiguous lock edges).
+run_section 17 "Dependency bans" \
+        bash scripts/gates/check-dep-bans.sh
 
 # ── Verdict ─────────────────────────────────────────────────────────────
 echo ""

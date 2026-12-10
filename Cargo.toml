@@ -277,6 +277,12 @@ libc = "0.2"
 # serde_json died with the daemon IPC (there is no protocol left to
 # serialize), and the libinput `input` crate died with the seat capture —
 # the kernel-side eBPF tap replaced it.
+# night-independent-5: that held ban is enforced law now, not just
+# history — deny.toml bans serde/serde_json by name for the root
+# resolve, and scripts/gates/check-dep-bans.sh (gate-keepers section
+# 17) shape-guards the three upstream chains (ndk / aya-build /
+# proptest) that still carry the family transitively in the five
+# tracked locks.
 
 # night-improve-29: alsa-sys rides the tree as cpal's own pin — the
 # same 0.4.0 resolves (night-dinner-10: moved in lockstep from the

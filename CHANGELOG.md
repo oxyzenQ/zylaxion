@@ -346,6 +346,36 @@ v80.0.0-alpha.1
   `docs/MAINTENANCE.md` (the ship paragraph, the secrets table's
   retired row), `docs/CREDIBILITY.md` (the 2026-12-10 era entry);
   the released changelog sections quote history and stay untouched.
+- night-independent-5: the serde family law lands as real
+  enforcement across the five-lock estate — the owner watched the
+  weekly lane bump serde 1.0.229 -> 1.0.230 (commit 096fea9) under a
+  ban he had already declared, and the honest answer is that the
+  first-party ban held (zero serde in any manifest or source since
+  night-improve-23) while three upstream chains kept carrying the
+  family transitively: the cpal Android audio chain (root and
+  harness locks, ndk -> ... -> toml_datetime -> serde_core/
+  serde_derive, inert on every Linux build), aya-build ->
+  cargo_metadata (ebpf lock, host-side build probe, never compiled
+  into the shipped object), and proptest -> bit-set/bit-vec ->
+  serde/borsh (proofs lock, detached publish=false dev instrument).
+  The enforcement: deny.toml bans serde and serde_json by name for
+  the root resolve (the audit.yml hard gate and check-all's [5/5]
+  step now fail on any arrival), and scripts/gates/check-dep-bans.sh
+  (gate-keepers section 17) reads every tracked Cargo.lock and
+  admits the family only where a member is REACHABLE from the named
+  root cause — the zejtron presence-guard strengthened into a
+  reachability guard over a (name, version)-keyed graph, because a
+  direct serde dependency in a detached workspace does not remove
+  the carve-out's root cause from the lock (presence passes while
+  the contract is already violated), and a smuggled second version
+  beside a legit passenger hides behind a name-keyed graph; the gate
+  fails closed on ambiguous lockfile edges and was proven against
+  four negative shapes (fuzz arrival, root serde_json, the zejtron
+  blind spot, the second-version smuggle). Docs synced: README's
+  doctrine section (the documented exception becomes the enforced
+  carve-out map), Cargo.toml's dependency history note,
+  `docs/MAINTENANCE.md` (the gate table's section 17 row, the
+  weekly lane's family-law paragraph).
 
 ## [v80.5.8] — 2026-11-27
 

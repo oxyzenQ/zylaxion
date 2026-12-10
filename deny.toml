@@ -22,17 +22,28 @@
 [graph]
 # The full resolve graph is checked, cross-target: the Android-only
 # cpal chain (cpal -> ndk -> num_enum -> serde_core) stays visible in
-# the verdict, not filtered away — the serde exception is documented
-# in the README doctrine precisely because the graph keeps showing it.
+# the verdict, not filtered away — the carve-out is documented and
+# enforced (README doctrine + scripts/gates/check-dep-bans.sh)
+# precisely because the graph keeps showing it.
 # Features follow the default resolve: the shipped Linux shape.
 
 [bans]
-# No crate is banned by name. The Android resolve carries serde_core
-# and serde_derive through cpal's ndk chain; a name ban would block
-# the lane this project ships (the documented README exception). The
-# enforcement axis here is WHERE a crate comes from, not WHICH crates
-# exist — see [sources].
-deny = []
+# night-independent-5 (the zejtron family law, ported to the audio
+# estate): serde and serde_json are banned BY NAME in the root
+# resolve. The first-party ban has held since night-improve-23
+# (serde and serde_json died with the daemon IPC — no JSON lane
+# exists anywhere in the tree), and neither name is in the root
+# lock today; the name bans turn that held law into a tripwire, so
+# a future transitive arrival fails this gate loudly instead of
+# riding the weekly lane silently. serde_core and serde_derive
+# CANNOT be banned here — the Android resolve carries them through
+# cpal's ndk chain (the documented README carve-out), and a name ban
+# would block the lane this project ships. Their shape law, and the
+# full family law for the detached ebpf/proofs/harness workspaces
+# cargo-deny never sees, live in scripts/gates/check-dep-bans.sh
+# (gate-keepers section 17): reachability-guarded carve-outs, root
+# causes ndk / aya-build / proptest. The other enforcement axis
+# stays WHERE a crate comes from — see [sources].
 # Duplicate versions are visibility, not a verdict on this graph:
 # warnings keep them listed without blocking the Android chain.
 multiple-versions = "warn"
@@ -40,6 +51,14 @@ multiple-versions = "warn"
 # registry at resolve time — exactly the choice the --locked
 # contract exists to remove. Refused everywhere.
 wildcards = "deny"
+
+[[bans.deny]]
+name = "serde"
+reason = "banned since night-improve-23: the daemon IPC died and no JSON lane exists; an arrival in the root resolve is a supply-chain incident, not an update"
+
+[[bans.deny]]
+name = "serde_json"
+reason = "banned since night-improve-23: no protocol left to serialize; nothing in this tree may move JSON through the serde stack"
 
 [advisories]
 version = 2
