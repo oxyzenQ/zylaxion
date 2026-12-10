@@ -280,6 +280,19 @@ v80.0.0-alpha.1
   contribute path. The support lane stays untouched: Open Collective
   remains the one public support lane and the public crypto retirement
   (night-business-1) keeps its word.
+- night-independent-3: `docs/AUDIT-POLINRIDER-2026-12-10.md`, the
+  PolinRider supply-chain posture classification — the mechanical
+  audit of the campaign's three doors (loader patterns in tracked
+  Python, padded long-line payloads, editor auto-run tasks), the
+  git forensics (zero forced pushes in the event window, the
+  12-commit identity and verification table), the API-verified
+  branch armor (both rulesets' bypass lists EMPTY, non-fast-forward
+  and deletion blocked, the required check named), and the
+  dependency census (no git-URL deps, no wildcards, all five
+  lockfiles committed). Every mechanical check passes; three
+  findings are reported in its register (signature enforcement
+  absent, zero approval count by design, the Actions-permission
+  toggle not remotely readable), all owner jurisdiction.
 
 ### Changed
 
