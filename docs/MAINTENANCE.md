@@ -269,11 +269,19 @@ pull request, dispatches the estate gate onto the branch (a
 GITHUB_TOKEN triggers no workflows, the documented recursion rule;
 workflow_dispatch is the one event it may fire, and it is exactly
 what puts the required check "build.sh check-all -q" on the PR
-head), and arms the platform auto-merge (squash). Green: GitHub
-merges — no actor, no secret, no bypass. Red: the PR sits open and
-the owner's morning tells the story. A post-merge witness job
-confirms the merge and, when the merge commit carries no check
-runs, dispatches the gate onto main — a merge under the
+head), and arms the platform auto-merge (rebase — the merge-method
+law the main-quality ruleset carries allows merge and rebase only,
+and the first zero-secret lane proved it live: PR #7 armed squash
+against that law, stood armed and green-checked for forty minutes
+without a merge, and the owner closed it by hand; the rebase arm
+keeps the single-commit contract the same way — the branch commit
+carries the notes in its body and the platform replays it intact).
+Green: GitHub merges — no actor, no secret, no bypass. Red: the
+post-ship witness closes the pull request and deletes its branch
+(the zero-parked-PR law; a red head can never merge, and the next
+Sunday lane retries with fresh drift). That same witness confirms
+the merge and, when the merge commit carries no check runs,
+dispatches the gate onto main — a merge under the
 github-actions[bot] identity may not fire main's push lanes, and
 the witness settles that by looking, never by betting. The lane's
 one hard prerequisite is the repository setting "Allow GitHub

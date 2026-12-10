@@ -402,8 +402,10 @@ jobs:
           fmt, clippy --all-features, tests and the AXP1-ZnQ verdict
           already ran on this exact tree in the lane, and the required
           check below re-proves it through the estate's own gate.
-          Auto-merge is armed (squash): GitHub merges when the check
-          goes green; a red check leaves this PR open for the owner."
+          Auto-merge is armed (rebase, the ruleset's merge-method
+          law): GitHub merges when the check goes green; a red check
+          closes this PR and deletes its branch (the post-ship
+          witness)."
           if ! pr_url="$(gh pr create --repo "$REPO" --base main \
               --head "$BRANCH" --title "$message" --body "$body" 2>&1)"; then
             echo "::error::the pull request could not be opened: ${pr_url}"
@@ -426,17 +428,23 @@ jobs:
           gh workflow run ci.yml --repo "$REPO" --ref "$BRANCH"
           echo "ship: the gate dispatched onto ${BRANCH}"
           # Arm the platform merge: when the required check goes
-          # green, GitHub squash-merges — no actor, no secret, no
-          # bypass. The notes ride the squash body (the
-          # single-commit contract, unchanged). A red check leaves
-          # the PR open for the owner.
-          if [ -n "$notes" ]; then
-            gh pr merge "$PR_NUMBER" --repo "$REPO" --auto --squash \
-              --body "$notes"
-          else
-            gh pr merge "$PR_NUMBER" --repo "$REPO" --auto --squash
-          fi
-          echo "ship: auto-merge armed - the platform merges on green"
+          # green, GitHub rebase-merges — no actor, no secret, no
+          # bypass. Rebase, not squash (night-independent-4
+          # follow-up): the main-quality ruleset's merge-method law
+          # allows merge and rebase only, and the first zero-secret
+          # lane proved it live — PR #7 armed squash against that
+          # law, stood armed and green-checked for forty minutes
+          # without a merge, and the owner closed it by hand. The
+          # single-commit contract holds unchanged: the branch
+          # commit already carries the notes in its body, and a
+          # rebase merge replays that commit with its message
+          # intact (the squash-only --body override retired with
+          # the method). A red check never merges — the post-ship
+          # witness below closes the pull request and deletes its
+          # branch.
+          gh pr merge "$PR_NUMBER" --repo "$REPO" --auto --rebase
+          echo "ship: auto-merge armed (rebase) - the platform merges"
+          echo "ship: on green; a red check closes the lane through the witness"
 
       # The only exit-1 point of the sweep, `if: always()` so it fires
       # even when clippy or the tests failed above: a missing verdict
@@ -445,34 +453,47 @@ jobs:
         if: always()
         run: python3 scripts/dev/security-sweep.py verdict
 
-  # night-independent-4 (the post-merge witness): the platform
-  # auto-merge completes minutes after the ship job ends, and a merge
-  # performed under the github-actions[bot] identity may not fire
-  # main's push lanes (the same recursion rule the dispatch works
-  # around — an open question the witness settles by looking, never
-  # by betting). Inside its own fifteen-minute wall (night-fly-1) it
-  # confirms the merge; if the merge commit carries no check runs it
-  # dispatches the gate onto main — the estate's witness on the
-  # post-merge tree. It never blocks the lane: a stalled or red PR is
-  # the owner's morning story, already named by the verdict step.
-  post-merge-witness:
+  # night-independent-4 follow-up (the post-ship witness): the
+  # platform auto-merge completes minutes after the ship job ends,
+  # and a merge performed under the github-actions[bot] identity
+  # may not fire main's push lanes (the same recursion rule the
+  # dispatch works around — an open question the witness settles by
+  # looking, never by betting). Inside its own wall it now watches
+  # for BOTH endings of the pull request it opened (the owner's
+  # zero-parked-PR law): on MERGED it confirms the merge and, if
+  # the merge commit carries no check runs, dispatches the gate
+  # onto main — the estate's witness on the post-merge tree; on a
+  # red required-check conclusion it closes the pull request and
+  # deletes its branch — a red head can never merge, and a parked
+  # PR is the manual chore the zero-secret conversion abolished.
+  # It never blocks the lane: an ending past the wall is the
+  # owner's morning story, already named by the verdict step.
+  post-ship-witness:
     needs: update-deps
     if: always() && inputs.scan_only != true && needs.update-deps.outputs.pr_number != ''
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    # Sized to outlive the gate it watches: the check job's own
+    # fifteen-minute ceiling plus the platform's merge latency — a
+    # witness that dies before the check concludes parks the exact
+    # red pull request it exists to close.
+    timeout-minutes: 20
     permissions:
       actions: write
-      contents: read
-      pull-requests: read
+      contents: write
+      pull-requests: write
     steps:
-      - name: Confirm the merge and witness main
+      - name: Witness both endings (merge on green, close on red)
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
           PR_NUMBER: ${{ needs.update-deps.outputs.pr_number }}
         run: |
           set -Eeuo pipefail
-          deadline=$(( $(date +%s) + 750 ))
+          # The wall: the gate's fifteen-minute ceiling plus the
+          # platform's merge latency, inside the job's twenty.
+          deadline=$(( $(date +%s) + 1050 ))
+          head_sha="$(gh pr view "$PR_NUMBER" --repo "$REPO" \
+            --json headRefOid --jq '.headRefOid')"
           merged_sha=""
           while [ "$(date +%s)" -lt "$deadline" ]; do
             state="$(gh pr view "$PR_NUMBER" --repo "$REPO" \
@@ -482,12 +503,48 @@ jobs:
                 --json mergeCommit --jq '.mergeCommit.oid')"
               break
             fi
+            if [ "$state" = "CLOSED" ]; then
+              echo "witness: the pull request closed without a merge -"
+              echo "witness: an actor already ended this lane; nothing to watch"
+              exit 0
+            fi
+            # The required check's latest verdict on the PR head —
+            # the same single check the ruleset makes the merge
+            # authority. A red conclusion on this head can never
+            # merge, so the red path does not wait for the wall.
+            # The fetch is failure-tolerant: a transient API error
+            # reads as pending and the next iteration retries — a
+            # polling witness must not die on one dead answer.
+            verdict="$(curl -s \
+              -H "Authorization: Bearer $GH_TOKEN" \
+              -H "Accept: application/vnd.github+json" \
+              "https://api.github.com/repos/${REPO}/commits/${head_sha}/check-runs" \
+              --get --data-urlencode "check_name=build.sh check-all -q" \
+              | jq -r '.check_runs | sort_by(.started_at) | last
+                        | if . == null then "absent none"
+                          else "\(.status) \(.conclusion)" end' \
+              || true)"
+            if [ "${verdict%% *}" = "completed" ]; then
+              if [ "${verdict##* }" != "success" ]; then
+                gh pr close "$PR_NUMBER" --repo "$REPO" --delete-branch
+                echo "witness: the required check concluded" \
+                     "${verdict##* }; pull request #${PR_NUMBER} closed"
+                echo "witness: and its branch deleted - the next Sunday lane"
+                echo "witness: retries with fresh drift"
+                exit 0
+              fi
+              # Green: the platform merge stands armed — keep
+              # watching for the MERGED state at the loop head.
+              :
+            fi
             sleep 30
           done
           if [ -z "$merged_sha" ]; then
-            echo "witness: not merged inside the wall - the auto-merge still"
-            echo "witness: stands and completes when the required check lands; a"
-            echo "witness: red check leaves the PR open for the owner"
+            echo "witness: no ending inside the wall - the auto-merge"
+            echo "witness: still stands (the check pending, or the platform"
+            echo "witness: merge in flight); a red check closes the pull"
+            echo "witness: request through this same witness on the lane's"
+            echo "witness: next visit (the zero-parked-PR law)"
             exit 0
           fi
           echo "witness: pull request #${PR_NUMBER} merged at ${merged_sha}"
