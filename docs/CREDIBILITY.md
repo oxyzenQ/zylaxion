@@ -190,6 +190,21 @@ that never reports its own misses is the one that cannot be trusted.
   bypass-named user is a property of the credential, not of the
   human — and an undocumented platform behavior is a hypothesis
   until a real run votes.
+- **2026-12-10 — the bypass era ended by the owner's hand, and the
+  lane re-shipped as a zero-secret pull request.** The owner retired
+  the `MAINTENANCE_PAT` secret and emptied both rulesets' bypass
+  lists; the armor was verified live the same night — the owner's
+  own PAT pushing main meets `GH013` and is told to open a pull
+  request like everyone else. The weekly lane (night-independent-4)
+  now ships on the per-run `GITHUB_TOKEN` alone: a dated branch, a
+  pull request, a gate dispatch onto the branch (the one event the
+  token may fire, putting the required check on the PR head), and
+  the platform auto-merge — no actor, no secret, no bypass. A
+  stolen copy of anything the lane holds can at most open a PR that
+  must still pass the required check. The lesson of the two November
+  runs inverts, and that is the point: the identity that could not
+  enter a bypass list no longer needs to, because nobody is on the
+  list.
 
 Everything else the audit swept came back clean: zero
 `TODO`/`FIXME`/`unimplemented` in `src/`, the only `unwrap`/`panic`

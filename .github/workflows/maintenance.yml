@@ -38,11 +38,14 @@ jobs:
   update-deps:
     runs-on: ubuntu-24.04
     # night-dragon-lts: bounded patience + the write scope lives HERE,
-    # on the one job that writes to the mainline — the top level stays
-    # read-only. night-simple-2: the write itself is a direct push to
-    # main carrying the owner's own fine-grained PAT (the quality
-    # ruleset's always-bypass user), so the job token's contents:write
-    # below stays scoped to the cache and the checkout fallback.
+    # on the one job that writes — the top level stays read-only.
+    # night-independent-4: the write itself is a pull request now. The
+    # owner retired the MAINTENANCE_PAT secret and emptied both
+    # rulesets' bypass lists on 2026-12-10, so no credential pushes
+    # main directly anymore, this lane's included. The per-run
+    # GITHUB_TOKEN carries the whole ship (branch push, pull request,
+    # gate dispatch, auto-merge arm) on exactly the three scopes below
+    # and dies with the job.
     # Sized above the floor to this lane's measured cold record once
     # the Sunday security sweep rides it (the cargo-audit install plus
     # eight advisory invocations on top of the update lane's cold run):
@@ -55,52 +58,54 @@ jobs:
       ZYLAXION_SWEEP_DIR: /tmp/zylaxion-security-sweep
     permissions:
       contents: write
+      pull-requests: write
+      actions: write
+    outputs:
+      pr_number: ${{ steps.ship.outputs.pr_number }}
+      pr_branch: ${{ steps.ship.outputs.pr_branch }}
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7, night-improve-8 SHA pin
-        # night-simple-2: the ship lane pushes with the owner's own
-        # repo-scoped PAT, not the GITHUB_TOKEN — the ruleset evaluates
-        # the push's identity, and the built-in github-actions[bot]
-        # cannot enter a ruleset bypass list at all (run 46376783688:
-        # remote rejected under a workflow_dispatch by the very user
-        # the bypass names). The || fallback keeps the scan-only
-        # dispatch green before the owner lands the secret; the
-        # preflight below makes a ship lane without it fail fast and
-        # loud instead of red after fifteen minutes.
-        with:
-          token: ${{ secrets.MAINTENANCE_PAT || github.token }}
+        # night-independent-4: the MAINTENANCE_PAT era is over. The
+        # owner retired the secret and emptied both rulesets' bypass
+        # lists (2026-12-10): no credential pushes main directly
+        # anymore, the owner's own PAT included — verified live, the
+        # server answers GH013 and demands a pull request. This lane
+        # ships as a PR like every other actor, so the checkout rides
+        # the default GITHUB_TOKEN and its persisted credential pushes
+        # the dated branch below; the github-actions[bot] asks for no
+        # bypass because it no longer needs one (the direct-push shape
+        # of runs 46364076567 and 46376783688 retired with the PAT).
 
-      # night-simple-2: fail fast and loud when the ship credential is
-      # missing or dead — a Sunday morning must never burn the whole
-      # update + clippy + tests lane to then die on an empty secret or
-      # an expired token with a cryptic 403. The scan-only dispatch
-      # ships nothing and skips this. 200 = the PAT answers; 401 =
-      # expired or revoked — regenerate and re-land the secret.
-      - name: Preflight the ship credential (MAINTENANCE_PAT)
+      # night-independent-4: the credential preflight retired with the
+      # credential it watched — the GITHUB_TOKEN can never be missing
+      # or expired, GitHub mints it per run. What still earns a
+      # fail-fast pass: the ship shape's moving parts, all cheap and
+      # side-effect-free. The one dependency no probe can see without
+      # opening a real pull request — the repository setting "Allow
+      # GitHub Actions to create and approve pull requests" — is named
+      # by the ship step's error path with its exact remediation. The
+      # scan-only dispatch ships nothing and skips this.
+      - name: Preflight the ship lane capabilities
         if: inputs.scan_only != true
         env:
-          MAINTENANCE_PAT: ${{ secrets.MAINTENANCE_PAT }}
+          GH_TOKEN: ${{ github.token }}
         run: |
-          if [ -z "$MAINTENANCE_PAT" ]; then
-            echo "::error::the MAINTENANCE_PAT secret is not set - add the repo-scoped PAT under"
-            echo "::error::Settings > Secrets and variables > Actions; until it lands,"
-            echo "::error::the Sunday lane ships nothing"
+          set -Eeuo pipefail
+          command -v gh >/dev/null 2>&1 || {
+            echo "::error::the gh CLI is absent on the runner image"
             exit 1
-          fi
+          }
           code="$(curl -s -o /dev/null -w '%{http_code}' \
-            -H "Authorization: Bearer $MAINTENANCE_PAT" \
+            -H "Authorization: Bearer $GH_TOKEN" \
             "https://api.github.com/repos/${GITHUB_REPOSITORY}")"
-          if [ "$code" = "401" ]; then
-            echo "::error::the MAINTENANCE_PAT token is expired or revoked - regenerate it"
-            echo "::error::and update the MAINTENANCE_PAT secret"
-            exit 1
-          fi
           if [ "$code" != "200" ]; then
-            echo "::error::the MAINTENANCE_PAT token answered ${code} on the repository"
-            echo "::error::endpoint - check its scope and expiry"
+            echo "::error::the job token answered ${code} on the repository endpoint"
+            echo "::error::- check this job's permissions block (contents, pull-requests,"
+            echo "::error::actions all declared) and the workflow's top-level read floor"
             exit 1
           fi
-          echo "preflight: the ship credential answers (HTTP ${code})"
+          echo "preflight: gh present, the job token answers (HTTP ${code})"
 
       - name: Install system dependencies
         if: inputs.scan_only != true
@@ -308,8 +313,12 @@ jobs:
             exit 1
           fi
 
-      - name: Commit and push the weekly update
+      - name: Ship the weekly update (branch, pull request, auto-merge)
         if: inputs.scan_only != true
+        id: ship
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
         run: |
           set -Eeuo pipefail
           git config user.name "github-actions[bot]"
@@ -328,23 +337,33 @@ jobs:
           git add -- ebpf-prebuilt
           git add -- repos-for-ci
           if git diff --cached --quiet; then
+            echo "ship: nothing to update - no branch, no PR, no merge"
             exit 0
           fi
-          message="chore: weekly dependency update"
+          notes=""
           if [ -f "${ZYLAXION_SWEEP_DIR}/commit-note.txt" ]; then
-            message="${message}"$'\n\n'"$(cat "${ZYLAXION_SWEEP_DIR}/commit-note.txt")"
+            notes="$(cat "${ZYLAXION_SWEEP_DIR}/commit-note.txt")"
           fi
           if [ -f "${ZYLAXION_SWEEP_DIR}/axp1-address-note.txt" ]; then
-            message="${message}"$'\n\n'"$(cat "${ZYLAXION_SWEEP_DIR}/axp1-address-note.txt")"
+            addr="$(cat "${ZYLAXION_SWEEP_DIR}/axp1-address-note.txt")"
+            if [ -n "$notes" ]; then
+              notes="${notes}"$'\n\n'"${addr}"
+            else
+              notes="${addr}"
+            fi
           fi
-          git commit -m "${message}"
+          message="chore: weekly dependency update"
+          if [ -n "$notes" ]; then
+            git commit -m "$message" -m "$notes"
+          else
+            git commit -m "$message"
+          fi
           # night-independent-2 (the night-zen-lts-2 self-heal,
           # ported from the zejtron reference): an owner push landing
-          # on main between this lane's checkout and its push used to
+          # on main between this lane's checkout and its ship used to
           # die non-fast-forward with no self-heal until the next
           # Sunday — and the owner pushes daily, so the race is real,
-          # not theoretical. Rebase onto the fetched tip first: the
-          # safety ruleset forbids rewriting pushed history, and a
+          # not theoretical. Rebase onto the fetched tip first: a
           # replayed bot commit on the new tip is a plain
           # fast-forward, legal for every actor. A content conflict
           # (the intervening commit moved the same lockfile) fails
@@ -352,22 +371,72 @@ jobs:
           # overwrite.
           git fetch origin main
           git rebase origin/main
-          # night-simple-2: the push rides the owner's own repo-scoped
-          # PAT (the MAINTENANCE_PAT secret, checked out above), so the
-          # push is evaluated as the quality ruleset's always-bypass
-          # user — direct to main, no PR, while every rule still binds
-          # every other actor. Two lanes died proving why the
-          # GITHUB_TOKEN cannot carry this step: it cannot create pull
-          # requests (run 46364076567, GraphQL createPullRequest), and
-          # it is rejected as github-actions[bot] even on a dispatch by
-          # its own triggering actor (run 46376783688, remote rejected
-          # — the ruleset evaluates the push identity, not the dispatch
-          # actor, and the built-in bot cannot enter a bypass list).
-          # The lane's own gates (fmt, clippy, tests, the strict diff
-          # allow-list, the AXP1-ZnQ verdict) run above on the exact
-          # tree being pushed, so the quality bar the ruleset enforces
-          # on humans is enforced on this lane before it moves.
-          git push origin HEAD:main
+          if git diff --quiet origin/main HEAD; then
+            echo "ship: the rebase left no delta - main already carries it"
+            exit 0
+          fi
+          # night-independent-4 (the zero-secret ship shape): the
+          # owner retired MAINTENANCE_PAT and emptied both rulesets'
+          # bypass lists on 2026-12-10, so no credential pushes main
+          # directly — this lane's included; the owner's own PAT
+          # meets GH013 like everyone else. The per-run GITHUB_TOKEN
+          # carries the whole ship on its three declared scopes: the
+          # dated branch push, the pull request, the gate dispatch,
+          # the auto-merge arm. A stolen copy of anything this lane
+          # holds can at most open a PR that must still pass the
+          # required check — the blast radius the owner chose.
+          BRANCH="chore/deps-$(date -u +%Y-%m-%d)"
+          if git ls-remote --exit-code --heads origin "$BRANCH" \
+            >/dev/null 2>&1; then
+            git push origin --delete "$BRANCH"
+            echo "ship: superseded an earlier same-day ${BRANCH}"
+          fi
+          git push origin "HEAD:refs/heads/${BRANCH}"
+          echo "pr_branch=${BRANCH}" >> "$GITHUB_OUTPUT"
+          body="The weekly dependency lane's zero-secret ship
+          (night-independent-4): the refresh of every tracked lockfile,
+          the prebuilt eBPF lane the parity rider rebuilt, and the
+          repos-for-ci address catalog the refresher re-tested. The
+          lane's diff wall proved the scope before this PR opened
+          (lockfiles, ebpf-prebuilt/, repos-for-ci/ and nothing else);
+          fmt, clippy --all-features, tests and the AXP1-ZnQ verdict
+          already ran on this exact tree in the lane, and the required
+          check below re-proves it through the estate's own gate.
+          Auto-merge is armed (squash): GitHub merges when the check
+          goes green; a red check leaves this PR open for the owner."
+          if ! pr_url="$(gh pr create --repo "$REPO" --base main \
+              --head "$BRANCH" --title "$message" --body "$body" 2>&1)"; then
+            echo "::error::the pull request could not be opened: ${pr_url}"
+            echo "::error::if the error reads 'GitHub Actions is not permitted to"
+            echo "::error::create or approve pull requests', the repository setting"
+            echo "::error::is off - Settings > Actions > General >"
+            echo "::error::'Allow GitHub Actions to create and approve pull requests'"
+            echo "::error::- flip it on, then re-dispatch this lane"
+            exit 1
+          fi
+          PR_NUMBER="${pr_url##*/}"
+          echo "pr_number=${PR_NUMBER}" >> "$GITHUB_OUTPUT"
+          echo "ship: pull request #${PR_NUMBER} opened on ${BRANCH}"
+          # The GITHUB_TOKEN triggers no workflows (the documented
+          # recursion rule) — and workflow_dispatch is the one event
+          # it may fire. Dispatch the estate gate onto the branch so
+          # the required check "build.sh check-all -q" reports on the
+          # PR head: that check, not any actor, is what auto-merge
+          # waits for.
+          gh workflow run ci.yml --repo "$REPO" --ref "$BRANCH"
+          echo "ship: the gate dispatched onto ${BRANCH}"
+          # Arm the platform merge: when the required check goes
+          # green, GitHub squash-merges — no actor, no secret, no
+          # bypass. The notes ride the squash body (the
+          # single-commit contract, unchanged). A red check leaves
+          # the PR open for the owner.
+          if [ -n "$notes" ]; then
+            gh pr merge "$PR_NUMBER" --repo "$REPO" --auto --squash \
+              --body "$notes"
+          else
+            gh pr merge "$PR_NUMBER" --repo "$REPO" --auto --squash
+          fi
+          echo "ship: auto-merge armed - the platform merges on green"
 
       # The only exit-1 point of the sweep, `if: always()` so it fires
       # even when clippy or the tests failed above: a missing verdict
@@ -375,3 +444,62 @@ jobs:
       - name: The AXP1-ZnQ verdict (call the owner)
         if: always()
         run: python3 scripts/dev/security-sweep.py verdict
+
+  # night-independent-4 (the post-merge witness): the platform
+  # auto-merge completes minutes after the ship job ends, and a merge
+  # performed under the github-actions[bot] identity may not fire
+  # main's push lanes (the same recursion rule the dispatch works
+  # around — an open question the witness settles by looking, never
+  # by betting). Inside its own fifteen-minute wall (night-fly-1) it
+  # confirms the merge; if the merge commit carries no check runs it
+  # dispatches the gate onto main — the estate's witness on the
+  # post-merge tree. It never blocks the lane: a stalled or red PR is
+  # the owner's morning story, already named by the verdict step.
+  post-merge-witness:
+    needs: update-deps
+    if: always() && inputs.scan_only != true && needs.update-deps.outputs.pr_number != ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      actions: write
+      contents: read
+      pull-requests: read
+    steps:
+      - name: Confirm the merge and witness main
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ needs.update-deps.outputs.pr_number }}
+        run: |
+          set -Eeuo pipefail
+          deadline=$(( $(date +%s) + 750 ))
+          merged_sha=""
+          while [ "$(date +%s)" -lt "$deadline" ]; do
+            state="$(gh pr view "$PR_NUMBER" --repo "$REPO" \
+              --json state --jq '.state')"
+            if [ "$state" = "MERGED" ]; then
+              merged_sha="$(gh pr view "$PR_NUMBER" --repo "$REPO" \
+                --json mergeCommit --jq '.mergeCommit.oid')"
+              break
+            fi
+            sleep 30
+          done
+          if [ -z "$merged_sha" ]; then
+            echo "witness: not merged inside the wall - the auto-merge still"
+            echo "witness: stands and completes when the required check lands; a"
+            echo "witness: red check leaves the PR open for the owner"
+            exit 0
+          fi
+          echo "witness: pull request #${PR_NUMBER} merged at ${merged_sha}"
+          sleep 45
+          checks="$(curl -s -H "Authorization: Bearer $GH_TOKEN" \
+            "https://api.github.com/repos/${REPO}/commits/${merged_sha}/check-runs" \
+            | jq -r '.total_count')"
+          if [ "${checks:-0}" -gt 0 ]; then
+            echo "witness: ${checks} check run(s) already ride the merge commit"
+            exit 0
+          fi
+          echo "witness: no check runs on the merge commit - dispatching the"
+          echo "witness: estate gate onto main (a merge under the"
+          echo "witness: github-actions[bot] identity may not fire the push lanes)"
+          gh workflow run ci.yml --repo "$REPO" --ref main

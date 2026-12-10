@@ -326,6 +326,26 @@ v80.0.0-alpha.1
   code never drifted, only the comments had. The frozen audit-night
   records and the released changelog sections quote history and stay
   untouched, by the tell-once law.
+- night-independent-4: the weekly dependency lane re-ships as a
+  zero-secret pull request — the owner retired the MAINTENANCE_PAT
+  secret and emptied both rulesets' bypass lists (2026-12-10), and
+  the lane follows: a dated branch push, the pull request, a gate
+  dispatch onto the branch (workflow_dispatch is the one event the
+  per-run GITHUB_TOKEN may fire, and it is what puts the required
+  check `build.sh check-all -q` on the PR head), and the platform
+  auto-merge (squash) — no actor, no secret, no bypass; the
+  night-zen-lts-2 rebase self-heal, the AXP1-ZnQ verdict, the
+  scope wall and the exact-path staging ride unchanged. A
+  post-merge witness job confirms the merge and dispatches the gate
+  onto main when the merge commit carries no check runs. The
+  credential preflight retired with the credential (the
+  GITHUB_TOKEN can be neither missing nor expired); its replacement
+  fail-fasts the ship shape's moving parts, and the ship step's
+  error path names the one repository prerequisite — the Actions
+  "create and approve pull requests" setting. Docs synced:
+  `docs/MAINTENANCE.md` (the ship paragraph, the secrets table's
+  retired row), `docs/CREDIBILITY.md` (the 2026-12-10 era entry);
+  the released changelog sections quote history and stay untouched.
 
 ## [v80.5.8] — 2026-11-27
 

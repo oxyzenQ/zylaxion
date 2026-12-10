@@ -246,13 +246,29 @@ output stays invisible). Staging is exact-path on the same three
 surfaces — never `git add -A`, the 9708883 staging-leak law — so the
 wall's verdict and the staged bytes cannot disagree, and a retired
 prebuilt object or a tombstoned address stages its deletion with its
-lane. The push itself rebases onto the fetched main tip first (the
-night-zen-lts-2 self-heal): an owner push landing mid-run used to
-kill the weekly lane non-fast-forward with no recovery until the
-next Sunday — the owner pushes daily, so the race was real — and a
-replayed bot commit on the new tip is a plain fast-forward the
-safety ruleset allows (a content conflict fails the lane loud for
-the owner, never a silent overwrite).
+lane. The ship itself is a pull request now (night-independent-4):
+the owner retired the MAINTENANCE_PAT secret and emptied both
+rulesets' bypass lists on 2026-12-10 — no credential pushes main
+directly anymore, the owner's own PAT included (the server answers
+GH013 and demands a pull request; verified live) — so the lane ships
+like every other actor: the per-run GITHUB_TOKEN pushes a dated
+branch (chore/deps-YYYY-MM-DD, rebased onto the fetched main tip
+first, the night-zen-lts-2 self-heal intact — an owner push landing
+mid-run still self-heals into a plain fast-forward), opens the
+pull request, dispatches the estate gate onto the branch (a
+GITHUB_TOKEN triggers no workflows, the documented recursion rule;
+workflow_dispatch is the one event it may fire, and it is exactly
+what puts the required check "build.sh check-all -q" on the PR
+head), and arms the platform auto-merge (squash). Green: GitHub
+merges — no actor, no secret, no bypass. Red: the PR sits open and
+the owner's morning tells the story. A post-merge witness job
+confirms the merge and, when the merge commit carries no check
+runs, dispatches the gate onto main — a merge under the
+github-actions[bot] identity may not fire main's push lanes, and
+the witness settles that by looking, never by betting. The lane's
+one hard prerequisite is the repository setting "Allow GitHub
+Actions to create and approve pull requests" (Settings > Actions >
+General) — its error path names the exact remediation.
 
 ## The root-owned pycache trap (the zelynic incident, documented)
 
@@ -336,14 +352,16 @@ historical records above).
 
 | Secret | Used by | Absent behavior |
 |--------|---------|-----------------|
-| `MAINTENANCE_PAT` | the weekly dependency lane's ship credential (the owner's repo-scoped fine-grained PAT — the quality ruleset's always-bypass user, so the bot's push lands direct on main while every other actor stays behind the PR gate; one PAT per project, the blast-radius law) | the ship lane's preflight fails fast and loud; the scan-only dispatch stays green |
+| `MAINTENANCE_PAT` (RETIRED 2026-12-10) | none — the weekly lane ships zero-secret on the per-run GITHUB_TOKEN (branch push, pull request, gate dispatch, auto-merge arm); the bypass-named direct-push shape it carried is gone with the empty bypass lists | nothing to configure; the lane's one prerequisite is the repository setting "Allow GitHub Actions to create and approve pull requests" (Settings > Actions > General), named by the ship step's error path |
 | `CRATES_IO_TOKEN` | crates.io publish job (`CARGO_REGISTRY_TOKEN` mapping) | the publish fails fast on the presence check |
 | `GPG_SUBKEY_SEC` | release build job (the LTS key's SIGN-CI subkey `04A4E2E83F008DB5EDD3E3C8FE651912005874A7`, pinned by fingerprint in the release workflow — night-cyber-blade-1) | releases ship checksums-only |
 | `GPG_SUBKEY_PW` | release build job | subkey imported without a passphrase |
 
-Neither the signing pair nor `MAINTENANCE_PAT` blocks a release —
-the PAT's preflight owns the weekly dependency lane's fail-fast
-alone. The signing lane is the upgrade, not the
+Neither the signing pair nor the retired `MAINTENANCE_PAT` blocks a
+release — the weekly dependency lane now carries no secret at all
+(the per-run GITHUB_TOKEN owns its whole ship; the one configuration
+it asks of the repository is the Actions PR-creation toggle above).
+The signing lane is the upgrade, not the
 dependency. `CRATES_IO_TOKEN` is the one hard requirement on its own
 lane: the tag-driven publish job refuses to run without it (the
 secret maps onto cargo's `CARGO_REGISTRY_TOKEN` inside the workflow —
