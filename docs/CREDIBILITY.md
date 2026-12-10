@@ -205,6 +205,25 @@ that never reports its own misses is the one that cannot be trusted.
   runs inverts, and that is the point: the identity that could not
   enter a bypass list no longer needs to, because nobody is on the
   list.
+- **2026-12-10 (later that night) — the first zero-secret weekly PR
+  parked: the auto-merge arm rode a merge method the ruleset had
+  already forbidden.** The lane armed `gh pr merge --auto --squash`
+  against a main-quality ruleset whose merge-method law allows
+  merge and rebase only — the arm itself succeeds (the repository
+  still permits squash globally), the dispatched required check
+  went green, and the platform then refused the only merge method
+  it had been given: pull request #7 stood armed and green-checked
+  for forty minutes until the owner closed it by hand, the exact
+  manual chore the zero-secret conversion exists to abolish.
+  Same-session fix, verified against the live ruleset JSON
+  (`allowed_merge_methods: ["merge", "rebase"]`): the arm rides
+  rebase now — the method the estate's own internal research pull
+  requests already merge through — and the post-ship witness gained
+  the red path the owner asked for: a red required check closes
+  the pull request and deletes its branch (the zero-parked-PR
+  law). Lesson recorded: an arm that succeeds is not a merge that
+  succeeds — the two are checked against different rule sets, and
+  only the live ruleset is the truth.
 
 Everything else the audit swept came back clean: zero
 `TODO`/`FIXME`/`unimplemented` in `src/`, the only `unwrap`/`panic`

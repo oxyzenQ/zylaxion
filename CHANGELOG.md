@@ -376,6 +376,30 @@ v80.0.0-alpha.1
   carve-out map), Cargo.toml's dependency history note,
   `docs/MAINTENANCE.md` (the gate table's section 17 row, the
   weekly lane's family-law paragraph).
+- night-independent-4 follow-up: the weekly lane's auto-merge arm
+  rides rebase inside the ruleset's merge-method law, and red lanes
+  close themselves — the first zero-secret weekly pull request
+  (#7, 2026-12-10) armed `gh pr merge --auto --squash` against a
+  main-quality ruleset that allows merge and rebase only: the arm
+  succeeds (the repository still permits squash globally), the
+  dispatched required check went green, and the platform then
+  refused the only method it had been given — the pull request
+  stood armed and green-checked for forty minutes until the owner
+  closed it by hand, the manual chore the zero-secret conversion
+  exists to abolish. The arm now rides rebase (the method the
+  estate's internal research pull requests already merge through;
+  the single-commit contract holds — the branch commit carries the
+  notes in its body and the rebase merge replays it intact, so the
+  squash-only `--body` override retired with the method), and the
+  post-merge witness became the post-ship witness: inside a wall
+  sized to outlive the check job's own fifteen-minute ceiling it
+  watches for both endings — on merge it confirms and dispatches
+  the gate onto main as before, on a red required-check conclusion
+  it closes the pull request and deletes its branch (the owner's
+  zero-parked-PR law; a red head can never merge). Docs synced:
+  `docs/MAINTENANCE.md` (the ship paragraph),
+  `docs/CREDIBILITY.md` (the dated ledger entry); the released
+  changelog sections quote history and stay untouched.
 
 ## [v80.5.8] — 2026-11-27
 
