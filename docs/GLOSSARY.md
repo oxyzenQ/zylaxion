@@ -116,8 +116,12 @@ drifts between docs is a bug.
   tap-object row: the embedded eBPF object re-hashes against the
   build-time stamp; night-netrunner-Z1 added the D5 commit-signature
   row: the claimed commit's GPG signature verified at build time
-  against the pinned maintainer key — an unsigned HEAD fails the row
-  honestly, 5/6, never a silent pass) and exits 2 on any tamper.
+  against the pinned maintainer key — an unsigned HEAD refuses the row
+  honestly, 5/6, never a silent pass) and exits 1 on any
+  non-authentic class (night-independent-9, the zejtron family
+  any-failed-depth law: rows read pass / unavailable / refused, the
+  TAMPERED verdict names the first refusing depth, and usage errors
+  keep exit 2).
 - **anchor gate** — the loader's supply-chain refusal
   (night-netrunner-Z1): attach re-hashes the embedded tap object
   against the build-time stamp BEFORE anything else it does and

@@ -298,6 +298,37 @@ that never reports its own misses is the one that cannot be trusted.
   Lesson recorded: the wall, the witness and the expiry are three
   laws of one lane — the queue a sleeping owner leaves behind now
   self-cleans, and no parked pull request outlives its window.
+- **2026-12-12 — night-independent-9: the sig depth-matrix verified
+  real at every reachable layer, and the zejtron family exit law
+  ported whole.** The ask: verify the complete works honestly (not
+  gimmick) and keep the project consistent with zejtron, whose
+  depth matrix deliberately reads TAMPERED on a snapshot build — no
+  silent fallback. Verified live in the sandbox: the pinned
+  maintainer key imports and matches its pin file byte for byte;
+  `git verify-commit 291c1e6` (zejtron's release HEAD, the very
+  commit the owner's analysis rendered AUTHENTIC 6/6) answers "Good
+  signature" against the pinned key in an isolated keyring — the
+  exact build-time verification `build/gpg.rs` performs; the stamp
+  grammar diffs against zejtron's producer at comments only; and
+  the `-V` Depth-matrix line is byte-parity with the sibling's
+  token stream. The finding was family-law drift, not gimmick:
+  zylaxion's `sig` exited 2 on TAMPERED (zejtron: 1, both
+  non-authentic classes — and 2 is this tree's usage-error code),
+  rendered no labeled error line, and read binary FAIL rows where
+  the family reads pass / unavailable / refused. Ported whole in
+  one commit: the three-state row vocabulary, the verdict line
+  naming the first refusing depth and reason, the labeled error
+  lane, and the any-failed-depth exit law (0 authentic, 1 both
+  non-authentic classes, 2 usage only), with the loader's anchor
+  gate consuming the same verdict fail-closed and the CI tamper
+  probe demanding the law end to end. What stayed (skip-if-peak):
+  the six depths and their names, the masked-layer machinery, the
+  `-V` line, the field block, the D4/D5 policy semantics — and no
+  JSON lane, because this CLI estate carries none. Lesson recorded:
+  family parity is a law of the script-visible surfaces — exit
+  codes and error lanes are the contract scripts read; vocabulary
+  is the contract humans read; both drift silently unless an audit
+  diffs the siblings side by side.
 
 Everything else the audit swept came back clean: zero
 `TODO`/`FIXME`/`unimplemented` in `src/`, the only `unwrap`/`panic`

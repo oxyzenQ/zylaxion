@@ -42,8 +42,8 @@ fn the_pin_matches_the_estate_maintainer_key() {
 
 #[test]
 fn verified_by_the_pinned_key_passes_naming_the_key() {
-    let (passed, detail) = commit_signature_verdict(&format!("verified:{PINNED}"), "089badd");
-    assert!(passed, "{detail}");
+    let (status, detail) = commit_signature_verdict(&format!("verified:{PINNED}"), "089badd");
+    assert_eq!(status, DepthStatus::Pass, "{detail}");
     assert!(
         detail.contains("089badd") && detail.contains("9877FF11433117A3"),
         "names the commit and the key: {detail}"
@@ -55,10 +55,14 @@ fn verified_by_the_pinned_key_passes_naming_the_key() {
 /// before stamping, so a stamped fpr that is not the pinned primary
 /// is a foreign signer — even a well-formed one.
 #[test]
-fn verified_by_a_foreign_fingerprint_fails_by_name() {
+fn verified_by_a_foreign_fingerprint_refuses_by_name() {
     let foreign = "A".repeat(39) + "2";
-    let (passed, detail) = commit_signature_verdict(&format!("verified:{foreign}"), "089badd");
-    assert!(!passed, "a foreign signer must fail: {detail}");
+    let (status, detail) = commit_signature_verdict(&format!("verified:{foreign}"), "089badd");
+    assert_eq!(
+        status,
+        DepthStatus::Refused,
+        "a foreign signer must refuse: {detail}"
+    );
     assert!(
         detail.contains("NOT the pinned maintainer key"),
         "names the tamper shape: {detail}"
@@ -66,12 +70,12 @@ fn verified_by_a_foreign_fingerprint_fails_by_name() {
 }
 
 #[test]
-fn wrong_key_fails_naming_both_keys() {
-    let (passed, detail) = commit_signature_verdict(
+fn wrong_key_refuses_naming_both_keys() {
+    let (status, detail) = commit_signature_verdict(
         "wrong-key:0123456789abcdef0123456789abcdef01234567",
         "ab12cd3",
     );
-    assert!(!passed);
+    assert_eq!(status, DepthStatus::Refused);
     assert!(
         detail.contains("89abcdef01234567"),
         "the foreign key: {detail}"
@@ -81,19 +85,19 @@ fn wrong_key_fails_naming_both_keys() {
 
 #[test]
 fn no_key_with_evidence_names_the_foreign_signer() {
-    let (passed, detail) =
+    let (status, detail) =
         commit_signature_verdict("no-key:0123456789abcdef0123456789abcdef01234567", "ab12cd3");
-    assert!(!passed);
+    assert_eq!(status, DepthStatus::Refused);
     assert!(detail.contains("signed by 0123456789abcdef0123456789abcdef01234567"));
-    // The bare state (ERRSIG carried no full fpr) still fails.
-    let (passed, _) = commit_signature_verdict("no-key", "ab12cd3");
-    assert!(!passed);
+    // The bare state (ERRSIG carried no full fpr) still refuses.
+    let (status, _) = commit_signature_verdict("no-key", "ab12cd3");
+    assert_eq!(status, DepthStatus::Refused);
 }
 
 #[test]
-fn unsigned_fails_as_the_incomplete_chain() {
-    let (passed, detail) = commit_signature_verdict("unsigned", "ab12cd3");
-    assert!(!passed);
+fn unsigned_refuses_as_the_incomplete_chain() {
+    let (status, detail) = commit_signature_verdict("unsigned", "ab12cd3");
+    assert_eq!(status, DepthStatus::Refused);
     assert!(
         detail.contains("NO GPG signature") && detail.contains("ab12cd3"),
         "the row states the gap: {detail}"
@@ -122,10 +126,10 @@ fn commit_signature_state_names_the_stamp_state() {
 }
 
 #[test]
-fn degraded_states_fail_their_honest_sentences() {
+fn degraded_states_refuse_their_honest_sentences() {
     for stamp in ["bad-signature", "no-vcs", "unavailable", "unstamped", ""] {
-        let (passed, detail) = commit_signature_verdict(stamp, "ab12cd3");
-        assert!(!passed, "{stamp} must fail");
+        let (status, detail) = commit_signature_verdict(stamp, "ab12cd3");
+        assert_eq!(status, DepthStatus::Refused, "{stamp} must refuse");
         assert!(!detail.is_empty(), "{stamp} must say why");
     }
 }
@@ -137,7 +141,7 @@ fn degraded_states_fail_their_honest_sentences() {
 /// The pristine build's real self-check: the stamp this test binary's
 /// own build.rs produced recomputes from the very TAP_ELF bytes the
 /// binary carries. A build whose object was patched after staging
-/// fails HERE, in every lane that compiles the crate — and the
+/// refuses HERE, in every lane that compiles the crate — and the
 /// loader's anchor gate refuses the same bytes before they reach
 /// ring 0.
 #[test]
@@ -146,8 +150,8 @@ fn the_embedded_tap_object_recomputes_the_build_stamp() {
     // cannot exist without the stamp (the build.rs lanes always
     // produce it), and the honest shape is the hard compile error.
     let stamped = env!("ZYLAXION_TAP_OBJECT_B3");
-    let (passed, detail) = object_anchor_verdict(Some(stamped), crate::ebpf::loader::TAP_ELF);
-    assert!(passed, "{detail}");
+    let (status, detail) = object_anchor_verdict(Some(stamped), crate::ebpf::loader::TAP_ELF);
+    assert_eq!(status, DepthStatus::Pass, "{detail}");
     assert!(
         detail.contains("recomputes from the embedded tap object"),
         "{detail}"
@@ -162,30 +166,34 @@ fn the_embedded_tap_object_recomputes_the_build_stamp() {
 }
 
 /// The tamper arm, through the real verify path: one flipped byte in
-/// the embedded object must fail, naming BOTH digests - the recomputed
-/// one and the stamped one. This is the exact verdict the loader's
-/// anchor gate refuses the load on (AttachError::ObjectUnsealed).
+/// the embedded object must refuse, naming BOTH digests - the
+/// recomputed one and the stamped one. This is the exact verdict the
+/// loader's anchor gate refuses the load on
+/// (AttachError::ObjectUnsealed).
 #[test]
-fn a_patched_tap_object_fails_naming_both_digests() {
+fn a_patched_tap_object_refuses_naming_both_digests() {
     let stamped = "e642ace8b8e9a3f549434d21c45413688fc6e3ec3afb7292f078cd0850f996ec";
     let mut patched = crate::ebpf::loader::TAP_ELF.to_vec();
     let middle = patched.len() / 2;
     patched[middle] ^= 0x01;
-    let (passed, detail) = object_anchor_verdict(Some(stamped), &patched);
-    assert!(!passed, "{detail}");
+    let (status, detail) = object_anchor_verdict(Some(stamped), &patched);
+    assert_eq!(status, DepthStatus::Refused, "{detail}");
     assert!(detail.contains("hashes to b3:"), "{detail}");
     assert!(detail.contains(stamped), "{detail}");
     assert!(detail.contains("patched after the build"), "{detail}");
 }
 
-/// The absence arm: a build without the stamp (an out-of-tree compile
-/// that bypassed build.rs) fails with the reason named - never a
-/// guess, never a pass. The loader refuses this shape too: an
-/// unsealed camera is an unloaded camera.
+/// The absence arm (night-independent-9, the zejtron law): a build
+/// without the stamp (an out-of-tree compile that bypassed build.rs)
+/// renders UNAVAILABLE with the reason named — never a guess, never
+/// a pass, never a fake refusal of a check that never ran. The
+/// loader still refuses this shape (the gate consumes the verdict
+/// fail-closed: only Pass loads): an unsealed camera is an unloaded
+/// camera.
 #[test]
-fn a_build_without_the_stamp_fails_naming_the_absence() {
-    let (passed, detail) = object_anchor_verdict(None, crate::ebpf::loader::TAP_ELF);
-    assert!(!passed, "{detail}");
+fn a_build_without_the_stamp_is_unavailable_not_a_fake_refusal() {
+    let (status, detail) = object_anchor_verdict(None, crate::ebpf::loader::TAP_ELF);
+    assert_eq!(status, DepthStatus::Unavailable, "{detail}");
     assert!(
         detail.contains("did not stamp the tap object digest"),
         "{detail}"

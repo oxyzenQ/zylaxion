@@ -68,6 +68,13 @@ CI board and the wholesale gate suite re-read live, the one stale
 bypass claim caught and reconciled, the actions-pin engine verified
 functional and kept original, and the un-blessed weekly pull
 request gap named for the expiry law.
+[audit-night-independent-9.md](audit-night-independent-9.md) — the
+sig depth-matrix honesty verification (2026-12-12): the pinned
+maintainer key verified live against a real signed release commit in
+an isolated keyring, the zejtron gold standard cloned and diffed
+side by side, the family exit law (rows pass / unavailable /
+refused, TAMPERED names the refusing depth, both non-authentic
+classes exit 1) ported whole, and the re-runnable battery.
 
 ### ...license zylaxion commercially
 

@@ -337,13 +337,17 @@ pub(crate) fn manifest_fingerprint() -> u64 {
 // loader's anchor gate share ONE implementation — the two surfaces
 // can never disagree about whether the object is sealed. This
 // delegate keeps the D4 row's call site stable and its detail
-// strings byte-identical (the tests pin them).
+// strings byte-identical (the tests pin them); night-independent-9
+// forwards the family's three-state verdict (the zejtron night-hit-2
+// vocabulary) so the row renders pass / unavailable / refused exactly
+// like the sibling estate.
 
 /// The `sig` surface's tap-object verification: the stamp the build
-/// emitted against the bytes the binary embeds. The stamp is absent
-/// only for an out-of-tree compile that bypassed build.rs - never for
-/// a build of this tree, whose build.rs lanes always produce it.
-pub(crate) fn tap_object_digest_check() -> (bool, String) {
+/// emitted against the bytes the binary embeds, in the family's
+/// three-state vocabulary. The stamp is absent (`unavailable`) only
+/// for an out-of-tree compile that bypassed build.rs - never for a
+/// build of this tree, whose build.rs lanes always produce it.
+pub(crate) fn tap_object_digest_check() -> (crate::ebpf::attest::DepthStatus, String) {
     crate::ebpf::attest::object_anchor_verdict(
         option_env!("ZYLAXION_TAP_OBJECT_B3"),
         crate::ebpf::loader::TAP_ELF,
@@ -394,6 +398,16 @@ pub(crate) struct ProvenanceView {
     pub anchor_hex: String,
     /// The full verification verdict: fingerprints + binding + anchor.
     pub verified: bool,
+    /// The FNV-64 fingerprints recomputed over BOTH clear layers
+    /// (night-independent-9, the zejtron shape): the sig ladder's D2
+    /// row splits its refusal arms on this fact.
+    pub fingerprints_ok: bool,
+    /// The identity core materialized and binds to the authors layer
+    /// (the D1 row's fact).
+    pub binding_ok: bool,
+    /// The blake3 anchor recomputed over the framed payload (the D2
+    /// row's fact).
+    pub anchor_ok: bool,
 }
 
 /// Materialize the provenance layers and verify them, in one pass.
@@ -470,6 +484,9 @@ pub(crate) fn provenance_view() -> ProvenanceView {
         authors,
         anchor_hex: hex32(&runtime_anchor),
         verified: status == "verified",
+        fingerprints_ok,
+        binding_ok,
+        anchor_ok,
     }
 }
 

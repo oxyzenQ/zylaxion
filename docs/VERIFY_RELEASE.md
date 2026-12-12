@@ -95,8 +95,10 @@ name's platform id:
 # Depth-matrix: ... status=verified ...       <- the provenance seal, green on a TTY
 ./zylaxion sig
 # verdict: SIGNATURE: AUTHENTIC (6/6 depths verified)  <- exit 0; UNSIGNED (5/6) on a
-#            plain no-GPG build is a missing provenance link, not a modification
-#            (exit 1); TAMPERED is reserved for real integrity holes (exit 2)
+#            plain no-GPG build is a missing provenance link, not a
+#            modification; TAMPERED names the refusing depth and its
+#            reason — both non-authentic classes exit 1 (the zejtron
+#            family any-failed-depth law; usage errors keep exit 2)
 ```
 
 The ownership claim is embedded MASKED (night-signature-advanced-1):
@@ -104,18 +106,24 @@ the artifact carries no greppable identity, so a rebrand that strips
 the wording still materializes the original owner. The Depth-matrix
 line reports `status=verified` only when the masked layers, their
 fingerprints, the identity binding, and the blake3 anchor all
-recompute. A nonzero `sig` exit names the class honestly: 1 is the
-UNSIGNED verdict (a missing provenance link — a plain no-GPG build,
-every integrity depth green), 2 is TAMPERED and means the artifact
-was patched (or the signature is real but not the maintainer's).
+recompute. A `sig` exit names the class honestly (night-independent-9,
+the zejtron family exit law): 0 is AUTHENTIC only; 1 is every
+non-authentic class — the UNSIGNED verdict (a missing provenance
+link, a plain no-GPG build, every integrity depth green) and the
+TAMPERED verdict alike (the artifact was patched, or the signature is
+real but not the maintainer's), each with the labeled error line
+naming the class (and the first refusing depth on the tamper class);
+exit 2 stays this CLI's usage-error code, never a verdict.
 
 The fifth depth (`tap-object`, night-depth-hardening-Z1 D2) goes one
 circle tighter: the embedded eBPF object — the one component that
 executes at ring 0 — re-hashes against the digest the build stamped
 over the staged object (`ZYLAXION_TAP_OBJECT_B3`). A binary whose
 embedded object was patched after the build reports AUTHENTIC identity
-layers and still exits 2 with the `D4 tap-object` row FAIL naming both
-digests. CI proves this end to end: the `Dragon Guard - CI` check job
+layers and still exits 1 (the family any-failed-depth law) with the
+verdict line naming the `D4 tap-object` row and its reason — the row
+reads `refused` with both digests named. CI proves this end to end:
+the `Dragon Guard - CI` check job
 runs `scripts/audit/tamper-sig-probe.sh`, which patches one byte of a
 real built binary and demands the refusal by name.
 
@@ -129,11 +137,12 @@ signature lane above imports; night-cyber-blade-1 moved the estate to
 the LTS key, and the release signatures ride the SIGN-CI subkey
 `04A4E2E83F008DB5EDD3E3C8FE651912005874A7`) in an isolated throwaway keyring. The
 row reports the BUILD's own verdict honestly: a tree on an unsigned
-HEAD reads FAIL "no GPG signature" and the ladder reads UNSIGNED
+HEAD reads `refused` "no GPG signature" and the ladder reads UNSIGNED
 (5/6, exit 1 — the provenance chain stops at an unbound commit: a
 missing provenance link, not a modification), a HEAD signed by the
 pinned key reads AUTHENTIC 6/6, and a foreign signer is named by
-fingerprint (the MITM shape — TAMPERED, exit 2). With the maintainer
+fingerprint (the MITM shape — TAMPERED, exit 1, the verdict line
+naming the D5 row and its reason). With the maintainer
 key verified out of band (the
 signature lane above) and releases cut from signed commits and tags,
 the chain from key to tag to commit to binary closes — a binary

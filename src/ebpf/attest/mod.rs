@@ -48,6 +48,37 @@
 
 pub(crate) mod log;
 
+/// One depth's status word (night-independent-9, the zejtron
+/// night-hit-2 family vocabulary): the row the sig ladder renders
+/// speaks the family's three-state truth - `pass` (verified against
+/// this binary), `unavailable` (the check cannot run here - named,
+/// never guessed, never counted as a refusal), `refused` (the check
+/// ran and contradicted the claim, or the fail-closed law fired).
+/// The binary FAIL vocabulary this tree carried before the port
+/// conflated "cannot run" with "contradicted"; the family law keeps
+/// them apart so the verdict never claims more than it proved.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum DepthStatus {
+    /// The depth verified against this binary.
+    Pass,
+    /// The depth cannot run here - named, never guessed.
+    Unavailable,
+    /// The depth ran and contradicted the claim - the fake-build arm,
+    /// or the fail-closed refusal.
+    Refused,
+}
+
+impl DepthStatus {
+    /// The row word the family's report renders.
+    pub(crate) fn word(self) -> &'static str {
+        match self {
+            Self::Pass => "pass",
+            Self::Unavailable => "unavailable",
+            Self::Refused => "refused",
+        }
+    }
+}
+
 /// The maintainer's pinned primary key fingerprint (ed25519,
 /// `42A3798A67CAA831A6B3A9269877FF11433117A3`, long id
 /// `9877FF11433117A3` — the identity that signs the release archives
@@ -60,14 +91,16 @@ pub(crate) mod log;
 pub(crate) const PINNED_MAINTAINER_KEY_FPR: &str =
     include_str!("../../../assets/gpg/pinned-maintainer-fpr.txt");
 
-/// The commit-signature verdict: `(passed, detail)` for the sig
+/// The commit-signature verdict: `(status, detail)` for the sig
 /// ladder's D5 row and the loader's attestation record. Every state
 /// of the build-time stamp maps to an honest sentence; only a
-/// verified match against the pinned fingerprint passes — unsigned,
-/// foreign-key, broken, missing and unknown all FAIL, naming their
-/// shape (the estate's fails-by-name law).
+/// verified match against the pinned fingerprint passes - unsigned,
+/// foreign-key, broken, missing and unknown all REFUSE, naming their
+/// shape (the estate's fails-by-name law). The row has NO unavailable
+/// arm by design: a supply-chain row that can pass by saying nothing
+/// reopens the exact hole it exists to close (the fail-closed law).
 #[must_use]
-pub(crate) fn commit_signature_verdict(stamp: &str, commit_sha: &str) -> (bool, String) {
+pub(crate) fn commit_signature_verdict(stamp: &str, commit_sha: &str) -> (DepthStatus, String) {
     let (state, evidence) = match stamp.split_once(':') {
         Some((state, evidence)) => (state, Some(evidence)),
         None => (stamp, None),
@@ -77,7 +110,7 @@ pub(crate) fn commit_signature_verdict(stamp: &str, commit_sha: &str) -> (bool, 
             let fpr = evidence.unwrap_or_default();
             if fpr == PINNED_MAINTAINER_KEY_FPR {
                 (
-                    true,
+                    DepthStatus::Pass,
                     format!(
                         "commit {commit_sha} carries a GPG signature by the pinned \
                          maintainer key {} (verified against the repo's pinned public \
@@ -87,12 +120,12 @@ pub(crate) fn commit_signature_verdict(stamp: &str, commit_sha: &str) -> (bool, 
                 )
             } else {
                 // A VALIDSIG that is not the pin: the signature is
-                // real but the signer is not the maintainer — the
+                // real but the signer is not the maintainer - the
                 // MITM shape, named by fingerprint.
                 (
-                    false,
+                    DepthStatus::Refused,
                     format!(
-                        "commit {commit_sha} is signed by {} — NOT the pinned \
+                        "commit {commit_sha} is signed by {} - NOT the pinned \
                          maintainer key {}",
                         short_fpr(fpr),
                         short_fpr(PINNED_MAINTAINER_KEY_FPR)
@@ -101,47 +134,47 @@ pub(crate) fn commit_signature_verdict(stamp: &str, commit_sha: &str) -> (bool, 
             }
         }
         "wrong-key" => (
-            false,
+            DepthStatus::Refused,
             format!(
-                "commit {commit_sha} carries a valid GPG signature by {} — NOT the \
+                "commit {commit_sha} carries a valid GPG signature by {} - NOT the \
                  pinned maintainer key {}",
                 short_fpr(evidence.unwrap_or("an unknown key")),
                 short_fpr(PINNED_MAINTAINER_KEY_FPR)
             ),
         ),
         "no-key" => (
-            false,
+            DepthStatus::Refused,
             format!(
                 "commit {commit_sha} carries a signature the pinned maintainer key \
-                 does not cover{} — not the maintainer's signature",
+                 does not cover{} - not the maintainer's signature",
                 evidence
                     .map(|fpr| format!(" (signed by {fpr})"))
                     .unwrap_or_default()
             ),
         ),
         "bad-signature" => (
-            false,
+            DepthStatus::Refused,
             format!(
                 "commit {commit_sha} carries a GPG signature that FAILED the \
                  cryptographic check"
             ),
         ),
         "unsigned" => (
-            false,
+            DepthStatus::Refused,
             format!(
-                "commit {commit_sha} carries NO GPG signature — the provenance \
+                "commit {commit_sha} carries NO GPG signature - the provenance \
                  chain stops at an unbound commit; bind releases to signed \
                  commits/tags"
             ),
         ),
         "no-vcs" => (
-            false,
-            "built from a source snapshot without VCS evidence — the commit \
+            DepthStatus::Refused,
+            "built from a source snapshot without VCS evidence - the commit \
              signature cannot be verified here"
                 .to_string(),
         ),
         "unavailable" => (
-            false,
+            DepthStatus::Refused,
             "signature evidence exists but the build machine could not verify \
              (git/gpg unavailable at build time)"
                 .to_string(),
@@ -150,15 +183,15 @@ pub(crate) fn commit_signature_verdict(stamp: &str, commit_sha: &str) -> (bool, 
         // this binary does not know: fail closed, never a silent
         // pass (the D4 missing-stamp law).
         other => (
-            false,
-            format!("no commit-signature verdict ({other}) — fail-closed"),
+            DepthStatus::Refused,
+            format!("no commit-signature verdict ({other}) - fail-closed"),
         ),
     }
 }
 
 /// The commit-signature stamp's STATE name — the token
 /// [`commit_signature_verdict`] dispatches on, as a name. The sig
-/// report's verdict split reads it beside the `(passed, detail)` pair
+/// report's verdict split reads it beside the `(status, detail)` pair
 /// so the unsigned class (a missing GPG binding) is distinguishable
 /// from the tampering classes (wrong key, failed check) without
 /// string-matching the detail sentences (night-dragon-fly-1, the
@@ -214,27 +247,32 @@ fn short_fpr(fpr: &str) -> String {
 /// The object anchor verification: recompute the blake3 over the
 /// embedded tap object bytes (through the black_box barrier) and
 /// compare it to the build-time stamp. Three arms, all named: absent
-/// stamp (the check cannot run — an honest fail, never a pass),
-/// match (the embedded object is exactly what the build staged),
-/// drift (both digests named — the tap was patched after the build).
+/// stamp (`unavailable` — an out-of-tree compile's age signal, the
+/// sig report names it and the verdict stays honest; the loader's
+/// gate still refuses the load), match (the embedded object is
+/// exactly what the build staged, `pass`), drift (both digests named,
+/// `refused` — the tap was patched after the build).
 #[must_use]
-pub(crate) fn object_anchor_verdict(stamped: Option<&str>, embedded: &[u8]) -> (bool, String) {
+pub(crate) fn object_anchor_verdict(
+    stamped: Option<&str>,
+    embedded: &[u8],
+) -> (DepthStatus, String) {
     use std::hint::black_box;
     let Some(stamped) = stamped else {
         return (
-            false,
+            DepthStatus::Unavailable,
             "the build did not stamp the tap object digest".to_string(),
         );
     };
     let recomputed = hex32(blake3::hash(black_box(embedded)).as_bytes());
     if recomputed == stamped {
         (
-            true,
+            DepthStatus::Pass,
             format!("b3:{recomputed} recomputes from the embedded tap object"),
         )
     } else {
         (
-            false,
+            DepthStatus::Refused,
             format!(
                 "the embedded tap object hashes to b3:{recomputed}, the build stamped \
                  b3:{stamped} - the tap was patched after the build"

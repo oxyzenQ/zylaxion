@@ -22,11 +22,15 @@
 #                 truth (night-netrunner-Z1): AUTHENTIC (6/6) on a
 #                 HEAD signed by the pinned maintainer key, honestly
 #                 UNSIGNED (5/6) with the D5 commit-signature row
-#                 FAILing on an unsigned HEAD (a CI build from an
+#                 refusing on an unsigned HEAD (a CI build from an
 #                 unsigned commit)
-#   tamper arm  - the patched binary exits 2, the verdict line reads
-#                 TAMPERED, and the D4 tap-object row FAILs naming
-#                 both digests ("the tap was patched after the build")
+#   tamper arm  - the patched binary exits 1 (night-independent-9,
+#                 the zejtron family any-failed-depth law: every
+#                 non-authentic class is exit 1, usage errors keep
+#                 exit 2), the verdict line reads TAMPERED naming
+#                 the D4 tap-object row and its reason, and the row
+#                 REFUSES naming both digests ("the tap was patched
+#                 after the build")
 #
 # The unit tree pins the same three arms through the pure row function
 # (test/info/signature_tests.rs); this probe proves the mechanism on a
@@ -90,7 +94,7 @@ chmod 755 "$PATCHED"
 # Control arm: the pristine binary reports the build's OWN stamped
 # truth (night-netrunner-Z1, the six-depth honesty law): AUTHENTIC
 # (6/6) when HEAD's commit is signed by the pinned maintainer key,
-# TAMPERED (5/6) with the D5 commit-signature row FAILing on an
+# TAMPERED (5/6) with the D5 commit-signature row refusing on an
 # unsigned HEAD (a contributor/CI build from an unsigned commit is
 # the pristine truth for its build, not a tamper). The probe derives
 # the expectation from the repo's own HEAD the same way build/gpg.rs
@@ -112,28 +116,31 @@ if git -C "$ROOT" cat-file commit HEAD 2>/dev/null | grep -q '^gpgsig '; then
     pass "control arm: signed-HEAD sig AUTHENTIC (6/6), D4 tap-object and D5 commit-signature pass"
 else
     [[ "$CTRL_RC" -eq 1 ]] \
-        || die "control arm: an unsigned-HEAD build must fail D5 and exit 1, got exit $CTRL_RC:\n$CTRL"
+        || die "control arm: an unsigned-HEAD build must refuse D5 and exit 1, got exit $CTRL_RC:\n$CTRL"
     grep -F "SIGNATURE: UNSIGNED (5/6 depths verified)" <<<"$CTRL" >/dev/null \
         || die "control arm: no UNSIGNED (5/6) verdict in the unsigned-HEAD report:\n$CTRL"
-    grep -E '^D5 commit-signature +FAIL' <<<"$CTRL" >/dev/null \
-        || die "control arm: the unsigned-HEAD D5 row did not fail:\n$CTRL"
-    pass "control arm: unsigned-HEAD sig honestly UNSIGNED (5/6), D5 commit-signature FAIL by name"
+    grep -E '^D5 commit-signature +refused' <<<"$CTRL" >/dev/null \
+        || die "control arm: the unsigned-HEAD D5 row did not refuse:\n$CTRL"
+    pass "control arm: unsigned-HEAD sig honestly UNSIGNED (5/6), D5 commit-signature refused by name"
 fi
 grep -E '^D4 tap-object +pass' <<<"$CTRL" >/dev/null \
     || die "control arm: the pristine D4 tap-object row is not green:\n$CTRL"
 
-# Tamper arm: the patched copy refuses BY NAME, exit 2. The copy is
-# addressed by its absolute path - the "./" prefix would turn an
-# absolute value into a wrong relative one.
+# Tamper arm: the patched copy refuses BY NAME, exit 1 - the family's
+# any-failed-depth law (night-independent-9, the zejtron night-hit-2
+# port: AUTHENTIC exits 0, every non-authentic class exits 1, usage
+# errors keep exit 2). The copy is addressed by its absolute path -
+# the "./" prefix would turn an absolute value into a wrong relative
+# one.
 RC=0
 TAMP="$("$PATCHED" sig 2>&1)" || RC=$?
-grep -F "SIGNATURE: TAMPERED" <<<"$TAMP" >/dev/null \
-    || die "tamper arm: the patched binary did not read TAMPERED (exit=$RC):\n$TAMP"
-grep -E '^D4 tap-object +FAIL' <<<"$TAMP" >/dev/null \
-    || die "tamper arm: the D4 tap-object row did not fail in the patched report:\n$TAMP"
+grep -F "SIGNATURE: TAMPERED (D4 tap-object" <<<"$TAMP" >/dev/null \
+    || die "tamper arm: the patched binary's verdict line did not name the D4 tap-object row (exit=$RC):\n$TAMP"
+grep -E '^D4 tap-object +refused' <<<"$TAMP" >/dev/null \
+    || die "tamper arm: the D4 tap-object row did not refuse in the patched report:\n$TAMP"
 grep -F "the tap was patched after the build" <<<"$TAMP" >/dev/null \
     || die "tamper arm: the D4 row detail does not name the patch:\n$TAMP"
-[[ "$RC" -eq 2 ]] || die "tamper arm: expected the tamper exit code 2, got $RC:\n$TAMP"
-pass "tamper arm: patched sig TAMPERED (exit 2), D4 tap-object FAIL names both digests"
+[[ "$RC" -eq 1 ]] || die "tamper arm: expected the family's non-authentic exit code 1, got $RC:\n$TAMP"
+pass "tamper arm: patched sig TAMPERED (exit 1), D4 tap-object refused names both digests"
 
 echo "tamper-sig probe: $PASS/2 arms hold - the ring-0 asset is inside the self-verification circle"
