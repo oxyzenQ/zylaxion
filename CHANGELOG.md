@@ -458,7 +458,12 @@ v80.0.0-alpha.1
   end-to-end arc — the dispatched weekly lane shipped pull
   request #13 behind the wall (nine workflows parked in
   action_required, the wall re-proved fresh), and the sweep
-  closed it with its branch inside two minutes; the CREDIBILITY
+  closed it with its branch inside two minutes; the production
+  workflow seat proved itself the same day — the dispatched
+  hygiene run 48975430548 closed pull request #15 (the proof
+  seat in the same namespace) with the law comment posted by
+  `github-actions[bot]` (the per-run GITHUB_TOKEN) and deleted
+  its branch; the CREDIBILITY
   ledger carries the dated entry with the instruments.
 
 - night-independent-9: `src/commands/sig.rs` and

@@ -330,6 +330,49 @@ that never reports its own misses is the one that cannot be trusted.
   is the contract humans read; both drift silently unless an audit
   diffs the siblings side by side.
 
+- **2026-12-12 (later the same day, fresh sandbox) — the
+  independent re-verification pass: all three seats re-proven with
+  new hands, and the expiry lane closed its first pull request
+  through the production workflow seat.** The session opened on a
+  recycled sandbox (gitconfig answering "Z User", no credentials)
+  and re-armed the estate's way before any write. The battery,
+  re-run live: the pinned maintainer key re-imports byte-exact
+  against its pin file; `git verify-commit` answers Good signature
+  on zylaxion's own release commit `aae71e1` and zejtron's release
+  HEAD `291c1e6` through the pinned primary, and refuses the
+  unsigned research HEAD `d34214b` (exit 1) — the D5 core on both
+  estates' own commits. The binary level, new this pass: the CI
+  Reproducible Release Chain artifacts built at the exact HEAD
+  carry the ported law live — `-V` exits 0 with the family
+  Depth-matrix line, `sig` renders D0-D4 pass with D5 refused by
+  name, verdict `UNSIGNED (5/6)`, exit 1, the labeled error line
+  on stderr, usage errors keep 2 — while the signed release
+  binary v80.6.1 (tarball sha512 digest match, detached GPG Good
+  signature from the pinned key's signing subkey) reads
+  `AUTHENTIC (6/6)`, exit 0. The honest triad, no silent fallback
+  anywhere. The pin engine negative-proved on a scratch clone: an
+  authenticated sweep reads 109 kept / 0 skipped, all current; a
+  stale-SHA tamper is caught (warn reports stale without touching
+  the file, strict heals only the minor drift through the guarded
+  apply); a claimed major move blocks strict at exit 1 and is
+  never rewritten — a human call. Gate-keepers 16/17 after the
+  documented umask-002 chmod repair, `build.sh check-all -q` exit
+  127 at the cargo wall (CI owns it), the rulesets and settings
+  live-verified (the required check's exact name, merge+rebase,
+  the write-role bypass, main-safety unbypassed, auto-merge and
+  delete-branch-on-merge on), the main board 13/13 green at
+  `d34214b`. And night-independent-8's law gained its second,
+  stronger proof: pull request #15 (`chore/deps-2026-12-12`,
+  opened by the owner identity at 12:41:09Z as the proof seat) was
+  closed by the dispatched Dragon Guard - PR Hygiene run
+  48975430548 itself — the law comment posted by
+  `github-actions[bot]` (the per-run GITHUB_TOKEN, the zero-secret
+  production lane, not the owner's script seat that proved #13),
+  the pull request closed un-merged at 12:44:58Z, its branch
+  deleted (the ref answers 404), the queue empty again. Lesson
+  recorded: a law's seats multiply its proof — each seat proven
+  once is evidence; a seat proven again by different hands is law.
+
 Everything else the audit swept came back clean: zero
 `TODO`/`FIXME`/`unimplemented` in `src/`, the only `unwrap`/`panic`
 sites outside tests are a `#[cfg(test)]` WAV writer, the README's

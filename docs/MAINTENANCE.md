@@ -349,7 +349,13 @@ sweep — the exact bytes this tree now carries (sha256
 e9aab1a24fe42ebad8d7229f89f8bbc37f9dd79d601089984ce53b086da15c90),
 the owner's seat, a zero-hour window — closed it with its branch
 inside two minutes; the merged workflow's scheduled arm owns the
-window from the next 03:30 UTC sweep.
+window from the next 03:30 UTC sweep. A second live proof landed
+the same day from the production seat itself: the dispatched
+hygiene run 48975430548 closed pull request #15
+(`chore/deps-2026-12-12`, opened by the owner identity as the
+proof seat) with the law comment posted by `github-actions[bot]`
+— the per-run GITHUB_TOKEN, not the owner's script seat — and
+deleted its branch; the scheduled arm runs the same bytes.
 
 ## The root-owned pycache trap (the zelynic incident, documented)
 
