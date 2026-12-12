@@ -268,6 +268,36 @@ that never reports its own misses is the one that cannot be trusted.
   (the 2026-11-30 runs are the evidence) and main-safety
   bypasses nobody. Lesson recorded: a law's doc can outlive the
   law's state — re-read the ruleset, not the record.
+- **2026-12-12 — night-independent-8: the un-blessed weekly pull
+  request now expires — the queue the owner asked for, proved
+  live the same hour.** The ask: a bot dependency pull request
+  the owner never blesses must not linger for months; it should
+  self-delete after a window (one day by default). The law: the
+  daily 03:30 UTC hygiene sweep (`pr-hygiene.yml`, the zylaxium
+  sibling's ported shape) closes every open
+  chore/deps-YYYY-MM-DD pull request older than the window with a
+  comment that states the law and deletes its branch — the
+  zero-parked-PR law now holds day-by-day instead of week-by-week,
+  and the open queue stays the live review queue. Proved live on
+  2026-12-12, one real arc end to end: the dispatched weekly lane
+  (run 48954019064) shipped pull request #13 (github-actions[bot],
+  chore/deps-2026-12-12, opened 08:52:17Z) which opened behind
+  the wall with all nine pull_request workflows parked in
+  action_required — the wall law re-proved fresh on this very
+  arc — and the sweep, executed through the script's designed
+  owner seat with a zero-hour window (the exact bytes this commit
+  lands, sha256
+  e9aab1a24fe42ebad8d7229f89f8bbc37f9dd79d601089984ce53b086da15c90),
+  closed it at 08:53:59Z: the law's comment landed (08:53:58Z),
+  the pull request closed un-merged, its branch deleted (the ref
+  answers 404), the open queue back to zero, and the lane's own
+  post-ship witness exited clean on the CLOSED state (both lane
+  jobs green). The scheduled arm — the 24h production window —
+  rides the merged workflow from the next 03:30 UTC sweep, and
+  the dispatch input (expiry_hours) is the proof and tuning seat.
+  Lesson recorded: the wall, the witness and the expiry are three
+  laws of one lane — the queue a sleeping owner leaves behind now
+  self-cleans, and no parked pull request outlives its window.
 
 Everything else the audit swept came back clean: zero
 `TODO`/`FIXME`/`unimplemented` in `src/`, the only `unwrap`/`panic`
