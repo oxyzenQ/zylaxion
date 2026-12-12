@@ -425,6 +425,33 @@ v80.0.0-alpha.1
 
 ## [Unreleased]
 
+### Added
+
+- night-independent-7: `docs/audit-night-independent-7.md`, the
+  lane estate honesty re-verification (2026-12-12) — every
+  wall-law, stall-law and witness claim re-checked with live
+  instruments (the ruleset API, the pin census, the wholesale
+  local gate run, the 12/12 green CI board on main HEAD), the
+  check-actions-pins engine verified functional and kept
+  byte-identical (105 SHA pins, 3 managed codeql tag pins, the
+  honest-skip contract intact), one stale claim caught (the
+  "both bypass lists empty" line) and proven against the live
+  ruleset JSON plus the v80.6.1 release commit's provenance (no
+  pull-request association), and one real gap named for
+  night-independent-8: the un-blessed weekly pull request
+  lingers forever.
+
+### Changed
+
+- night-independent-7: the stale bypass-claim reconciliation —
+  `docs/MAINTENANCE.md` and `maintenance.yml`'s comment blocks
+  now state the live law: the write-role bypass on main-quality
+  is the owner's release-lane door (the v80.6.1 commit rode it
+  onto main with no pull request), the bot and every non-write
+  actor still meet the pull-request wall, and main-safety
+  bypasses nobody. The frozen dated records stay untouched, by
+  the tell-once law.
+
 ## [v80.5.8] — 2026-11-27
 
 ### Added

@@ -62,6 +62,12 @@ re-runnable command per claim, what the rootless instruments cannot
 prove (and which CI lanes carry it instead), the dated misses the
 internal audit found and fixed, and the deliberate scope lines that
 are decisions, not defects.
+[audit-night-independent-7.md](audit-night-independent-7.md) — the
+lane estate honesty re-verification (2026-12-12): the ruleset, the
+CI board and the wholesale gate suite re-read live, the one stale
+bypass claim caught and reconciled, the actions-pin engine verified
+functional and kept original, and the un-blessed weekly pull
+request gap named for the expiry law.
 
 ### ...license zylaxion commercially
 

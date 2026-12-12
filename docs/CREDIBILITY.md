@@ -243,6 +243,31 @@ that never reports its own misses is the one that cannot be trusted.
   and the estate pays it deliberately — one human blessing per
   weekly ship, a human name on the dependency bump before it
   lands.
+- **2026-12-12 — night-independent-7: the re-verification audit,
+  and the bypass claim that went stale between records.** The
+  whole lane estate was re-verified live (the pin engine's
+  honest-skip contract, the wholesale gates 16/17 in a
+  toolchain-less sandbox with the one cargo-local failure owned
+  by CI, the 12/12 green push lanes on main HEAD, the ruleset
+  JSON, the witness code) — everything the runbook claims is
+  real machinery. One claim was not: the living docs said both
+  rulesets' bypass lists were empty, and the live ruleset carries
+  a write-role always bypass on main-quality. The provenance is
+  on the tree: the v80.6.1 release commit `aae71e1` answers no
+  pull request (`/commits/aae71e1/pulls` is empty, while
+  `3a78d2f` and `782e324` answer PRs #11 and #10), its push
+  fired main's push lanes at 19:32, and the tag followed at
+  19:41 with a green release run — the owner's release lane
+  direct-pushed through the write-role door the same evening
+  the lists were emptied, and the docs never caught up.
+  Reconciled the same day: `MAINTENANCE.md` and
+  `maintenance.yml`'s comments state the live law, the
+  `audit-night-independent-7.md` record carries the instruments,
+  and the frozen dated records keep their truth-as-of-then. The
+  lane itself stays zero-secret — the bot never could bypass
+  (the 2026-11-30 runs are the evidence) and main-safety
+  bypasses nobody. Lesson recorded: a law's doc can outlive the
+  law's state — re-read the ruleset, not the record.
 
 Everything else the audit swept came back clean: zero
 `TODO`/`FIXME`/`unimplemented` in `src/`, the only `unwrap`/`panic`
