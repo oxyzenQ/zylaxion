@@ -175,10 +175,9 @@ byte stream hashed is the full Signature-line manifest, `Pure eBPF
 builtin — Official Build by rezky_nightky (oxyzenQ)` (63 UTF-8
 bytes), digest `247d2835ac8bde6a` — night-ux-orion-3 dropped the
 manifest's trailing year (the holder renders without a claim year),
-while zelynic still carries the retired year form (68 bytes,
-`a60dfb6a39745f34`) until its own remake lands, so the two `fp=`
-values differ by design. zejtron's manifest is the identity
-clause only (46 bytes, `9174e0ce08feccba` — the family voice is a
+zelynic now carries that same yearless full Signature-line manifest
+(63 bytes, `247d2835ac8bde6a`). zejtron's manifest is the identity
+clause only (41 bytes, `7e9ff677aac06508` — the family voice is a
 separate claim const there) and cosmostrix's carries the "Cosmic
 Dragon" voice (64 bytes, `fe0d7239f86e7c1b`) — differently framed
 claims hash differently by design. The authors layer carried the
