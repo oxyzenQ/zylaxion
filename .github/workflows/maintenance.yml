@@ -40,12 +40,18 @@ jobs:
     # night-dragon-lts: bounded patience + the write scope lives HERE,
     # on the one job that writes — the top level stays read-only.
     # night-independent-4: the write itself is a pull request now. The
-    # owner retired the MAINTENANCE_PAT secret and emptied both
-    # rulesets' bypass lists on 2026-12-10, so no credential pushes
-    # main directly anymore, this lane's included. The per-run
-    # GITHUB_TOKEN carries the whole ship (branch push, pull request,
-    # gate dispatch, auto-merge arm) on exactly the three scopes below
-    # and dies with the job.
+    # owner retired the MAINTENANCE_PAT secret on 2026-12-10; the
+    # bypass lists were emptied that day and the wall answered GH013
+    # (verified live), and the write-role bypass on main-quality
+    # returned the same evening for the owner's release lane — the
+    # v80.6.1 release commit rode it onto main with no pull request
+    # (the night-independent-7 audit re-verified the live state on
+    # 2026-12-12). This lane's bot never could bypass and still
+    # cannot (the runs 46364076567 and 46376783688 evidence), and
+    # main-safety bypasses nobody. The per-run GITHUB_TOKEN carries
+    # the whole ship (branch push, pull request, gate dispatch,
+    # auto-merge arm) on exactly the three scopes below and dies
+    # with the job.
     # Sized above the floor to this lane's measured cold record once
     # the Sunday security sweep rides it (the cargo-audit install plus
     # eight advisory invocations on top of the update lane's cold run):
@@ -67,15 +73,17 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7, night-improve-8 SHA pin
         # night-independent-4: the MAINTENANCE_PAT era is over. The
-        # owner retired the secret and emptied both rulesets' bypass
-        # lists (2026-12-10): no credential pushes main directly
-        # anymore, the owner's own PAT included — verified live, the
-        # server answers GH013 and demands a pull request. This lane
-        # ships as a PR like every other actor, so the checkout rides
-        # the default GITHUB_TOKEN and its persisted credential pushes
-        # the dated branch below; the github-actions[bot] asks for no
-        # bypass because it no longer needs one (the direct-push shape
-        # of runs 46364076567 and 46376783688 retired with the PAT).
+        # owner retired the secret on 2026-12-10; the bypass lists
+        # were emptied that day and the wall answered GH013 (verified
+        # live), and the write-role bypass on main-quality returned
+        # the same evening for the owner's release lane (the
+        # night-independent-7 audit re-verified the live state on
+        # 2026-12-12) — the github-actions[bot] never could bypass
+        # and still cannot, so this lane ships as a PR like every
+        # other actor: the checkout rides the default GITHUB_TOKEN
+        # and its persisted credential pushes the dated branch
+        # below (the direct-push shape of runs 46364076567 and
+        # 46376783688 retired with the PAT).
 
       # night-independent-4: the credential preflight retired with the
       # credential it watched — the GITHUB_TOKEN can never be missing
@@ -376,10 +384,14 @@ jobs:
             exit 0
           fi
           # night-independent-4 (the zero-secret ship shape): the
-          # owner retired MAINTENANCE_PAT and emptied both rulesets'
-          # bypass lists on 2026-12-10, so no credential pushes main
-          # directly — this lane's included; the owner's own PAT
-          # meets GH013 like everyone else. The per-run GITHUB_TOKEN
+          # owner retired MAINTENANCE_PAT on 2026-12-10; the bypass
+          # lists were emptied that day (the wall answered GH013,
+          # verified live) and the write-role bypass on main-quality
+          # returned the same evening for the owner's release lane —
+          # the v80.6.1 commit rode it, no pull request (the
+          # night-independent-7 audit re-verified the live state on
+          # 2026-12-12). This lane's bot meets the pull-request wall
+          # like everyone else. The per-run GITHUB_TOKEN
           # carries the whole ship on its three declared scopes: the
           # dated branch push, the pull request, the gate dispatch,
           # the auto-merge arm. A stolen copy of anything this lane

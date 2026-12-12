@@ -257,11 +257,16 @@ surfaces — never `git add -A`, the 9708883 staging-leak law — so the
 wall's verdict and the staged bytes cannot disagree, and a retired
 prebuilt object or a tombstoned address stages its deletion with its
 lane. The ship itself is a pull request now (night-independent-4):
-the owner retired the MAINTENANCE_PAT secret and emptied both
-rulesets' bypass lists on 2026-12-10 — no credential pushes main
-directly anymore, the owner's own PAT included (the server answers
-GH013 and demands a pull request; verified live) — so the lane ships
-like every other actor: the per-run GITHUB_TOKEN pushes a dated
+the owner retired the MAINTENANCE_PAT secret on 2026-12-10 (the
+bypass lists were emptied that day and the wall answered GH013,
+verified live; the write-role bypass on main-quality returned the
+same evening for the owner's release lane — the v80.6.1 release
+commit rode it onto main with no pull request, and
+audit-night-independent-7 re-verified the live state on
+2026-12-12) — the bot and every non-write actor still meet the
+pull-request wall, and main-safety bypasses nobody — so the lane
+ships like every other actor: the per-run GITHUB_TOKEN pushes a
+dated
 branch (chore/deps-YYYY-MM-DD, rebased onto the fetched main tip
 first, the night-zen-lts-2 self-heal intact — an owner push landing
 mid-run still self-heals into a plain fast-forward), opens the
@@ -406,7 +411,7 @@ historical records above).
 
 | Secret | Used by | Absent behavior |
 |--------|---------|-----------------|
-| `MAINTENANCE_PAT` (RETIRED 2026-12-10) | none — the weekly lane ships zero-secret on the per-run GITHUB_TOKEN (branch push, pull request, gate dispatch, auto-merge arm); the bypass-named direct-push shape it carried is gone with the empty bypass lists | nothing to configure; the lane's one prerequisite is the repository setting "Allow GitHub Actions to create and approve pull requests" (Settings > Actions > General), named by the ship step's error path |
+| `MAINTENANCE_PAT` (RETIRED 2026-12-10) | none — the weekly lane ships zero-secret on the per-run GITHUB_TOKEN (branch push, pull request, gate dispatch, auto-merge arm); the bypass-named direct-push shape it carried is gone with the secret (the write-role bypass on main-quality is the owner's own release-lane door, audit-night-independent-7 — never the bot's) | nothing to configure; the lane's one prerequisite is the repository setting "Allow GitHub Actions to create and approve pull requests" (Settings > Actions > General), named by the ship step's error path |
 | `CRATES_IO_TOKEN` | crates.io publish job (`CARGO_REGISTRY_TOKEN` mapping) | the publish fails fast on the presence check |
 | `GPG_SUBKEY_SEC` | release build job (the LTS key's SIGN-CI subkey `04A4E2E83F008DB5EDD3E3C8FE651912005874A7`, pinned by fingerprint in the release workflow — night-cyber-blade-1) | releases ship checksums-only |
 | `GPG_SUBKEY_PW` | release build job | subkey imported without a passphrase |
