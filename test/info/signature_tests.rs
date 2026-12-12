@@ -212,7 +212,10 @@ fn provenance_view_shape_is_stable() {
         .expect("anchor token present");
     assert_eq!(anchor_token, DEPTH_ANCHOR_HEX_ORACLE);
     assert_eq!(view.anchor_hex, DEPTH_ANCHOR_HEX_ORACLE);
-    assert!(view.verified, "pristine view verifies");
+    assert!(
+        view.fingerprints_ok && view.binding_ok && view.anchor_ok,
+        "pristine view verifies (the status=verified conjunction, held by its three facts)"
+    );
     let fp = depth
         .split(" status=")
         .next()

@@ -192,6 +192,31 @@ so the commit gate passed for real — no `--no-verify` — the
 prebuilt parity gate reads in sync, and the CI watch on the
 pushed head is the compile-level proof.
 
+The first push rode at 10:32Z and the board came back red: six
+lanes failed, every build-shaped one at build.sh section 1/5
+(cargo fmt --check — five hunks the port left across sig.rs and
+sig_tests.rs), so no lane ever reached the compile. The Kani lane
+failed at its own install step (an infra flake, green on the prior
+head). The sandbox then re-armed the whole toolchain the honest
+way — rustup 1.98.1 (the root pin, rustfmt + clippy), the dated
+nightly nightly-2026-09-18 with the checksum-pinned bpf-linker
+0.11.1 through bootstrap-ebpf.sh, and the trixie-matched
+libasound dev pair extracted into a local prefix — and ran the
+entire check-all locally, the gate the CI seat owns. The sections
+the red board never reached then caught four real defects: the
+ported print_sig_report had stopped routing through the sig_report
+test seam (dead code under deny(warnings) — the seam now takes the
+collected ladder and the printer feeds it the same single pass),
+ProvenanceView.verified duplicated the derivable
+fingerprints/binding/anchor conjunction (removed; the test asserts
+the three facts), and two clippy drifts (then_some,
+explicit_auto_deref) reconciled. The local gate reads: fmt clean,
+clippy -D warnings clean, 345 + 21 tests green — and the release
+binary itself proves the family exit law live: `sig` exits 1 on
+the unsigned class with the labeled error line, `-V` exits 0,
+usage errors keep 2. The 10s A/B on the changed surface reads
+parity (1-2ms both binaries on `-V` and `sig`).
+
 <!-- ZYLAXION-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.

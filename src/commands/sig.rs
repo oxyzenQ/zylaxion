@@ -110,7 +110,7 @@ use super::super::info::signature::provenance_view;
 use crate::ebpf::attest::DepthStatus;
 
 /// Verdict of the depth ladder.
-#[derive(Debug, PartialEq, Eq)]
+#[derive(Debug, PartialEq, Eq, Clone, Copy)]
 pub(crate) enum SigVerdict {
     /// Every depth that could run here passed (unavailable depths
     /// named in the verdict line, never counted as refusals).
@@ -136,8 +136,10 @@ struct DepthRow {
 /// the exit law; the zejtron SigMatrix shape). The field block's
 /// display facts ride the SAME provenance pass the rows verified —
 /// the single-pass invariant: whatever bytes the report shows are
-/// exactly the bytes the integrity folds verified.
-struct SigLadder {
+/// exactly the bytes the integrity folds verified. pub(crate) for the
+/// test seam's signature (the seam hands the ladder across the
+/// module boundary; the fields stay reachable only inside).
+pub(crate) struct SigLadder {
     rows: [DepthRow; 6],
     /// `(row id, row name, reason)` of the FIRST refused row — the
     /// TAMPERED verdict names it in the line and the error lane.
@@ -353,7 +355,7 @@ fn collect_ladder() -> SigLadder {
 
     let refused_first = rows.iter().find_map(|row| {
         (row.status == DepthStatus::Refused)
-            .then(|| row.name)
+            .then_some(row.name)
             .map(|name| (row_depth_id(name), name, row.detail.clone()))
     });
     let unavailable = rows
@@ -431,10 +433,7 @@ impl SigLadder {
     fn verdict_text(&self) -> String {
         match self.verdict {
             SigVerdict::Authentic => {
-                let mut line = format!(
-                    "SIGNATURE: AUTHENTIC ({}/6 depths verified",
-                    self.verified
-                );
+                let mut line = format!("SIGNATURE: AUTHENTIC ({}/6 depths verified", self.verified);
                 if !self.unavailable.is_empty() {
                     line.push_str(&format!(
                         "; {} unavailable on this host",
@@ -462,9 +461,7 @@ impl SigLadder {
     /// lane before the exit — the verdict IS the error surface.
     fn error_line(&self) -> String {
         match self.verdict {
-            SigVerdict::Authentic => {
-                "SIGNATURE: AUTHENTIC reached the error surface".to_owned()
-            }
+            SigVerdict::Authentic => "SIGNATURE: AUTHENTIC reached the error surface".to_owned(),
             SigVerdict::Unsigned => format!(
                 "SIGNATURE: UNSIGNED ({}/6 depths verified) - a missing provenance link, \
                  not a modification; releases still bind to signed commits/tags",
@@ -559,11 +556,13 @@ fn render_report(ladder: &SigLadder) -> String {
     text
 }
 
-/// The stable test seam: the report text and the verdict, one pass.
+/// The stable test seam: the report text and the verdict, rendered
+/// from one collected ladder — the printer and the seam share the
+/// same pass (the printer collects, the seam renders), so the seam
+/// never re-collects and the printer never orphans it.
 #[must_use]
-pub(crate) fn sig_report() -> (String, SigVerdict) {
-    let ladder = collect_ladder();
-    (render_report(&ladder), ladder.verdict)
+pub(crate) fn sig_report(ladder: &SigLadder) -> (String, SigVerdict) {
+    (render_report(ladder), ladder.verdict)
 }
 
 /// Print the report and gate the exit code on the verdict (scripts
@@ -575,8 +574,9 @@ pub(crate) fn sig_report() -> (String, SigVerdict) {
 /// sibling).
 pub(crate) fn print_sig_report() {
     let ladder = collect_ladder();
-    crate::output::print_stdout_line(&render_report(&ladder));
-    if ladder.verdict != SigVerdict::Authentic {
+    let (text, verdict) = sig_report(&ladder);
+    crate::output::print_stdout_line(&text);
+    if verdict != SigVerdict::Authentic {
         // Flush the report before the hard exit: the verdict IS the
         // error surface, and a swallowed buffer would hide it.
         use std::io::Write;

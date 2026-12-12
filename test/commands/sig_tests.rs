@@ -15,7 +15,7 @@ use crate::ebpf::attest::DepthStatus;
     ignore = "sig_report runs the D3 probe (current_exe/readlink) which Miri isolation refuses - the native CI lane owns it"
 )]
 fn pristine_build_reports_the_stamped_signature_truth() {
-    let (text, verdict) = sig_report();
+    let (text, verdict) = sig_report(&collect_ladder());
     // The ladder's honesty law (night-netrunner-Z1, the zelynic
     // night-solid-defense-2 shape): the D5 row reports the BUILD's
     // own verified verdict, so a tree on an unsigned HEAD reads
@@ -88,7 +88,7 @@ fn pristine_build_reports_the_stamped_signature_truth() {
     ignore = "sig_report runs the D3 probe (current_exe/readlink) which Miri isolation refuses - the native CI lane owns it"
 )]
 fn report_names_the_owner_identity() {
-    let (text, _) = sig_report();
+    let (text, _) = sig_report(&collect_ladder());
     // night-ux-orion-3: the manifest itself is year-free, so the
     // identity renders year-free verbatim and the contact line
     // materializes the authors layer's bracketed address.
@@ -139,7 +139,7 @@ fn self_hash_hashes_the_test_image() {
     ignore = "sig_report runs the D3 probe (current_exe/readlink) which Miri isolation refuses - the native CI lane owns it"
 )]
 fn report_shape_is_stable() {
-    let (text, verdict) = sig_report();
+    let (text, verdict) = sig_report(&collect_ladder());
     assert!(
         text.starts_with("━━━ zylaxion signature — depth matrix ━━━"),
         "the report opens with the family banner frame:\n{text}"
@@ -232,7 +232,11 @@ fn attest_log_line_renders_its_three_honest_shapes() {
 fn verdict_text_names_the_unavailable_depths() {
     let ladder = ladder_with_rows(
         &[
-            ("embedded-marker", DepthStatus::Unavailable, "non-linux host"),
+            (
+                "embedded-marker",
+                DepthStatus::Unavailable,
+                "non-linux host",
+            ),
             (
                 "binary-self-hash",
                 DepthStatus::Unavailable,
@@ -311,7 +315,10 @@ fn a_no_vcs_snapshot_build_reads_tampered_by_name() {
         ladder.verdict_text(),
         format!("SIGNATURE: TAMPERED (D5 commit-signature — {reason})")
     );
-    assert_eq!(ladder.error_line(), format!("SIGNATURE: TAMPERED (D5: {reason})"));
+    assert_eq!(
+        ladder.error_line(),
+        format!("SIGNATURE: TAMPERED (D5: {reason})")
+    );
 }
 
 /// A foreign-signer D5 refusal (the MITM shape) is TAMPERED, never
@@ -343,7 +350,11 @@ fn ladder_with_rows(
     verdict: SigVerdict,
 ) -> SigLadder {
     let mut rows = [
-        row("runtime-identity", DepthStatus::Pass, "rezky_nightky (oxyzenQ)"),
+        row(
+            "runtime-identity",
+            DepthStatus::Pass,
+            "rezky_nightky (oxyzenQ)",
+        ),
         row(
             "embedded-marker",
             DepthStatus::Pass,
@@ -364,7 +375,7 @@ fn ladder_with_rows(
     ];
     for (name, status, detail) in overrides {
         if let Some(r) = rows.iter_mut().find(|r| r.name == *name) {
-            *r = row(*name, *status, *detail);
+            *r = row(name, *status, detail);
         }
     }
     let refused_first = rows

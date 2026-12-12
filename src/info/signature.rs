@@ -396,11 +396,12 @@ pub(crate) struct ProvenanceView {
     /// prefix — renderers add it). Equals `DEPTH_ANCHOR`'s hex exactly
     /// when `status=verified`.
     pub anchor_hex: String,
-    /// The full verification verdict: fingerprints + binding + anchor.
-    pub verified: bool,
     /// The FNV-64 fingerprints recomputed over BOTH clear layers
     /// (night-independent-9, the zejtron shape): the sig ladder's D2
-    /// row splits its refusal arms on this fact.
+    /// row splits its refusal arms on this fact. The full verdict
+    /// these three carry — fingerprints + binding + anchor — is the
+    /// `status=verified` conjunction (a pristine view holds all
+    /// three; the aggregate is derivable, never duplicated).
     pub fingerprints_ok: bool,
     /// The identity core materialized and binds to the authors layer
     /// (the D1 row's fact).
@@ -483,7 +484,6 @@ pub(crate) fn provenance_view() -> ProvenanceView {
         depth_line,
         authors,
         anchor_hex: hex32(&runtime_anchor),
-        verified: status == "verified",
         fingerprints_ok,
         binding_ok,
         anchor_ok,

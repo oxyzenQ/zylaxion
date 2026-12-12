@@ -484,7 +484,15 @@ v80.0.0-alpha.1
   live law, and the CREDIBILITY ledger gains the dated row. The
   push-day re-run of the battery caught and synced the last two
   stale seats: INNOVATIONS carried the old exit-2 law in present
-  tense, and this entry itself was missing.
+  tense, and this entry itself was missing. The push then taught
+  the arc its last lesson: the first board died at the fmt gate
+  (five hunks), and once the sandbox re-armed the full toolchain
+  the never-run sections caught four more defects — the orphaned
+  sig_report seam re-wired to the printer's single pass, the
+  derivable ProvenanceView.verified duplicate removed, two clippy
+  drifts reconciled — with 345+21 tests green and the exit law
+  proven live on the release binary (sig 1 / -V 0 / usage 2)
+  before the re-push.
 
 ### Changed
 
