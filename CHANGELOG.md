@@ -510,6 +510,29 @@ v80.0.0-alpha.1
   bypasses nobody. The frozen dated records stay untouched, by
   the tell-once law.
 
+### Fixed
+
+- night-independent-10: `maintenance.yml`'s post-ship witness now
+  deletes the merged head branch (the green-path self-delete) —
+  the witness closed red lanes with their branches but left a
+  green merge's dated head standing: pull request #17 ended at
+  "You're all set — the chore/deps-2026-12-12 branch can be
+  safely deleted", the owner's manual chore, while the
+  repository's delete-head-branches setting read true the whole
+  time (live-verified 2026-12-12: the setting answered true and
+  the branch answered 200 — the platform's own auto-delete does
+  not cover a bot-mediated auto-merge, a platform gap this lane
+  now closes itself). The MERGED arm deletes the branch through
+  the ref endpoint with the slash URL-encoded (the pr-hygiene
+  house shape), guarded never-main and idempotent against a ref
+  already gone; the PR body, the ship step's echo pair and
+  `docs/MAINTENANCE.md` now state both endings truthfully —
+  neither a green merge nor a red check leaves a branch behind.
+  The one-time residue, `chore/deps-2026-12-12`, was deleted by
+  hand (the last manual sweep this law exists to make
+  unnecessary); the first live proof of the green-path arm is
+  the next dispatched or Sunday lane.
+
 ## [v80.5.8] — 2026-11-27
 
 ### Added

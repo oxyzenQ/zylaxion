@@ -415,9 +415,11 @@ jobs:
           already ran on this exact tree in the lane, and the required
           check below re-proves it through the estate's own gate.
           Auto-merge is armed (rebase, the ruleset's merge-method
-          law): GitHub merges when the check goes green; a red check
-          closes this PR and deletes its branch (the post-ship
-          witness)."
+          law): GitHub merges when the check goes green and the
+          post-ship witness then deletes this branch (the
+          green-path self-delete); a red check closes this PR and
+          deletes its branch the same way - neither ending leaves
+          a branch behind (the post-ship witness)."
           if ! pr_url="$(gh pr create --repo "$REPO" --base main \
               --head "$BRANCH" --title "$message" --body "$body" 2>&1)"; then
             echo "::error::the pull request could not be opened: ${pr_url}"
@@ -453,10 +455,17 @@ jobs:
           # intact (the squash-only --body override retired with
           # the method). A red check never merges — the post-ship
           # witness below closes the pull request and deletes its
-          # branch.
+          # branch. A green merge leaves nothing behind either:
+          # the same witness deletes the merged head branch (the
+          # green-path self-delete, night-independent-10 — PR #17
+          # left chore/deps-2026-12-12 standing while the
+          # repository's delete-head-branches setting read true,
+          # live-verified 2026-12-12: the platform's own
+          # auto-delete does not cover this bot-mediated merge).
           gh pr merge "$PR_NUMBER" --repo "$REPO" --auto --rebase
           echo "ship: auto-merge armed (rebase) - the platform merges"
-          echo "ship: on green; a red check closes the lane through the witness"
+          echo "ship: on green and the witness deletes the branch; a red"
+          echo "ship: check closes the lane through the same witness"
 
       # The only exit-1 point of the sweep, `if: always()` so it fires
       # even when clippy or the tests failed above: a missing verdict
@@ -472,12 +481,20 @@ jobs:
   # dispatch works around — an open question the witness settles by
   # looking, never by betting). Inside its own wall it now watches
   # for BOTH endings of the pull request it opened (the owner's
-  # zero-parked-PR law): on MERGED it confirms the merge and, if
-  # the merge commit carries no check runs, dispatches the gate
-  # onto main — the estate's witness on the post-merge tree; on a
+  # zero-parked-PR, zero-leftover-branch law): on MERGED it
+  # confirms the merge, deletes the merged head branch (the
+  # green-path self-delete, night-independent-10 — PR #17 left
+  # its branch standing while the repository's
+  # delete-head-branches setting read true, live-verified
+  # 2026-12-12: the platform's own auto-delete does not cover
+  # this bot-mediated merge, so the witness finishes the ending
+  # itself), and, if the merge commit carries no check runs,
+  # dispatches the gate onto main — the estate's witness on the
+  # post-merge tree; on a
   # red required-check conclusion it closes the pull request and
   # deletes its branch — a red head can never merge, and a parked
-  # PR is the manual chore the zero-secret conversion abolished.
+  # PR or a leftover branch is the manual chore the zero-secret
+  # conversion abolished.
   # It never blocks the lane: an ending past the wall is the
   # owner's morning story, already named by the verdict step.
   post-ship-witness:
@@ -499,6 +516,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
           PR_NUMBER: ${{ needs.update-deps.outputs.pr_number }}
+          PR_BRANCH: ${{ needs.update-deps.outputs.pr_branch }}
         run: |
           set -Eeuo pipefail
           # The wall: the gate's fifteen-minute ceiling plus the
@@ -560,6 +578,29 @@ jobs:
             exit 0
           fi
           echo "witness: pull request #${PR_NUMBER} merged at ${merged_sha}"
+          # The green-path self-delete (night-independent-10, PR
+          # #17's lesson): a merged head branch is the ending's
+          # own residue, and the platform's delete-head-branches
+          # setting left it standing on this bot's merge (the
+          # setting read true and the branch answered 200 the
+          # same day, live-verified 2026-12-12) — the witness
+          # finishes the ending itself. The delete rides the ref
+          # endpoint with the slash URL-encoded (the pr-hygiene
+          # house shape), guarded never-main, and idempotent by
+          # design: a ref already gone — the platform answering
+          # first, a same-day supersede, a hand sweep — is the
+          # same ending as a deleted one.
+          if [ -n "$PR_BRANCH" ] && [ "$PR_BRANCH" != "main" ]; then
+            ref_path="repos/${REPO}/git/refs/heads/$(printf '%s' "$PR_BRANCH" | sed 's[/[%2F[g')"
+            if gh api "$ref_path" >/dev/null 2>&1; then
+              gh api -X DELETE "$ref_path"
+              echo "witness: head branch ${PR_BRANCH} deleted - the green"
+              echo "witness: path leaves no residue behind (the self-delete)"
+            else
+              echo "witness: head branch ${PR_BRANCH} already gone -"
+              echo "witness: the platform or a hand answered first (same ending)"
+            fi
+          fi
           sleep 45
           checks="$(curl -s -H "Authorization: Bearer $GH_TOKEN" \
             "https://api.github.com/repos/${REPO}/commits/${merged_sha}/check-runs" \

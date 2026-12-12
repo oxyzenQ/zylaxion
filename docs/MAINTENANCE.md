@@ -281,10 +281,19 @@ against that law, stood armed and green-checked for forty minutes
 without a merge, and the owner closed it by hand; the rebase arm
 keeps the single-commit contract the same way — the branch commit
 carries the notes in its body and the platform replays it intact).
-Green: GitHub merges — no actor, no secret, no bypass. Red: the
-post-ship witness closes the pull request and deletes its branch
-(the zero-parked-PR law; a red head can never merge, and the next
-Sunday lane retries with fresh drift). That same witness confirms
+Green: GitHub merges — no actor, no secret, no bypass — and the
+witness deletes the merged head branch (the green-path
+self-delete, night-independent-10: PR #17 left
+chore/deps-2026-12-12 standing after its merge while the
+repository's delete-head-branches setting read true — the
+platform's own auto-delete does not cover a bot-mediated
+auto-merge, live-verified 2026-12-12, and "can be safely
+deleted" was the owner's manual chore; the witness now finishes
+the ending itself, idempotent against a ref already gone). Red:
+the post-ship witness closes the pull request and deletes its
+branch (the zero-parked-PR law; a red head can never merge, and
+the next Sunday lane retries with fresh drift) — neither ending
+leaves a branch behind. That same witness confirms
 the merge and, when the merge commit carries no check runs,
 dispatches the gate onto main — a merge under the
 github-actions[bot] identity may not fire main's push lanes, and
@@ -307,7 +316,8 @@ weekly ship rides one human blessing. The maintainer releases the
 parked gates (the PR's awaiting-approval banner, or the runs API),
 the full nine-gate suite re-proves the head beside the dispatched
 check, and from the blessing on the ship is fully automatic: green
-board, platform rebase merge, branch deleted, post-ship witness.
+board, platform rebase merge, the witness's head-branch
+self-delete (night-independent-10), post-ship witness.
 The zero-touch alternative was weighed and rejected the same day —
 a PAT or App token held as a lane secret would let the lane author
 its own pull requests as a write-capable identity and skip the
