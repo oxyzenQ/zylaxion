@@ -225,7 +225,8 @@ grep -rn 'scancode' src/ examples/ --include='*.rs' | \
   CI, Supermassive, Supermassive E2E, Miri, Kani, Fuzz, Security
   Audit, Gate-keepers, Reproducible, rates-parity — wake on push and
   PR alone; no `schedule:` block rides any of them. The clocked
-  lanes are the maintenance and publish contracts: `maintenance.yml`
+  lanes are the maintenance, hygiene and publish contracts:
+  `maintenance.yml`
   keeps the weekly Sunday 03:00 UTC dependency sweep and the Sunday
   security sweep riding it (AXP1-ZnQ — Architect's eXecution Protocol
   1, night-solid-defense-1 — the
@@ -233,7 +234,12 @@ grep -rn 'scancode' src/ examples/ --include='*.rs' | \
   pre/post advisory diff over every tracked lockfile; an advisory the
   in-range auto-update clears is reported and the run stays green, a
   finding nothing in the requirement set can reach fails the run —
-  call the owner), and
+  call the owner);
+  `pr-hygiene.yml` keeps the daily 03:30 UTC expiry sweep
+  (night-independent-8) that closes an un-blessed weekly
+  chore/deps-YYYY-MM-DD pull request past its 24h window with a
+  comment naming the law and deletes its branch — the queue a
+  sleeping owner leaves behind self-cleans day-by-day; and
   `crates-io.yml` / `release.yml` wake on tags only.
 - **Every CI job runs under the fifteen-minute wall (night-fly-1):**
   no auto-triggered job may carry a `timeout-minutes` above 15 — a

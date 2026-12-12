@@ -1,0 +1,65 @@
+# SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
+# SPDX-License-Identifier: AGPL-3.0-only OR Commercial
+---
+# Dragon Guard - PR Hygiene (night-independent-8)
+#
+# The un-blessed weekly PR expiry law, the queue the owner asked
+# for: a bot-authored weekly dependency pull request that has sat
+# un-merged past its window (24h default) is noise, and months of
+# them are spam. This lane sweeps the open queue once a day and
+# closes the expired weekly namespace (chore/deps-YYYY-MM-DD) with
+# a dated comment and a branch delete; human work (night-*
+# research heads, everything else) is never touched, and the next
+# Sunday lane re-opens fresh drift, so expiry costs nothing but
+# the stale entry.
+#
+# Zero-secret: the per-run GITHUB_TOKEN only, REST + curl + jq -
+# no gh, no PAT. The 03:30 UTC anchor sits after the Sunday
+# maintenance sweep (03:00 UTC) and before the weekly audit; on
+# weekdays it is the pure expiry sweep. Honesty rules: an
+# unreachable or unparsable queue is an honest skip, nothing
+# touched.
+name: Dragon Guard - PR Hygiene
+
+"on":
+  schedule:
+    - cron: '30 3 * * *'
+  workflow_dispatch:
+    inputs:
+      expiry_hours:
+        description: 'Close weekly PRs older than this many hours (default 24)'
+        required: false
+        default: '24'
+        type: string
+
+permissions:
+  # contents:write is the branch-delete seat (DELETE /git/refs/...)
+  # and pull-requests:write is the close-and-comment seat; both are
+  # the per-run GITHUB_TOKEN's own scopes, no secret beside it.
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: "true"
+
+jobs:
+  sweep:
+    name: Close expired weekly PRs
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    env:
+      GITHUB_TOKEN: ${{ github.token }}
+      GITHUB_REPOSITORY: ${{ github.repository }}
+      PR_HYGIENE_EXPIRY_HOURS: ${{ inputs.expiry_hours || '24' }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7, night-improve-8 SHA pin
+        with:
+          persist-credentials: false
+
+      - name: Sweep the open queue
+        run: bash scripts/ci/pr-hygiene.sh --apply

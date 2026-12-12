@@ -441,6 +441,26 @@ v80.0.0-alpha.1
   night-independent-8: the un-blessed weekly pull request
   lingers forever.
 
+- night-independent-8: `pr-hygiene.yml` and
+  `scripts/ci/pr-hygiene.sh`, the un-blessed weekly PR expiry law
+  (the zylaxium sibling's ported shape, 99% identical to the
+  original): the daily 03:30 UTC sweep closes every open
+  chore/deps-YYYY-MM-DD pull request older than the 24h window
+  (the dispatch input tunes it) with a comment that states the
+  law and deletes its branch — human heads (night-* research
+  branches, everything else) are never touched and the next
+  Sunday lane re-opens fresh drift, so the queue stays the live
+  review queue and no parked pull request outlives its window.
+  Zero-secret (the per-run GITHUB_TOKEN only, REST + curl + jq),
+  honest-skip on an unreachable or unparsable queue, and the
+  expiry clock is the pull request's own created_at (a UTC API
+  fact, never the runner clock). Proved live 2026-12-12 on a real
+  end-to-end arc — the dispatched weekly lane shipped pull
+  request #13 behind the wall (nine workflows parked in
+  action_required, the wall re-proved fresh), and the sweep
+  closed it with its branch inside two minutes; the CREDIBILITY
+  ledger carries the dated entry with the instruments.
+
 ### Changed
 
 - night-independent-7: the stale bypass-claim reconciliation —

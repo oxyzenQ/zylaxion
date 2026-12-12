@@ -329,6 +329,28 @@ green, armed, unmerged lane PR gives the bot a fair window and
 then performs the rebase merge by hand — the law is the method,
 never the actor.
 
+The lane's third platform law is the expiry (night-independent-8):
+a pull request the owner never blesses must not linger for months
+— it is the queue the owner asked to keep clean. The daily
+hygiene sweep (`pr-hygiene.yml`, the 03:30 UTC anchor, the
+zylaxium sibling's ported shape) closes every open
+chore/deps-YYYY-MM-DD pull request older than the window (24h
+default, the dispatch input tunes it) with a comment that states
+the law, and deletes its branch: human work (night-* research
+heads, every other head) is never touched, the next Sunday lane
+re-opens fresh drift, and the open queue stays the live review
+queue. The sweep is zero-secret (the per-run GITHUB_TOKEN only,
+REST + curl + jq), honest-skips on an unreachable or unparsable
+queue, and its expiry clock is the pull request's own created_at —
+a UTC API fact, never the runner clock. The law proved live on
+2026-12-12 (the CREDIBILITY ledger's dated entry): the dispatched
+weekly lane shipped pull request #13 behind the wall, and the
+sweep — the exact bytes this tree now carries (sha256
+e9aab1a24fe42ebad8d7229f89f8bbc37f9dd79d601089984ce53b086da15c90),
+the owner's seat, a zero-hour window — closed it with its branch
+inside two minutes; the merged workflow's scheduled arm owns the
+window from the next 03:30 UTC sweep.
+
 ## The root-owned pycache trap (the zelynic incident, documented)
 
 Anatomy of the incident (observed on the zelynic sibling, recorded
