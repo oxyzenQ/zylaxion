@@ -1251,7 +1251,7 @@ dependencies = [
 
 [[package]]
 name = "zylaxion"
-version = "80.6.1"
+version = "80.6.2"
 dependencies = [
  "alsa-sys",
  "arc-swap",

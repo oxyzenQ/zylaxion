@@ -18,6 +18,7 @@ and the pre-v10 release notes live next to it in
 
 ## [Released]
 
+v80.6.2
 v80.6.1
 v80.6.0
 v80.6.0-rc.1
@@ -61,6 +62,116 @@ v80.0.0-rc.1
 v80.0.0-beta.2
 v80.0.0-beta.1
 v80.0.0-alpha.1
+
+## [v80.6.2] — 2026-12-12
+
+### Added
+
+- night-independent-7: `docs/audit-night-independent-7.md`, the
+  lane estate honesty re-verification (2026-12-12) — every
+  wall-law, stall-law and witness claim re-checked with live
+  instruments (the ruleset API, the pin census, the wholesale
+  local gate run, the 12/12 green CI board on main HEAD), the
+  check-actions-pins engine verified functional and kept
+  byte-identical (105 SHA pins, 3 managed codeql tag pins, the
+  honest-skip contract intact), one stale claim caught (the
+  "both bypass lists empty" line) and proven against the live
+  ruleset JSON plus the v80.6.1 release commit's provenance (no
+  pull-request association), and one real gap named for
+  night-independent-8: the un-blessed weekly pull request
+  lingers forever.
+
+- night-independent-8: `pr-hygiene.yml` and
+  `scripts/ci/pr-hygiene.sh`, the un-blessed weekly PR expiry law
+  (the zylaxium sibling's ported shape, 99% identical to the
+  original): the daily 03:30 UTC sweep closes every open
+  chore/deps-YYYY-MM-DD pull request older than the 24h window
+  (the dispatch input tunes it) with a comment that states the
+  law and deletes its branch — human heads (night-* research
+  branches, everything else) are never touched and the next
+  Sunday lane re-opens fresh drift, so the queue stays the live
+  review queue and no parked pull request outlives its window.
+  Zero-secret (the per-run GITHUB_TOKEN only, REST + curl + jq),
+  honest-skip on an unreachable or unparsable queue, and the
+  expiry clock is the pull request's own created_at (a UTC API
+  fact, never the runner clock). Proved live 2026-12-12 on a real
+  end-to-end arc — the dispatched weekly lane shipped pull
+  request #13 behind the wall (nine workflows parked in
+  action_required, the wall re-proved fresh), and the sweep
+  closed it with its branch inside two minutes; the production
+  workflow seat proved itself the same day — the dispatched
+  hygiene run 48975430548 closed pull request #15 (the proof
+  seat in the same namespace) with the law comment posted by
+  `github-actions[bot]` (the per-run GITHUB_TOKEN) and deleted
+  its branch; the CREDIBILITY
+  ledger carries the dated entry with the instruments.
+
+- night-independent-9: `src/commands/sig.rs` and
+  `src/ebpf/attest/`, the sig depth matrix joins the zejtron family
+  exit law (the honesty verification the owner demanded, the
+  sibling cloned at its release HEAD 291c1e6 for the diff): rows
+  read pass / unavailable / refused (D3-unreadable and the absent
+  stamp render unavailable — named, never faked as tampering), the
+  TAMPERED verdict names the first refusing depth and its reason,
+  and UNSIGNED and TAMPERED both exit 1 through the labeled error
+  lane — exit 2 stays this CLI's usage-error code, so a tampered
+  binary is no longer indistinguishable from a typo. The loader's
+  anchor gate consumes the same three-state verdict fail-closed
+  (behavior unchanged), the D5 sentences align to zejtron's exact
+  bytes (the no-vcs snapshot arm reads TAMPERED by name — the
+  owner's exact scenario), and the CI tamper probe demands the
+  family law end to end. Verified honest before the port: the
+  pinned maintainer key live-matched its pin file and
+  `git verify-commit 291c1e6` answered Good signature in an
+  isolated keyring — the verbatim build/gpg.rs method;
+  `docs/audit-night-independent-9.md` carries the instruments and
+  the re-runnable battery, VERIFY_RELEASE and GLOSSARY state the
+  live law, and the CREDIBILITY ledger gains the dated row. The
+  push-day re-run of the battery caught and synced the last two
+  stale seats: INNOVATIONS carried the old exit-2 law in present
+  tense, and this entry itself was missing. The push then taught
+  the arc its last lesson: the first board died at the fmt gate
+  (five hunks), and once the sandbox re-armed the full toolchain
+  the never-run sections caught four more defects — the orphaned
+  sig_report seam re-wired to the printer's single pass, the
+  derivable ProvenanceView.verified duplicate removed, two clippy
+  drifts reconciled — with 345+21 tests green and the exit law
+  proven live on the release binary (sig 1 / -V 0 / usage 2)
+  before the re-push.
+
+### Changed
+
+- night-independent-7: the stale bypass-claim reconciliation —
+  `docs/MAINTENANCE.md` and `maintenance.yml`'s comment blocks
+  now state the live law: the write-role bypass on main-quality
+  is the owner's release-lane door (the v80.6.1 commit rode it
+  onto main with no pull request), the bot and every non-write
+  actor still meet the pull-request wall, and main-safety
+  bypasses nobody. The frozen dated records stay untouched, by
+  the tell-once law.
+
+### Fixed
+
+- night-independent-10: `maintenance.yml`'s post-ship witness now
+  deletes the merged head branch (the green-path self-delete) —
+  the witness closed red lanes with their branches but left a
+  green merge's dated head standing: pull request #17 ended at
+  "You're all set — the chore/deps-2026-12-12 branch can be
+  safely deleted", the owner's manual chore, while the
+  repository's delete-head-branches setting read true the whole
+  time (live-verified 2026-12-12: the setting answered true and
+  the branch answered 200 — the platform's own auto-delete does
+  not cover a bot-mediated auto-merge, a platform gap this lane
+  now closes itself). The MERGED arm deletes the branch through
+  the ref endpoint with the slash URL-encoded (the pr-hygiene
+  house shape), guarded never-main and idempotent against a ref
+  already gone; the PR body, the ship step's echo pair and
+  `docs/MAINTENANCE.md` now state both endings truthfully —
+  neither a green merge nor a red check leaves a branch behind.
+  The one-time residue, `chore/deps-2026-12-12`, was deleted by
+  hand (the last manual sweep this law exists to make
+  unnecessary); the first live proof of the green-path arm is
+  the next dispatched or Sunday lane.
 
 ## [v80.6.1] — 2026-12-10
 
@@ -424,114 +535,6 @@ v80.0.0-alpha.1
   rewrite.
 
 ## [Unreleased]
-
-### Added
-
-- night-independent-7: `docs/audit-night-independent-7.md`, the
-  lane estate honesty re-verification (2026-12-12) — every
-  wall-law, stall-law and witness claim re-checked with live
-  instruments (the ruleset API, the pin census, the wholesale
-  local gate run, the 12/12 green CI board on main HEAD), the
-  check-actions-pins engine verified functional and kept
-  byte-identical (105 SHA pins, 3 managed codeql tag pins, the
-  honest-skip contract intact), one stale claim caught (the
-  "both bypass lists empty" line) and proven against the live
-  ruleset JSON plus the v80.6.1 release commit's provenance (no
-  pull-request association), and one real gap named for
-  night-independent-8: the un-blessed weekly pull request
-  lingers forever.
-
-- night-independent-8: `pr-hygiene.yml` and
-  `scripts/ci/pr-hygiene.sh`, the un-blessed weekly PR expiry law
-  (the zylaxium sibling's ported shape, 99% identical to the
-  original): the daily 03:30 UTC sweep closes every open
-  chore/deps-YYYY-MM-DD pull request older than the 24h window
-  (the dispatch input tunes it) with a comment that states the
-  law and deletes its branch — human heads (night-* research
-  branches, everything else) are never touched and the next
-  Sunday lane re-opens fresh drift, so the queue stays the live
-  review queue and no parked pull request outlives its window.
-  Zero-secret (the per-run GITHUB_TOKEN only, REST + curl + jq),
-  honest-skip on an unreachable or unparsable queue, and the
-  expiry clock is the pull request's own created_at (a UTC API
-  fact, never the runner clock). Proved live 2026-12-12 on a real
-  end-to-end arc — the dispatched weekly lane shipped pull
-  request #13 behind the wall (nine workflows parked in
-  action_required, the wall re-proved fresh), and the sweep
-  closed it with its branch inside two minutes; the production
-  workflow seat proved itself the same day — the dispatched
-  hygiene run 48975430548 closed pull request #15 (the proof
-  seat in the same namespace) with the law comment posted by
-  `github-actions[bot]` (the per-run GITHUB_TOKEN) and deleted
-  its branch; the CREDIBILITY
-  ledger carries the dated entry with the instruments.
-
-- night-independent-9: `src/commands/sig.rs` and
-  `src/ebpf/attest/`, the sig depth matrix joins the zejtron family
-  exit law (the honesty verification the owner demanded, the
-  sibling cloned at its release HEAD 291c1e6 for the diff): rows
-  read pass / unavailable / refused (D3-unreadable and the absent
-  stamp render unavailable — named, never faked as tampering), the
-  TAMPERED verdict names the first refusing depth and its reason,
-  and UNSIGNED and TAMPERED both exit 1 through the labeled error
-  lane — exit 2 stays this CLI's usage-error code, so a tampered
-  binary is no longer indistinguishable from a typo. The loader's
-  anchor gate consumes the same three-state verdict fail-closed
-  (behavior unchanged), the D5 sentences align to zejtron's exact
-  bytes (the no-vcs snapshot arm reads TAMPERED by name — the
-  owner's exact scenario), and the CI tamper probe demands the
-  family law end to end. Verified honest before the port: the
-  pinned maintainer key live-matched its pin file and
-  `git verify-commit 291c1e6` answered Good signature in an
-  isolated keyring — the verbatim build/gpg.rs method;
-  `docs/audit-night-independent-9.md` carries the instruments and
-  the re-runnable battery, VERIFY_RELEASE and GLOSSARY state the
-  live law, and the CREDIBILITY ledger gains the dated row. The
-  push-day re-run of the battery caught and synced the last two
-  stale seats: INNOVATIONS carried the old exit-2 law in present
-  tense, and this entry itself was missing. The push then taught
-  the arc its last lesson: the first board died at the fmt gate
-  (five hunks), and once the sandbox re-armed the full toolchain
-  the never-run sections caught four more defects — the orphaned
-  sig_report seam re-wired to the printer's single pass, the
-  derivable ProvenanceView.verified duplicate removed, two clippy
-  drifts reconciled — with 345+21 tests green and the exit law
-  proven live on the release binary (sig 1 / -V 0 / usage 2)
-  before the re-push.
-
-### Changed
-
-- night-independent-7: the stale bypass-claim reconciliation —
-  `docs/MAINTENANCE.md` and `maintenance.yml`'s comment blocks
-  now state the live law: the write-role bypass on main-quality
-  is the owner's release-lane door (the v80.6.1 commit rode it
-  onto main with no pull request), the bot and every non-write
-  actor still meet the pull-request wall, and main-safety
-  bypasses nobody. The frozen dated records stay untouched, by
-  the tell-once law.
-
-### Fixed
-
-- night-independent-10: `maintenance.yml`'s post-ship witness now
-  deletes the merged head branch (the green-path self-delete) —
-  the witness closed red lanes with their branches but left a
-  green merge's dated head standing: pull request #17 ended at
-  "You're all set — the chore/deps-2026-12-12 branch can be
-  safely deleted", the owner's manual chore, while the
-  repository's delete-head-branches setting read true the whole
-  time (live-verified 2026-12-12: the setting answered true and
-  the branch answered 200 — the platform's own auto-delete does
-  not cover a bot-mediated auto-merge, a platform gap this lane
-  now closes itself). The MERGED arm deletes the branch through
-  the ref endpoint with the slash URL-encoded (the pr-hygiene
-  house shape), guarded never-main and idempotent against a ref
-  already gone; the PR body, the ship step's echo pair and
-  `docs/MAINTENANCE.md` now state both endings truthfully —
-  neither a green merge nor a red check leaves a branch behind.
-  The one-time residue, `chore/deps-2026-12-12`, was deleted by
-  hand (the last manual sweep this law exists to make
-  unnecessary); the first live proof of the green-path arm is
-  the next dispatched or Sunday lane.
 
 ## [v80.5.8] — 2026-11-27
 
