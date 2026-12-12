@@ -461,6 +461,31 @@ v80.0.0-alpha.1
   closed it with its branch inside two minutes; the CREDIBILITY
   ledger carries the dated entry with the instruments.
 
+- night-independent-9: `src/commands/sig.rs` and
+  `src/ebpf/attest/`, the sig depth matrix joins the zejtron family
+  exit law (the honesty verification the owner demanded, the
+  sibling cloned at its release HEAD 291c1e6 for the diff): rows
+  read pass / unavailable / refused (D3-unreadable and the absent
+  stamp render unavailable — named, never faked as tampering), the
+  TAMPERED verdict names the first refusing depth and its reason,
+  and UNSIGNED and TAMPERED both exit 1 through the labeled error
+  lane — exit 2 stays this CLI's usage-error code, so a tampered
+  binary is no longer indistinguishable from a typo. The loader's
+  anchor gate consumes the same three-state verdict fail-closed
+  (behavior unchanged), the D5 sentences align to zejtron's exact
+  bytes (the no-vcs snapshot arm reads TAMPERED by name — the
+  owner's exact scenario), and the CI tamper probe demands the
+  family law end to end. Verified honest before the port: the
+  pinned maintainer key live-matched its pin file and
+  `git verify-commit 291c1e6` answered Good signature in an
+  isolated keyring — the verbatim build/gpg.rs method;
+  `docs/audit-night-independent-9.md` carries the instruments and
+  the re-runnable battery, VERIFY_RELEASE and GLOSSARY state the
+  live law, and the CREDIBILITY ledger gains the dated row. The
+  push-day re-run of the battery caught and synced the last two
+  stale seats: INNOVATIONS carried the old exit-2 law in present
+  tense, and this entry itself was missing.
+
 ### Changed
 
 - night-independent-7: the stale bypass-claim reconciliation —

@@ -655,8 +655,11 @@ eBPF object re-hashed against the build-time stamp
 `ZYLAXION_TAP_OBJECT_B3`, the ring-0 asset pulled inside the
 self-verification circle, a post-build patch refused by name with both
 digests, the zejtron night-frontier-Z5 shape; and the commit-signature
-row since night-netrunner-Z1, entry 55 below) and exits 2 on any
-tamper. Files of truth: `src/info/signature.rs`,
+row since night-netrunner-Z1, entry 55 below) and exits 1 on any
+non-authentic class (night-independent-9, the zejtron family
+any-failed-depth law: rows read pass / unavailable / refused, the
+TAMPERED verdict names the first refusing depth, and usage errors
+keep exit 2). Files of truth: `src/info/signature.rs`,
 `src/commands/sig.rs`, and
 `scripts/release/generate-provenance-words.py`; the stamping lives in
 `build/tapstamp.rs`; pinned by

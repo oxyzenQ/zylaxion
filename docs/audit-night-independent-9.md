@@ -173,6 +173,25 @@ parity.
 | Family exit law after the port | `print_sig_report` + sig_tests + tamper-sig-probe.sh | 0 authentic / 1 both non-authentic classes / 2 usage only |
 | Compile-level proof | CI on this commit's head once it lands (the toolchain-less sandbox's documented division of labor) | the push's CI watch — armed; the pre-push main board (the task-8 head `e04d05b`) reads green on every visible lane via the HTML board, and this head rides the same lanes the moment the owner's PAT re-arms the push |
 
+## The push-day re-run (the fresh-sandbox battery)
+
+The sandbox recycled between the commit and the push; the battery
+re-ran live before anything rode the wire, new hands, same
+verdicts. The gitconfig still answers rezky_nightky (not "Z
+user"), the pinned key re-imports byte-exact against the pin file,
+and `git verify-commit 291c1e6` again answers Good signature from
+"rezky_nightky (oxyzenQ)" through the pinned primary — the D5
+core re-proven. The re-run's own out-hunt caught two sync seats
+the first pass missed: INNOVATIONS carried the old exit-2 law in
+present tense ("exits 2 on any tamper"), and the CHANGELOG's
+Unreleased section had no night-independent-9 entry — both synced
+in the follow-up commit before the push. The b3sum seat re-armed
+the same honest way (the official 1.8.7 musl binary,
+sha256-verified against the GitHub API digest, exact size match)
+so the commit gate passed for real — no `--no-verify` — the
+prebuilt parity gate reads in sync, and the CI watch on the
+pushed head is the compile-level proof.
+
 <!-- ZYLAXION-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
